@@ -278,6 +278,8 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 
 ## 9. Krav på mjukvaran
 
+Programmet finns i [`esphome/`](esphome/README.md).
+
 * **Spärr:** `DO1`/`DO2` och `DO3`/`DO4` får aldrig vara på samtidigt. Använd `interlock` med `interlock_wait_time: 300ms`.
 * **Uppstart:** alla utgångar ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
 * **Maximal körtid:** ej fastställd, mäts när luckorna är monterade. Stängning väntas ta över 2 minuter. Sätt gränsen cirka 15 % över den uppmätta tiden. Uteblir ändläget: stanna och tänd rött.

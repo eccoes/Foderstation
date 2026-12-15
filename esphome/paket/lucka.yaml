@@ -1,0 +1,126 @@
+# En lucka: två utgångar till relämodulen, två givare, klämlist och det som syns i Home Assistant.
+# Variabler: nr, index, pin_oppna, pin_stang, gpio_oppen, gpio_stangd, gpio_list
+switch:
+  - platform: gpio
+    id: rela_oppna_${nr}
+    internal: true
+    restore_mode: ALWAYS_OFF
+    interlock: ["rela_oppna_${nr}", "rela_stang_${nr}"]
+    interlock_wait_time: 300ms
+    pin: {pca9554: expander, number: "${pin_oppna}", inverted: true, mode: {output: true}}
+  - platform: gpio
+    id: rela_stang_${nr}
+    internal: true
+    restore_mode: ALWAYS_OFF
+    interlock: ["rela_oppna_${nr}", "rela_stang_${nr}"]
+    interlock_wait_time: 300ms
+    pin: {pca9554: expander, number: "${pin_stang}", inverted: true, mode: {output: true}}
+  - platform: template
+    name: "Lucka ${nr} följer schemat"
+    icon: mdi:calendar-check
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    turn_on_action:
+      - lambda: foder::styrning().deltar[${index}] = true;
+    turn_off_action:
+      - lambda: foder::styrning().deltar[${index}] = false;
+
+binary_sensor:
+  - platform: gpio
+    id: oppen_${nr}
+    name: "Lucka ${nr} givare öppen"
+    entity_category: diagnostic
+    pin: {number: "${gpio_oppen}", inverted: true, mode: {input: true, pullup: true}}
+    filters: [delayed_on_off: 20ms]
+  - platform: gpio
+    id: stangd_${nr}
+    name: "Lucka ${nr} givare stängd"
+    entity_category: diagnostic
+    pin: {number: "${gpio_stangd}", inverted: true, mode: {input: true, pullup: true}}
+    filters: [delayed_on_off: 20ms]
+  # ON = listen är fri. OFF = något kläms eller kabelbrott.
+  - platform: gpio
+    id: list_${nr}
+    internal: true
+    pin: {number: "${gpio_list}", inverted: true, mode: {input: true, pullup: true}}
+    filters: [delayed_on_off: 20ms]
+  - platform: template
+    name: "Lucka ${nr} klämlist"
+    device_class: problem
+    lambda: return !id(list_${nr}).state;
+
+cover:
+  - platform: template
+    id: lucka_${nr}
+    name: "Lucka ${nr}"
+    device_class: shutter
+    has_position: false
+    restore_mode: NO_RESTORE
+    lambda: |-
+      auto &l = foder::styrning().lucka[${index}];
+      auto r = l.ut_oppna()  ? cover::COVER_OPERATION_OPENING
+               : l.ut_stang() ? cover::COVER_OPERATION_CLOSING
+                              : cover::COVER_OPERATION_IDLE;
+      if (r != id(lucka_${nr}).current_operation) {
+        id(lucka_${nr}).current_operation = r;
+        id(lucka_${nr}).publish_state(false);
+      }
+      if (l.in.stangd) return cover::COVER_CLOSED;
+      return l.in.oppen ? cover::COVER_OPEN : 0.5f;
+    open_action:
+      - lambda: |-
+          auto &s = foder::styrning();
+          if (s.startad) s.lucka[${index}].manuell_oppna(millis(), id(epoch)(), s.c, s.nodstopp_ok);
+    close_action:
+      - lambda: |-
+          auto &s = foder::styrning();
+          if (s.startad) s.lucka[${index}].manuell_stang(millis(), id(epoch)(), s.c, s.nodstopp_ok);
+    stop_action:
+      - lambda: |-
+          auto &s = foder::styrning();
+          s.lucka[${index}].stopp(millis(), id(epoch)(), s.c);
+
+number:
+  - platform: template
+    name: "Lucka ${nr} maximal körtid"
+    icon: mdi:timer-alert
+    optimistic: true
+    restore_value: true
+    initial_value: 180
+    min_value: 30
+    max_value: 300
+    step: 5
+    unit_of_measurement: s
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().lucka[${index}].maxtid_s = (uint32_t) x;
+
+sensor:
+  - platform: template
+    name: "Lucka ${nr} uppmätt öppningstid"
+    unit_of_measurement: s
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: return foder::styrning().lucka[${index}].tid_oppna;
+    filters: [filter_out: nan, delta: 0.05]
+  - platform: template
+    name: "Lucka ${nr} uppmätt stängningstid"
+    unit_of_measurement: s
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: return foder::styrning().lucka[${index}].tid_stang;
+    filters: [filter_out: nan, delta: 0.05]
+
+text_sensor:
+  - platform: template
+    id: status_${nr}
+    name: "Lucka ${nr} status"
+    update_interval: 1s
+    lambda: |-
+      std::string t = foder::styrning().status(${index});
+      if (t == id(status_${nr}).state) return {};
+      return t;

@@ -1,0 +1,33 @@
+# Ett schema för en temperatur. Lämnas tiderna tomma används inte nivån.
+# Variabler: id, grader, tider
+text:
+  - platform: template
+    id: schema_tider_${id}
+    name: "Schema ${grader} °C tider"
+    icon: mdi:clock-outline
+    mode: text
+    optimistic: true
+    restore_value: true
+    min_length: 0
+    max_length: 80
+    initial_value: "${tider}"
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().satt_tider(${grader}, x);
+
+number:
+  - platform: template
+    id: schema_attid_${id}
+    name: "Schema ${grader} °C ättid"
+    icon: mdi:timer-sand
+    optimistic: true
+    restore_value: true
+    initial_value: 20
+    min_value: 20
+    max_value: 240
+    step: 5
+    unit_of_measurement: min
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().satt_attid(${grader}, x);

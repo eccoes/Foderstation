@@ -1,0 +1,285 @@
+# Foderautomat med två luckor, Waveshare ESP32-S3-POE-ETH-8DI-8DO.
+# Kopplingsschema: ../README.md   Användning: README.md
+substitutions:
+  namn: foderautomat
+  temp_gpio: GPIO1  # IO1 på kortet
+
+packages:
+  lucka_1: !include
+    file: paket/lucka.yaml
+    vars: {nr: 1, index: 0, pin_oppna: 0, pin_stang: 1, gpio_oppen: GPIO4, gpio_stangd: GPIO5, gpio_list: GPIO8}
+  lucka_2: !include
+    file: paket/lucka.yaml
+    vars: {nr: 2, index: 1, pin_oppna: 2, pin_stang: 3, gpio_oppen: GPIO6, gpio_stangd: GPIO7, gpio_list: GPIO9}
+  # Ett schema per femte grad. Tiderna här är bara startvärden, de ändras i Home Assistant.
+  schema_m25: !include {file: paket/schema.yaml, vars: {id: m25, grader: "-25", tider: ""}}
+  schema_m20: !include {file: paket/schema.yaml, vars: {id: m20, grader: "-20", tider: ""}}
+  schema_m15: !include {file: paket/schema.yaml, vars: {id: m15, grader: "-15", tider: ""}}
+  schema_m10: !include {file: paket/schema.yaml, vars: {id: m10, grader: "-10", tider: ""}}
+  schema_m5: !include {file: paket/schema.yaml, vars: {id: m5, grader: "-5", tider: "07:00, 12:00, 17:00, 22:00"}}
+  schema_0: !include {file: paket/schema.yaml, vars: {id: p0, grader: "0", tider: ""}}
+  schema_5: !include {file: paket/schema.yaml, vars: {id: p5, grader: "5", tider: ""}}
+  schema_10: !include {file: paket/schema.yaml, vars: {id: p10, grader: "10", tider: ""}}
+  schema_15: !include {file: paket/schema.yaml, vars: {id: p15, grader: "15", tider: ""}}
+  schema_20: !include {file: paket/schema.yaml, vars: {id: p20, grader: "20", tider: ""}}
+
+esphome:
+  name: ${namn}
+  friendly_name: Foderautomat
+  includes:
+    - foderlogik.h
+  on_boot:
+    priority: 600
+    then:
+      - pcf85063.read_time:
+          id: klocka_rtc
+  on_shutdown:
+    - lambda: foder::styrning().startad = false;
+    - switch.turn_off: rela_oppna_1
+    - switch.turn_off: rela_stang_1
+    - switch.turn_off: rela_oppna_2
+    - switch.turn_off: rela_stang_2
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+# Schemat sköts av kortet självt. Det ska inte starta om bara för att Home Assistant är borta.
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret foder_api_nyckel
+
+ota:
+  - platform: esphome
+    encryption:  # använder samma nyckel som api
+    on_begin:
+      - switch.turn_off: rela_oppna_1
+      - switch.turn_off: rela_stang_1
+      - switch.turn_off: rela_oppna_2
+      - switch.turn_off: rela_stang_2
+
+ethernet:
+  type: W5500
+  clk_pin: GPIO15
+  mosi_pin: GPIO13
+  miso_pin: GPIO14
+  cs_pin: GPIO16
+  interrupt_pin: GPIO12
+  reset_pin: GPIO39
+
+i2c:
+  sda: GPIO42
+  scl: GPIO41
+  frequency: 100kHz
+
+pca9554:
+  # Utgångarna är aktivt låga: expander-pinnen låg = utgången kopplar mot 0 V.
+  - id: expander
+    address: 0x20
+
+time:
+  - platform: homeassistant
+    id: klocka
+    timezone: Europe/Stockholm
+    on_time_sync:
+      - pcf85063.write_time:
+          id: klocka_rtc
+  - platform: pcf85063
+    id: klocka_rtc
+    timezone: Europe/Stockholm
+    update_interval: never
+
+one_wire:
+  - platform: gpio
+    pin: ${temp_gpio}
+
+globals:
+  # Luckornas läge, så att en påbörjad utfodring avslutas efter strömavbrott. Se Sparat i foderlogik.h.
+  - id: sparat
+    type: uint32_t[7]
+    restore_value: true
+  # Klockan som epoch, eller 0 om den inte är ställd.
+  - id: epoch
+    type: std::function<uint32_t()>
+    restore_value: false
+    initial_value: '[]() -> uint32_t { auto t = id(klocka).now(); return t.is_valid() ? (uint32_t) t.timestamp : 0; }'
+
+sensor:
+  - platform: dallas_temp
+    id: utetemperatur
+    name: "Utetemperatur"
+    update_interval: 60s
+    on_raw_value:
+      - lambda: foder::styrning().satt_temperatur(x, millis());
+
+binary_sensor:
+  # ON = drift OK. OFF = nödstopp eller kabelbrott. Utan fördröjning vid OFF.
+  - platform: gpio
+    id: nodstopp_ok
+    internal: true
+    pin: {number: GPIO10, inverted: true, mode: {input: true, pullup: true}}
+    filters: [delayed_on: 50ms]
+    on_release:
+      - switch.turn_off: rela_oppna_1
+      - switch.turn_off: rela_stang_1
+      - switch.turn_off: rela_oppna_2
+      - switch.turn_off: rela_stang_2
+  - platform: template
+    name: "Nödstopp"
+    device_class: safety
+    lambda: return !id(nodstopp_ok).state;
+  - platform: template
+    name: "Larm"
+    device_class: problem
+    lambda: return foder::styrning().larm();
+  - platform: template
+    name: "Fel på temperaturgivare"
+    device_class: problem
+    entity_category: diagnostic
+    lambda: return foder::styrning().temp_fel(millis());
+
+switch:
+  - platform: template
+    id: schema_pa
+    name: "Schema aktivt"
+    icon: mdi:calendar-clock
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF  # slås på först när luckorna är provkörda
+    turn_on_action:
+      - lambda: foder::styrning().schema_pa = true;
+    turn_off_action:
+      - lambda: foder::styrning().schema_pa = false;
+  - platform: template
+    id: summer_pa
+    name: "Summer"
+    icon: mdi:bullhorn
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  # Signaltorn
+  - {platform: gpio, id: lampa_rod, internal: true, restore_mode: ALWAYS_OFF, pin: {pca9554: expander, number: 4, inverted: true, mode: {output: true}}}
+  - {platform: gpio, id: lampa_gul, internal: true, restore_mode: ALWAYS_OFF, pin: {pca9554: expander, number: 5, inverted: true, mode: {output: true}}}
+  - {platform: gpio, id: lampa_gron, internal: true, restore_mode: ALWAYS_OFF, pin: {pca9554: expander, number: 6, inverted: true, mode: {output: true}}}
+  - {platform: gpio, id: summer, internal: true, restore_mode: ALWAYS_OFF, pin: {pca9554: expander, number: 7, inverted: true, mode: {output: true}}}
+
+button:
+  - platform: template
+    name: "Mata nu"
+    icon: mdi:food-apple
+    on_press:
+      - lambda: |-
+          auto &s = foder::styrning();
+          if (s.startad) s.mata_nu(millis(), id(epoch)());
+  - platform: template
+    name: "Stoppa allt"
+    icon: mdi:stop-circle
+    on_press:
+      - lambda: foder::styrning().stoppa_allt(millis(), id(epoch)());
+  - platform: template
+    name: "Kvittera larm"
+    icon: mdi:check-circle
+    on_press:
+      - lambda: foder::styrning().kvittera();
+
+number:
+  - platform: template
+    name: "Reservtemperatur"
+    icon: mdi:thermometer-alert
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: -25
+    max_value: 20
+    step: 5
+    unit_of_measurement: °C
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().reservtemperatur = x;
+
+text_sensor:
+  - platform: template
+    id: aktivt_schema
+    name: "Aktivt schema"
+    icon: mdi:calendar-text
+    update_interval: 5s
+    lambda: |-
+      std::string t = foder::styrning().aktivt_schema(millis());
+      if (t == id(aktivt_schema).state) return {};
+      return t;
+  - platform: template
+    id: nasta_utfodring
+    name: "Nästa utfodring"
+    icon: mdi:clock-start
+    update_interval: 5s
+    lambda: |-
+      auto n = id(klocka).now();
+      std::string t = foder::styrning().nasta(millis(), n.is_valid() ? n.hour * 60 + n.minute : -1);
+      if (t == id(nasta_utfodring).state) return {};
+      return t;
+  - platform: template
+    id: schemakontroll
+    name: "Schemakontroll"
+    icon: mdi:calendar-alert
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      std::string t = foder::styrning().schemafel();
+      if (t == id(schemakontroll).state) return {};
+      return t;
+  - platform: template
+    id: handelse
+    name: "Senaste händelse"
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: |-
+      const std::string &t = foder::styrning().handelse;
+      if (t.empty() || t == id(handelse).state) return {};
+      return t;
+
+interval:
+  - interval: 50ms
+    then:
+      - lambda: |-
+          auto &s = foder::styrning();
+          const uint32_t ms = millis();
+          auto nu = id(klocka).now();
+          const uint32_t ep = nu.is_valid() ? (uint32_t) nu.timestamp : 0;
+
+          s.nodstopp_ok = id(nodstopp_ok).state;
+          s.lucka[0].in = {id(oppen_1).state, id(stangd_1).state, id(list_1).state};
+          s.lucka[1].in = {id(oppen_2).state, id(stangd_2).state, id(list_2).state};
+
+          // Vänta tills ingångarna hunnit stabiliseras innan något får hända.
+          static bool laddad = false;
+          static const uint32_t forsta = ms;
+          if (!laddad) {
+            if (ms - forsta < 5000 || !id(nodstopp_ok).has_state()) return;
+            if (!id(oppen_1).has_state() || !id(stangd_1).has_state() || !id(list_1).has_state()) return;
+            if (!id(oppen_2).has_state() || !id(stangd_2).has_state() || !id(list_2).has_state()) return;
+            laddad = true;
+            foder::Sparat gammalt;
+            memcpy(&gammalt, id(sparat), sizeof(gammalt));
+            s.ladda(gammalt, ms);
+          }
+          s.tick(ms, ep, nu.is_valid() ? nu.hour * 60 + nu.minute : -1);
+          foder::Sparat nytt{};
+          if (s.spara(nytt, ms)) memcpy(id(sparat), &nytt, sizeof(nytt));
+
+          auto satt = [](switch_::Switch *r, bool pa) {
+            if (r->state != pa) { if (pa) r->turn_on(); else r->turn_off(); }
+          };
+          satt(id(rela_oppna_1), s.lucka[0].ut_oppna());
+          satt(id(rela_stang_1), s.lucka[0].ut_stang());
+          satt(id(rela_oppna_2), s.lucka[1].ut_oppna());
+          satt(id(rela_stang_2), s.lucka[1].ut_stang());
+          satt(id(lampa_rod), s.rod());
+          satt(id(lampa_gul), s.gul());
+          satt(id(lampa_gron), s.gron());
+          satt(id(summer), s.summer(ms) && id(summer_pa).state);
