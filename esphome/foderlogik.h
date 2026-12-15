@@ -21,7 +21,7 @@ struct SparadLucka {
   uint32_t stang_vid;   // klockslag (epoch) då luckan senast ska börja stängas
   uint32_t vila_till;   // klockslag då ställdonet har vilat klart
   uint16_t attid_s;     // hur länge luckan ska stå öppen
-  uint8_t fas;
+  uint8_t fas;          // låga fyra bitar: fas, höga: antal klämningar
   uint8_t larm;
 };
 struct Sparat {
@@ -36,6 +36,9 @@ struct Installning {
   uint32_t forvarning_ms = 5000;
   uint32_t vandpaus_ms = 1000;
   uint32_t klamvantan_s = 5 * 60;  // så länge väntar stängningen på att klämlisten blir fri
+  uint8_t klam_max = 3;            // vid så många klämningar under samma stängning blir det larm
+  uint32_t fri_ms = 5000;          // listen ska ha varit fri så länge före ett nytt försök
+  uint32_t klampaus_ms = 60000;    // väntan efter andra klämningen
   uint32_t mellanrum_min = 120;    // minsta tid mellan två utfodringar
 };
 
@@ -61,16 +64,17 @@ class Lucka {
   int riktning() const { return rorelse_ == STILLA ? 0 : riktning_; }
 
   void ladda(const SparadLucka &s, uint32_t ms) {
-    fas = s.fas <= SKA_STANGA ? static_cast<Fas>(s.fas) : VILANDE;
+    fas = (s.fas & 15) <= SKA_STANGA ? static_cast<Fas>(s.fas & 15) : VILANDE;
+    klam_antal_ = fas == SKA_STANGA ? s.fas >> 4 : 0;
     larm = s.larm <= GIVARFEL ? static_cast<Larm>(s.larm) : INGET;
     stang_vid_ = s.stang_vid;
     vila_till_ = s.vila_till;
     attid_s_ = s.attid_s;
-    oppen_ms_ = vantar_ms_ = larm_ms = ms;
+    oppen_ms_ = vantar_ms_ = klam_ms_ = fri_sedan_ms_ = larm_ms = ms;
     if (larm != INGET)
       fas = VILANDE;
   }
-  SparadLucka spara() const { return {stang_vid_, vila_till_, attid_s_, fas, larm}; }
+  SparadLucka spara() const { return {stang_vid_, vila_till_, attid_s_, static_cast<uint8_t>(fas | klam_antal_ << 4), larm}; }
 
   uint32_t vila_kvar(uint32_t ms, uint32_t epoch, const Installning &c) const {
     if (har_kort_) {
@@ -90,6 +94,7 @@ class Lucka {
     // Preliminär sluttid. Den gäller bara om strömmen försvinner innan luckan är öppen.
     stang_vid_ = epoch ? epoch + maxtid_s + c.vila_s + attid_s_ : 0;
     fas = SKA_OPPNA;
+    klam_antal_ = 0;
     vantar_ms_ = ms;
     meddelande.clear();
     return true;
@@ -112,11 +117,12 @@ class Lucka {
       return;
     }
     fas = VILANDE;
+    klam_antal_ = 0;
     starta_(+1, ms, direkt ? 0 : c.forvarning_ms);
   }
 
   void manuell_stang(uint32_t ms, uint32_t epoch, const Installning &c, bool nodstopp_ok) {
-    if (in.stangd || riktning() < 0)
+    if (in.stangd || riktning() < 0 || klam_antal_ > 0)
       return;
     if (!nodstopp_ok || larm != INGET) {
       meddelande = "Kvittera larmet först";
@@ -130,12 +136,13 @@ class Lucka {
       meddelande = "Klämlisten är påverkad";
       return;
     }
-    uint32_t kvar = vila_kvar(ms, epoch, c);
+    uint32_t kvar = efter_klamning_ ? 0 : vila_kvar(ms, epoch, c);
     if (kvar) {
       vila_meddelande_(kvar);
       return;
     }
-    fas = VILANDE;
+    fas = SKA_STANGA;  // försöker igen efter klämning, precis som vid utfodring
+    vantar_ms_ = ms;
     starta_(-1, ms, c.forvarning_ms);
   }
 
@@ -144,6 +151,7 @@ class Lucka {
     if (i_rorelse())
       avsluta_(ms, epoch, c, true);
     fas = VILANDE;
+    klam_antal_ = 0;
     meddelande = "Stoppad";
   }
 
@@ -151,6 +159,7 @@ class Lucka {
     if (i_rorelse())
       avsluta_(ms, epoch, c, true);
     fas = VILANDE;
+    klam_antal_ = 0;
     if (larm == l)
       return;
     larm = l;
@@ -163,7 +172,14 @@ class Lucka {
     meddelande.clear();
   }
 
+  int klamningar() const { return klam_antal_; }
+  // Luckan står still men kommer att röra sig av sig själv inom kort.
+  bool vantar_pa_forsok() const { return klam_antal_ > 0 && !i_rorelse(); }
+  bool i_andlage() const { return in.oppen != in.stangd && !i_rorelse() && klam_antal_ == 0; }
+
   void tick(uint32_t ms, uint32_t epoch, const Installning &c) {
+    if (!in.list_fri)
+      fri_sedan_ms_ = ms;
     // Öppen och stängd samtidigt är omöjligt: givare eller kabel är trasig.
     if (in.oppen && in.stangd) {
       if (!fel_) {
@@ -187,7 +203,10 @@ class Lucka {
   uint32_t vila_ms_ = 0, vila_till_ = 0;
   uint32_t stang_vid_ = 0, oppen_ms_ = 0, vantar_ms_ = 0;
   uint32_t fordrojning_ms_ = 0, fel_ms_ = 0;
+  uint32_t klam_ms_ = 0, fri_sedan_ms_ = 0;
   uint16_t attid_s_ = 0;
+  uint8_t klam_antal_ = 0;
+  bool efter_klamning_ = false;
   bool har_kort_ = false, avbruten_stangning_ = false, fel_ = false, fran_andlage_ = false;
 
   void vila_meddelande_(uint32_t s) { meddelande = "Ställdonet vilar, " + std::to_string((s + 59) / 60) + " min kvar"; }
@@ -210,6 +229,19 @@ class Lucka {
     rorelse_ = STILLA;
   }
 
+  // Första gången: nytt försök när listen är fri. Andra: vänta också en minut. Tredje: larm.
+  void klamd_(uint32_t ms, uint32_t epoch, const Installning &c) {
+    avsluta_(ms, epoch, c, true);
+    efter_klamning_ = true;
+    if (klam_antal_ + 1 >= c.klam_max) {
+      satt_larm(KLAMNING, ms, epoch, c);
+      return;
+    }
+    klam_antal_++;
+    klam_ms_ = vantar_ms_ = ms;
+    fas = SKA_STANGA;
+  }
+
   void kor_(uint32_t ms, uint32_t epoch, const Installning &c) {
     if (rorelse_ == FORVARNAR) {
       if (riktning_ < 0 && !in.list_fri) {  // något är i vägen redan innan motorn startat
@@ -220,6 +252,7 @@ class Lucka {
       if (ms - start_ms_ < fordrojning_ms_ || (har_kort_ && ms - paus_ms_ < c.vandpaus_ms))
         return;
       rorelse_ = KOR;
+      efter_klamning_ = false;
       start_ms_ = ms;
       fran_andlage_ = riktning_ > 0 ? in.stangd : in.oppen;
     }
@@ -231,7 +264,7 @@ class Lucka {
         (riktning_ > 0 ? tid_oppna : tid_stang) = tid;
       avsluta_(ms, epoch, c, false);
     } else if (riktning_ < 0 && !in.list_fri) {
-      satt_larm(KLAMNING, ms, epoch, c);
+      klamd_(ms, epoch, c);
     } else if (tid >= maxtid_s) {
       satt_larm(riktning_ > 0 ? MAXTID_OPPNA : MAXTID_STANG, ms, epoch, c);
     }
@@ -263,11 +296,16 @@ class Lucka {
       case SKA_STANGA:
         if (in.stangd) {
           fas = VILANDE;
+          klam_antal_ = 0;
           meddelande.clear();
-        } else if (vila_kvar(ms, epoch, c) != 0) {
+        } else if (klam_antal_ == 0 && vila_kvar(ms, epoch, c) != 0) {
+          // Ett nytt försök fortsätter samma stängning och behöver därför ingen vila.
           vantar_ms_ = ms;
         } else if (in.list_fri) {
-          starta_(-1, ms, c.forvarning_ms);
+          vantar_ms_ = ms;
+          meddelande.clear();
+          if (klam_antal_ == 0 || (ms - fri_sedan_ms_ >= c.fri_ms && (klam_antal_ < 2 || ms - klam_ms_ >= c.klampaus_ms)))
+            starta_(-1, ms, c.forvarning_ms);
         } else {
           meddelande = "Väntar på att klämlisten blir fri";
           if ((ms - vantar_ms_) / 1000 >= c.klamvantan_s)
@@ -455,8 +493,12 @@ class Styrning {
   bool larm() const { return lucka[0].larm != INGET || lucka[1].larm != INGET; }
   bool i_rorelse() const { return lucka[0].i_rorelse() || lucka[1].i_rorelse(); }
   bool rod() const { return larm(); }
-  bool gul() const { return i_rorelse(); }
-  bool gron() const { return startad && nodstopp_ok && !larm(); }
+  // Gult: en lucka öppnas eller stängs, eller väntar på att stänga igen efter en klämning.
+  bool gul() const { return i_rorelse() || lucka[0].vantar_pa_forsok() || lucka[1].vantar_pa_forsok(); }
+  // Grönt: båda luckorna står helt öppna eller helt stängda och allt är i ordning.
+  bool gron() const {
+    return startad && nodstopp_ok && !larm() && lucka[0].i_andlage() && lucka[1].i_andlage();
+  }
   // Larm: en sekund var tionde sekund i två minuter. Förvarning: ett pip på en halv sekund.
   bool summer(uint32_t ms) {
     for (auto &l : lucka)
@@ -475,7 +517,7 @@ class Styrning {
       case NODSTOPP: return nodstopp_ok ? "Nödstopp återställt, kvittera" : "Nödstopp intryckt";
       case KLAMNING:
         if (l.i_rorelse()) return "Öppnas efter klämning";
-        return "Larm: klämlist påverkad";
+        return "Larm: något är i vägen för luckan";
       case MAXTID_OPPNA: return "Larm: öppnades inte i tid";
       case MAXTID_STANG: return "Larm: stängdes inte i tid";
       case GIVARFEL: return "Larm: givarfel, öppen och stängd samtidigt";
@@ -484,6 +526,9 @@ class Styrning {
     if (l.ut_oppna()) return "Öppnas";
     if (l.ut_stang()) return "Stängs";
     if (l.i_rorelse()) return l.riktning() > 0 ? "Ska öppnas" : "Ska stängas";
+    if (l.vantar_pa_forsok())
+      return "Klämning " + std::to_string(l.klamningar()) + " av " + std::to_string(c.klam_max) +
+             (l.in.list_fri ? ", försöker strax igen" : ", väntar på fri väg");
     if (!l.meddelande.empty()) return l.meddelande;
     if (l.fas == SKA_OPPNA) return "Väntar på vila före öppning";
     if (l.fas == SKA_STANGA) return "Väntar på vila före stängning";

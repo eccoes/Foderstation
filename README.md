@@ -197,8 +197,8 @@ Använd komponenten `pca9554` med `inverted: true` på alla utgångar.
 | `DO3` | 2 | Relämodul 2 `IN1` | Öppna lucka 2 |
 | `DO4` | 3 | Relämodul 2 `IN2` | Stäng lucka 2 |
 | `DO5` | 4 | Signaltorn röd | Larm/nödstopp |
-| `DO6` | 5 | Signaltorn gul | Lucka i rörelse |
-| `DO7` | 6 | Signaltorn grön | Drift OK |
+| `DO6` | 5 | Signaltorn gul | Lucka öppnas eller stängs |
+| `DO7` | 6 | Signaltorn grön | Båda luckorna helt öppna eller helt stängda |
 | `DO8` | 7 | Signaltorn summer | Larm/förvarning |
 | `DOCOM` | – | `PTFIX #2` (+12 V) | Skyddsdioder |
 | `DGND` | – | `PTFIX #1` (0 V) | Returväg |
@@ -284,10 +284,11 @@ Programmet finns i [`esphome/`](esphome/README.md).
 * **Uppstart:** alla utgångar ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
 * **Maximal körtid:** ej fastställd, mäts när luckorna är monterade. Stängning väntas ta över 2 minuter. Sätt gränsen cirka 15 % över den uppmätta tiden. Uteblir ändläget: stanna och tänd rött.
 * **Ändlägen:** `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd.
-* **Klämlist:** `DI5` `OFF` stoppar lucka 1 direkt och `DI6` `OFF` stoppar lucka 2 direkt. Luckan får inte stängas så länge listen är påverkad, men den ska gå att öppna så att det som sitter fast kommer loss.
+* **Klämlist:** `DI5` `OFF` stoppar lucka 1 direkt och `DI6` `OFF` stoppar lucka 2 direkt. Luckan stängs sedan själv när listen är fri. Efter en andra klämning väntar den en minut före nästa försök. Vid den tredje blir det larm med röd lampa. Luckan ska alltid gå att öppna så att det som sitter fast kommer loss.
+* **Signaltorn:** gult när en lucka öppnas, stängs eller väntar på ett nytt försök. Grönt när båda luckorna står helt öppna eller helt stängda. Rött vid larm.
 * **Nödstopp:** när `DI7` blir `OFF` ska `DO1`–`DO4` stängas av, pågående körning avbrytas och rött tändas.
 * **Ingen automatisk återstart:** när nödstoppet återställs ska luckan stå still tills någon ger ett nytt kommando.
-* **Vila:** spärra nya körningar av samma ställdon i 20 minuter efter en öppning eller stängning. Undantag: efter en klämning ska luckan kunna öppnas direkt.
+* **Vila:** spärra nya körningar av samma ställdon i 20 minuter efter en öppning eller stängning. Undantag: efter en klämning får luckan öppnas direkt eller fortsätta samma stängning.
 
 ---
 
@@ -304,7 +305,7 @@ Programmet finns i [`esphome/`](esphome/README.md).
 9. Mät tiden för öppning och stängning med luckan monterad och ställ in maximal körtid. Vila 20 minuter mellan körningarna.
 10. Går ställdonet åt fel håll: byt plats på ställdonets två ledare på plint 3–4 eller 5–6.
 11. Tryck på nödstoppet under gång, åt båda hållen.
-12. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt och gå att öppna.
+12. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska röd lampa tändas.
 
 ---
 

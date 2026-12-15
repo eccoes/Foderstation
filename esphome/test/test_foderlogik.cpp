@@ -92,17 +92,44 @@ int main() {
     KOLLA(oppen > 4 * 1200 && oppen < 4 * 1215);
     KOLLA(m.s.lucka[0].tid_oppna > 128 && m.s.lucka[0].tid_oppna < 132 && m.s.lucka[0].tid_stang > 128);
   });
-  test("klämning stoppar, öppning går direkt, stängning spärrad", [] {
-    Sim m; m.kor(10 + 5 + 130 + 1200 + 5 + 60); KOLLA(m.s.lucka[0].ut_stang());
-    m.fri[0] = false; m.steg(); KOLLA(!m.s.lucka[0].ut_stang() && m.s.lucka[0].larm == KLAMNING);
+  const double STANGER = 10 + 5 + 130 + 1200 + 5 + 60;  // lucka halvvägs stängd
+  test("en klämning: stannar direkt, stängs själv när det är fritt", [&] {
+    Sim m; m.kor(STANGER); KOLLA(m.s.lucka[0].ut_stang() && m.s.gul() && !m.s.gron());
+    m.fri[0] = false; m.steg(); KOLLA(!m.s.lucka[0].ut_stang() && !m.s.rod());
     KOLLA(m.s.lucka[1].ut_stang());
-    m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); m.kor(8); KOLLA(!m.s.lucka[0].i_rorelse());
-    m.s.lucka[0].manuell_oppna(m.ms, m.ep(), m.s.c, true); m.kor(2); KOLLA(m.s.lucka[0].ut_oppna());
-    m.kor(100); KOLLA(m.pos[0] > .999 && !m.s.lucka[0].i_rorelse());
-    KOLLA(m.s.lucka[0].larm == KLAMNING && m.s.kvittera());
-    m.fri[0] = true; m.kor(1);
-    m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); KOLLA(!m.s.lucka[0].i_rorelse());  // vila
+    double p = m.pos[0]; m.kor(120); KOLLA(m.pos[0] == p && m.s.gul() && !m.s.gron());
+    KOLLA(m.s.lucka[1].in.stangd);
+    m.fri[0] = true; m.kor(4); KOLLA(!m.s.lucka[0].i_rorelse()); m.kor(8); KOLLA(m.s.lucka[0].ut_stang());
+    m.kor(80); KOLLA(m.pos[0] < .001 && m.s.gron() && !m.s.gul() && m.s.lucka[0].klamningar() == 0);
+  });
+  test("två klämningar: väntar en minut; tre: rött larm", [&] {
+    Sim m; m.kor(STANGER); m.fri[0] = false; m.steg(); m.fri[0] = true; m.kor(12); KOLLA(m.s.lucka[0].ut_stang());
+    m.fri[0] = false; m.kor(1); m.fri[0] = true; m.kor(57); KOLLA(!m.s.lucka[0].i_rorelse() && !m.s.rod());
+    m.kor(10); KOLLA(m.s.lucka[0].ut_stang());
+    Sim n = m; n.kor(80); KOLLA(n.pos[0] < .001 && !n.s.rod());  // tredje försöket lyckas
+    m.fri[0] = false; m.steg(); KOLLA(m.s.lucka[0].larm == KLAMNING && m.s.rod() && !m.s.gron());
+    m.fri[0] = true; int k = m.starter[0]; m.kor(3600); KOLLA(m.starter[0] == k);
+    KOLLA(m.s.kvittera()); m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); m.kor(140); KOLLA(m.pos[0] < .001);
+  });
+  test("efter larm går det att öppna direkt, sedan gäller vilan", [&] {
+    Sim m; m.kor(STANGER); for (int i = 0; i < 3; i++) { m.fri[0] = false; m.steg(); m.fri[0] = i == 2 ? false : true; m.kor(i == 2 ? 1 : 70); if (i < 2) KOLLA(m.s.lucka[0].ut_stang()); }
+    KOLLA(m.s.rod()); m.s.lucka[0].manuell_oppna(m.ms, m.ep(), m.s.c, true); m.kor(2); KOLLA(m.s.lucka[0].ut_oppna());
+    m.kor(130); KOLLA(m.pos[0] > .999 && m.s.kvittera()); m.fri[0] = true; m.kor(1);
+    m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); KOLLA(!m.s.lucka[0].i_rorelse());
     m.kor(1200); m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); m.kor(140); KOLLA(m.pos[0] < .001);
+  });
+  test("handstängning försöker också igen, stopp avbryter försöken", [] {
+    Sim m; m.s.schema_pa = false; m.kor(1); m.s.lucka[0].manuell_oppna(m.ms, m.ep(), m.s.c, true); m.kor(1400);
+    m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); m.kor(30); m.fri[0] = false; m.kor(1); m.fri[0] = true;
+    Sim n = m; n.kor(150); KOLLA(n.pos[0] < .001);
+    m.s.lucka[0].stopp(m.ms, m.ep(), m.s.c); m.kor(600); KOLLA(m.pos[0] > .1 && !m.s.gul());
+  });
+  test("sitter något kvar i fem minuter blir det larm", [&] {
+    Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(290); KOLLA(!m.s.rod()); m.kor(15); KOLLA(m.s.rod());
+  });
+  test("strömavbrott mellan försöken: räknaren finns kvar", [&] {
+    Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(2); m.omstart(60); KOLLA(m.s.lucka[0].klamningar() == 1);
+    m.fri[0] = true; m.kor(150); KOLLA(m.pos[0] < .001 && m.s.gron());
   });
   test("klämlist påverkad före stängning: väntar, larmar efter fem minuter", [] {
     Sim m; m.kor(1300); m.fri[0] = false; m.kor(200); KOLLA(!m.s.larm() && m.pos[0] > .999);
