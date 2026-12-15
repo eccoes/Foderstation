@@ -11,6 +11,8 @@
 
 ## Kom igång
 
+Kräver ESPHome 2026.11 eller senare.
+
 1. Kopiera `secrets.yaml.exempel` till `secrets.yaml` och lägg in en egen nyckel (`openssl rand -base64 32`).
 2. Kör `esphome run foderautomat.yaml` med USB-C första gången. Därefter går det via nätverket.
 3. Lägg till enheten i Home Assistant.

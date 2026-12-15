@@ -1,6 +1,23 @@
-# Automatisk foderautomat – kopplingsschema och pinout (ESPHome)
+# Automatisk foderautomat för hästar
 
-Dokumentation för elskåp, kraftmatning, nödstopp, ställdon, sensorer och GPIO för en foderautomat med två luckor. Styrkortet är ett **Waveshare ESP32-S3-POE-ETH-8DI-8DO** (8 ingångar, 8 transistorutgångar, inga reläer).
+Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat väljs efter utetemperaturen. Styrkortet är ett **Waveshare ESP32-S3-POE-ETH-8DI-8DO** med ESPHome. Det sköter allt självt, även när Home Assistant eller nätverket är borta.
+
+## Så fungerar den
+
+* **Scheman:** ett per femte grad, från −25 till 20 °C, med egna tider och ättid. Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna används. Båda luckorna följer samma tider.
+* **Utfodring:** luckorna öppnas på klockslaget, står öppna under ättiden (minst 20 minuter) och stängs sedan.
+* **Klämskydd:** kläms något stannar luckan, backar i 10 sekunder och försöker igen. Tredje gången blir det larm.
+* **Signaltorn:** grönt = redo eller utfodring, gult = rörelse, påfyllning eller varning, rött = larm.
+* **Knapp på skåpet:** kort tryck pausar allt för påfyllning. Håll in 3 sekunder för att kvittera larm.
+* **Telefonlarm:** skickas till Android via Home Assistant.
+
+| Mapp | Innehåll |
+| :--- | :--- |
+| [`esphome/`](esphome/README.md) | Programmet och bruksanvisningen: scheman, lampor, knapp, larm |
+| [`homeassistant/`](homeassistant) | Egen sida, larm och notiser till telefonen |
+| [`docs/images/`](docs/images) | Kopplingsscheman |
+
+Programmet är testat i simulering men ännu inte på riktig hårdvara.
 
 > [!WARNING]
 > **Nödstoppet bryter reläspolarna, inte själva motorströmmen.** Om en reläkontakt i en motormodul bränner fast kan ställdonet fortsätta gå trots intryckt nödstopp. Ställdonen trycker med upp till 3000 N. Kan luckan klämma en människa eller ett djur bör nödstoppet även bryta matningen till `F1` och `F2`, till exempel med ett säkerhetsrelä och kontaktorer.
@@ -21,7 +38,7 @@ Dokumentation för elskåp, kraftmatning, nödstopp, ställdon, sensorer och GPI
 6. [Ställdon och polvändning](#6-ställdon-och-polvändning)
 7. [Pinout för ESPHome](#7-pinout-för-esphome)
 8. [Plintplan](#8-plintplan)
-9. [Krav på mjukvaran](#9-krav-på-mjukvaran)
+9. [Programmets skydd](#9-programmets-skydd)
 10. [Driftsättning](#10-driftsättning)
 11. [Kontrollera innan inkoppling](#11-kontrollera-innan-inkoppling)
 
@@ -234,8 +251,8 @@ Knappen: ena polen → `PTFIX #2`, den andra → plint 16.
 | CAN | `TX` 2, `RX` 3 | Reserv |
 | RS485 | `TX` 17, `RX` 18, `RTS` 21 | Reserv |
 | Temperaturgivare `DS18B20` | 1 (`IO1`) | 1-Wire |
-| RGB-lysdiod | 38 | WS2812 |
-| Summer | 46 | PWM (`ledc`) |
+| RGB-lysdiod | 38 | WS2812, visar nätverk och larm inne i skåpet |
+| Kortets egen summer | 46 | Används inte, signaltornets summer används |
 | BOOT-knapp | 0 | – |
 | TF-kort | 45, 47, 48 | Används inte |
 
@@ -279,38 +296,60 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 
 ---
 
-## 9. Krav på mjukvaran
+## 9. Programmets skydd
 
-Programmet finns i [`esphome/`](esphome/README.md).
+Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphome/README.md).
 
-* **Spärr:** `DO1`/`DO2` och `DO3`/`DO4` får aldrig vara på samtidigt. Använd `interlock` med `interlock_wait_time: 300ms`.
-* **Uppstart:** alla utgångar ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
-* **Maximal körtid:** ej fastställd, mäts när luckorna är monterade. Stängning väntas ta över 2 minuter. Sätt gränsen cirka 15 % över den uppmätta tiden. Uteblir ändläget: stanna och tänd rött.
-* **Ändlägen:** `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd.
-* **Klämlist:** `DI5` `OFF` stoppar lucka 1 direkt och `DI6` `OFF` stoppar lucka 2 direkt. Luckan backar i 10 sekunder och stängs sedan själv när listen är fri. Efter en andra klämning väntar den en minut före nästa försök. Vid den tredje blir det larm med röd lampa. Luckan ska alltid gå att öppna så att det som sitter fast kommer loss.
-* **Signaltorn:** se [lamptabellen](esphome/README.md#signaltorn).
-* **Fastfrusen lucka:** har luckan inte lämnat sitt ändläge inom 12 s ska motorn stanna. Ett nytt försök efter en minut, sedan larm.
-* **Påfyllningsläge:** alla rörelser stoppas. Det är bara mjukvara: tryck in nödstoppet innan du sticker in händer eller armar vid luckan.
-* **Nödstopp:** när `DI7` blir `OFF` ska `DO1`–`DO4` stängas av, pågående körning avbrytas och rött tändas.
-* **Ingen automatisk återstart:** när nödstoppet återställs ska luckan stå still tills någon ger ett nytt kommando.
-* **Vila:** spärra nya körningar av samma ställdon i 20 minuter efter en öppning eller stängning. Undantag: efter en klämning får luckan öppnas direkt eller fortsätta samma stängning.
+| Skydd | Så fungerar det |
+| :--- | :--- |
+| Spärr | `DO1`/`DO2` och `DO3`/`DO4` kan aldrig vara på samtidigt |
+| Uppstart | Alla utgångar är av. En påbörjad utfodring avslutas, annars rör sig ingen lucka |
+| Förvarning | Gult blinkar i 5 sekunder före varje rörelse, utom vid öppning efter klämning |
+| Ändlägen | `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd |
+| Klämlist | `DI5`/`DI6` stoppar luckan vid stängning. Den backar i 10 sekunder och försöker igen när listen är fri, andra gången tidigast efter en minut. Tredje gången blir det larm |
+| Nödstopp | `DI7` stänger av `DO1`–`DO4`. Inget rör sig igen förrän larmet är kvitterat |
+| Fastfrusen lucka | Har luckan inte lämnat ändläget inom 12 s stannar motorn. Ett nytt försök efter en minut, sedan larm |
+| Maximal körtid | 180 s tills de riktiga tiderna är uppmätta, därefter 15 % över den längsta. Sedan larm |
+| Givarfel | Larm om en lucka är öppen och stängd samtidigt |
+| Vila | 20 minuter efter varje öppning eller stängning. Nya försök efter klämning, fastfrysning eller påfyllning fortsätter samma rörelse och väntar inte |
+| Påfyllningsläge | Alla rörelser stoppas. Luckorna väntar 30 sekunder efter att läget har slagits av |
+
+> [!WARNING]
+> Påfyllningsläget är bara mjukvara. Tryck in nödstoppet innan du sticker in händer eller armar vid luckan.
 
 ---
 
 ## 10. Driftsättning
 
-1. Slå **från** `F1` och `F2`.
-2. Slå på 230 V. Ställ in PSU 1 på 12,0 V och PSU 2 på 12,8 V.
-3. Mät plint 7 mot `PTFIX #1`: cirka 12,8 V i drift och 0 V med intryckt nödstopp.
-4. Påverka varje sensor och knappen (`DI1`–`DI8`) och kontrollera i ESPHome-loggen. Håll metall framför M18-givarna.
-5. Testa `DO1`–`DO8` en i taget. Lyser allt när det ska vara släckt är utgångarna inverterade åt fel håll i ESPHome. Kontrollera att motorreläerna släpper direkt vid nödstopp.
-6. Starta om styrkortet och kontrollera att inget motorrelä slår till.
-7. Återställ nödstoppet och kontrollera att inget motorrelä slår till av sig själv.
-8. Slå på `F1` och provkör ställdon 1, helst utan last. Gör sedan samma sak med `F2` och ställdon 2.
-9. Kör varje lucka en hel öppning och en hel stängning, med 20 minuters vila emellan. Tryck sedan på **Spara uppmätta körtider** i Home Assistant, så ställs maximal körtid in.
-10. Går ställdonet åt fel håll: byt plats på ställdonets två ledare på plint 3–4 eller 5–6.
-11. Tryck på nödstoppet under gång, åt båda hållen.
-12. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska röd lampa tändas.
+### Förbered
+
+1. Lägg in programmet via USB-C innan kortet kopplas in i skåpet, se [Kom igång](esphome/README.md#kom-igång). Låt **Schema aktivt** vara avstängt.
+2. Slå **från** `F1` och `F2`.
+3. Slå på 230 V. Ställ in PSU 1 på 12,0 V och PSU 2 på 12,8 V.
+4. Mät plint 7 mot `PTFIX #1`: cirka 12,8 V i drift och 0 V med intryckt nödstopp.
+5. Anslut nätverket och lägg till automaten och dess [egna sida](esphome/README.md#egen-sida-i-home-assistant) i Home Assistant.
+
+### Testa utan motorström
+
+6. Påverka en givare i taget och kontrollera i Home Assistant att rätt **givare öppen**, **givare stängd** eller **klämlist** ändras. Håll metall framför M18-givarna. Slår båda givarna på samma lucka till samtidigt blir det givarfel, kvittera då larmet.
+7. Testa signaltornet: nödstoppet ger rött och pip, knappen på skåpet ger fast gult. Lyser lamporna tvärtom är utgångarna inverterade åt fel håll i ESPHome.
+8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att reläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 12.
+9. Återställ nödstoppet och kvittera. Inget relä får slå till av sig själv.
+10. Starta om styrkortet. Inget relä får slå till.
+
+### Testa med motor
+
+Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter steg 8.
+
+11. Slå på `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, slå från `F1` och byt plats på ställdonets två ledare på plint 3–4 (plint 5–6 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
+12. Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**.
+13. Tryck på nödstoppet under gång, åt båda hållen.
+14. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska rött tändas.
+
+### Ta i drift
+
+15. Lägg in [telefonlarmet och notiserna](esphome/README.md#larm-till-telefonen) och prova med nödstoppet.
+16. Fyll i scheman, kontrollera att **Schemakontroll** visar OK och slå på **Schema aktivt**.
 
 ---
 
@@ -321,6 +360,7 @@ Programmet finns i [`esphome/`](esphome/README.md).
 - [ ] **`IO1`:** bygeln för spänningen står på 3,3 V.
 - [ ] **Klämlisterna** ska reagera längs hela kanten, men inte påverkas av karmen innan givaren för stängd lucka har slagit till.
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
+- [ ] **Batteriet** till klockan är laddningsbart, inte CR1220.
 - [ ] **Relämodulerna:** bygeln står på `L` och kontakterna tål minst 10 A vid 30 V DC.
 
 ## Källor
