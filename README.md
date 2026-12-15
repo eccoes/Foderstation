@@ -89,7 +89,7 @@ Bilden är märkt `ESP32-S3-POE-ETH-8DI-8RO`. `-C`-versionen har CAN i stället 
 | :--- | :--- | :--- |
 | 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8RO-C` | Styrkort: Ethernet/PoE, 8 ingångar, 8 reläer, CAN |
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning |
-| 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s |
+| 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats |
 | 2 | 12 V 2-kanals relämodul med optokopplare (H/L-bygel) | Vänder polariteten till ställdonen |
 | 2 | `P6KE18CA` (dubbelriktad TVS-diod, 600 W) | Tillval: dämpar gnistor och störningar, en per ställdon |
 | 2 | `DZ47s-63Z-1P` 10 A DC-automatsäkring (polär) | `F1` och `F2` |
@@ -186,7 +186,7 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | Av | **På** | 0 V / +12 V | Stänger |
 | På | På | +12 V / +12 V | Stopp, ingen kortslutning. Spärras ändå i mjukvaran |
 
-**Vila:** VEVOR anger 25 % intermittens. Efter 100 s körning behöver ställdonet cirka 300 s vila.
+**Vila:** minst 20 minuter efter varje öppning eller stängning. Det är gott om marginal mot VEVORs 25 % intermittens, som kräver cirka 6–7 minuter efter drygt 2 minuters körning.
 
 ---
 
@@ -277,12 +277,12 @@ Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 ell
 
 * **Spärr:** `RO1`/`RO2` och `RO3`/`RO4` får aldrig vara på samtidigt. Använd `interlock` med `interlock_wait_time: 300ms`.
 * **Uppstart:** alla reläer ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
-* **Maximal körtid:** börja med 115 s. Mät sedan den verkliga tiden med last och sätt gränsen cirka 15 % över den. Uteblir ändläget: stanna och tänd rött.
+* **Maximal körtid:** ej fastställd, mäts när luckorna är monterade. Stängning väntas ta över 2 minuter. Sätt gränsen cirka 15 % över den uppmätta tiden. Uteblir ändläget: stanna och tänd rött.
 * **Ändlägen:** `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd.
 * **Klämlist:** `DI5` `OFF` stoppar lucka 1 direkt och `DI6` `OFF` stoppar lucka 2 direkt. Luckan får inte stängas så länge listen är påverkad, men den ska gå att öppna så att det som sitter fast kommer loss.
 * **Nödstopp:** när `DI7` blir `OFF` ska `RO1`–`RO4` stängas av, pågående körning avbrytas och rött tändas.
 * **Ingen automatisk återstart:** när nödstoppet återställs ska luckan stå still tills någon ger ett nytt kommando.
-* **Vila:** spärra nya körningar så att ställdonets 25 % intermittens hålls.
+* **Vila:** spärra nya körningar av samma ställdon i 20 minuter efter en öppning eller stängning. Undantag: efter en klämning ska luckan kunna öppnas direkt.
 
 ---
 
@@ -296,9 +296,10 @@ Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 ell
 6. Starta om styrkortet och kontrollera att inget motorrelä slår till.
 7. Återställ nödstoppet och kontrollera att inget motorrelä slår till av sig själv.
 8. Slå på `F1` och provkör ställdon 1, helst utan last. Gör sedan samma sak med `F2` och ställdon 2.
-9. Går ställdonet åt fel håll: byt plats på ställdonets två ledare på plint 3–4 eller 5–6.
-10. Tryck på nödstoppet under gång, åt båda hållen.
-11. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt och gå att öppna.
+9. Mät tiden för öppning och stängning med luckan monterad och ställ in maximal körtid. Vila 20 minuter mellan körningarna.
+10. Går ställdonet åt fel håll: byt plats på ställdonets två ledare på plint 3–4 eller 5–6.
+11. Tryck på nödstoppet under gång, åt båda hållen.
+12. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt och gå att öppna.
 
 ---
 
