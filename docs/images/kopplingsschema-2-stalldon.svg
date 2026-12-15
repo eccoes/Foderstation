@@ -56,10 +56,11 @@
 <rect x="920" y="375" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="965.0" y="395.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint 4</text>
 <text x="965.0" y="414.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">M1−</text>
-<polyline points="965,225 965,375" fill="none" stroke="#6a1b9a" stroke-width="2" stroke-linejoin="round"/>
-<rect x="905" y="272" width="120" height="56" rx="6" fill="#fff" stroke="#455a64" stroke-width="2"/>
-<text x="965.0" y="295.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">TVS-diod</text>
-<text x="965.0" y="314.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">P6KE18CA</text>
+<polyline points="965,225 965,375" fill="none" stroke="#6a1b9a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<rect x="905" y="267" width="120" height="66" rx="6" fill="#fff" stroke="#455a64" stroke-width="2"/>
+<text x="965.0" y="286.0" font-size="15" fill="#222" text-anchor="middle" font-weight="700">TVS-diod</text>
+<text x="965.0" y="305.0" font-size="13" fill="#222" text-anchor="middle" font-weight="400">P6KE18CA</text>
+<text x="965.0" y="324.0" font-size="13" fill="#222" text-anchor="middle" font-weight="400">(tillval)</text>
 <circle cx="1110" cy="300" r="45" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/>
 <text x="1110" y="310" font-size="30" fill="#222" text-anchor="middle" font-weight="700">M</text>
 <text x="1120" y="228" font-size="14" fill="#222" text-anchor="start" font-weight="400">Röd (+)</text>

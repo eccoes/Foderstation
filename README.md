@@ -88,20 +88,18 @@ Bilden är märkt `ESP32-S3-POE-ETH-8DI-8RO`. `-C`-versionen har CAN i stället 
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s |
 | 2 | 12 V 2-kanals relämodul med optokopplare (H/L-bygel) | Vänder polariteten till ställdonen |
-| 2 | `P6KE18CA` (dubbelriktad TVS-diod, 600 W) | Överspänningsskydd, en per ställdon (övriga 18 av 20 är reserv) |
+| 2 | `P6KE18CA` (dubbelriktad TVS-diod, 600 W) | Tillval: dämpar gnistor och störningar, en per ställdon |
 | 2 | `DZ47s-63Z-1P` 10 A DC-automatsäkring (polär) | `F1` och `F2` |
 | 1 | Säkring 2 A med hållare | Waveshare `DC+` |
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
-| 1 | Jordfelsbrytare 30 mA + automatsäkring 10 A typ C | Skydd på 230 V-sidan (i skåpet eller i matande central) |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten |
 | 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Läge öppen/stängd. Känner bara av metall |
-| 2 | `ME-8111` gränslägesbrytare (1NO + 1NC) | Mekaniska gränslägen, NC-kontakten används |
+| 2 | `ME-8111` gränslägesbrytare (1NO + 1NC) | #1 vaktar ställdon 1 (lucka 1), #2 vaktar ställdon 2 (lucka 2). NC-kontakten används |
 | 1 | Signaltorn 12 V DC (röd, gul, grön, summer) | Status och förvarning |
 | 1 | `TMP117`, `SHT4x` eller `DS18B20` | Temperatur, välj en |
 | 1 | Motstånd 4,7 kΩ | Behövs bara för `DS18B20` |
 | 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor |
 | 15 | Genomgångsplintar (DIN) | Plint 1–15 |
-| 1 | Gul/grön PE-plint (DIN) | Skyddsjord |
 | 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil |
 
 ---
@@ -115,9 +113,11 @@ Bilden är märkt `ESP32-S3-POE-ETH-8DI-8RO`. `-C`-versionen har CAN i stället 
 
 | Ledare | Väg |
 | :--- | :--- |
-| `L` (brun/svart) | Jordfelsbrytare + säkring → plint 1 → `L` på PSU 1 och PSU 2 |
-| `N` (blå) | Jordfelsbrytare → plint 2 → `N` på PSU 1 och PSU 2 |
-| `PE` (gul/grön) | PE-plint → PSU 1, PSU 2 och, om de är av metall, skåp och dörr |
+| `L` (brun/svart) | Plint 1 → `L` på PSU 1 och PSU 2 |
+| `N` (blå) | Plint 2 → `N` på PSU 1 och PSU 2 |
+| `PE` (gul/grön) | Skyddsjordskruv i skåp och dörr, samt `PE` på PSU 1 och PSU 2 |
+
+Jordfelsbrytare och säkring för 230 V sitter utanför skåpet och ingår inte i det här projektet.
 
 Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna (3–15).
 
@@ -170,7 +170,9 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | `R1 NC` + `R2 NC` (byglade) | `PTFIX #1` | `PTFIX #1` | 2,5 mm² |
 | `R1 COM` → ställdon röd (+) | Plint 3 (`M1+`) | Plint 5 (`M2+`) | 2,5 mm² |
 | `R2 COM` → ställdon svart (−) | Plint 4 (`M1-`) | Plint 6 (`M2-`) | 2,5 mm² |
-| `P6KE18CA` (valfri riktning) | Mellan plint 3 och 4 | Mellan plint 5 och 6 | – |
+| Tillval: `P6KE18CA` (valfri riktning) | Mellan plint 3 och 4 | Mellan plint 5 och 6 | – |
+
+**TVS-dioderna är tillval.** Kopplingen fungerar utan dem, eftersom båda motorledarna läggs på 0 V när reläerna släpper. Medan reläkontakten växlar är motorn ändå bruten några millisekunder. Dioden dämpar spänningsspiken då, vilket sparar kontakterna och minskar störningar i skåpet.
 
 ### Så här rör sig ställdonet
 
@@ -214,8 +216,8 @@ Kortets `COM` för ingångarna ska till `PTFIX #1` (0 V), eftersom givarna är P
 | `DI2` | `GPIO5` | M18 #2 | 11 | Lucka 1 stängd |
 | `DI3` | `GPIO6` | M18 #3 | 12 | Lucka 2 öppen |
 | `DI4` | `GPIO7` | M18 #4 | 13 | Lucka 2 stängd |
-| `DI5` | `GPIO8` | ME-8111 #1 (NC) | 14 | OK (`OFF` = påverkad eller kabelbrott) |
-| `DI6` | `GPIO9` | ME-8111 #2 (NC) | 15 | OK (`OFF` = påverkad eller kabelbrott) |
+| `DI5` | `GPIO8` | ME-8111 #1 (NC), lucka 1 | 14 | OK (`OFF` = påverkad eller kabelbrott) |
+| `DI6` | `GPIO9` | ME-8111 #2 (NC), lucka 2 | 15 | OK (`OFF` = påverkad eller kabelbrott) |
 | `DI7` | `GPIO10` | Nödstopp (NC) | 9 | Drift OK (`OFF` = nödstopp eller kabelbrott) |
 | `DI8` | `GPIO11` | Reserv | – | – |
 
@@ -250,13 +252,12 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 
 | Plint | Signal | Anmärkning |
 | :---: | :--- | :--- |
-| PE | Skyddsjord | Gul/grön plint |
 | **1** | 230 V AC `L` | Avskild med ändplatta |
 | **2** | 230 V AC `N` | Avskild med ändplatta |
-| **3** | `M1+` | TVS-diod mellan 3 och 4 |
-| **4** | `M1-` | TVS-diod mellan 3 och 4 |
-| **5** | `M2+` | TVS-diod mellan 5 och 6 |
-| **6** | `M2-` | TVS-diod mellan 5 och 6 |
+| **3** | `M1+` | Ställdon 1 röd (+) |
+| **4** | `M1-` | Ställdon 1 svart (−) |
+| **5** | `M2+` | Ställdon 2 röd (+) |
+| **6** | `M2-` | Ställdon 2 svart (−) |
 | **7** | `+12V_SAFE` (byglad 7–9) | Relämodul 1 och 2 `DC+` |
 | **8** | `+12V_SAFE` (byglad 7–9) | `RO1`–`RO4` `COM` |
 | **9** | `+12V_SAFE` (byglad 7–9) | `DI7` |
@@ -264,8 +265,8 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 | **11** | M18 #2 | `DI2` |
 | **12** | M18 #3 | `DI3` |
 | **13** | M18 #4 | `DI4` |
-| **14** | ME-8111 #1 | `DI5` |
-| **15** | ME-8111 #2 | `DI6` |
+| **14** | ME-8111 #1 (lucka 1) | `DI5` |
+| **15** | ME-8111 #2 (lucka 2) | `DI6` |
 
 ---
 
@@ -274,7 +275,7 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 * **Spärr:** `RO1`/`RO2` och `RO3`/`RO4` får aldrig vara på samtidigt. Använd `interlock` med `interlock_wait_time: 300ms`.
 * **Uppstart:** alla reläer ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
 * **Maximal körtid:** börja med 115 s. Mät sedan den verkliga tiden med last och sätt gränsen cirka 15 % över den. Uteblir ändläget: stanna och tänd rött.
-* **Gränslägen:** när `DI5` eller `DI6` blir `OFF` ska motorn stanna. Tillåt bara körning bort från gränsläget.
+* **Gränslägen:** `DI5` `OFF` stoppar ställdon 1 och `DI6` `OFF` stoppar ställdon 2. Tillåt sedan bara körning bort från gränsläget.
 * **Nödstopp:** när `DI7` blir `OFF` ska `RO1`–`RO4` stängas av, pågående körning avbrytas och rött tändas.
 * **Ingen automatisk återstart:** när nödstoppet återställs ska luckan stå still tills någon ger ett nytt kommando.
 * **Vila:** spärra nya körningar så att ställdonets 25 % intermittens hålls.
@@ -300,7 +301,7 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 
 - [ ] **Ingångsplinten (nr 13)** har tio skruvar på bilden: `DI1`–`DI8`, `COM` och en till. Läs märkningen på kortet och använd `COM`, inte `DGND`.
 - [ ] **Stiftlistan:** stämmer stift 14, 16, 18, 20 och 22 med texten på kortet?
-- [ ] **ME-8111 #1 och #2:** bestäm vilken lucka och vilket ändläge var och en vaktar.
+- [ ] **ME-8111:** bestäm om brytaren ska sitta vid öppet eller stängt läge. Mjukvaran måste veta det för att kunna köra bort från gränsläget.
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
 - [ ] **Relämodulen:** bygeln står på `H` och kontakterna tål minst 10 A vid 30 V DC.
 

@@ -1,20 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-label="1. Översikt: så fördelas strömmen" font-family="Arial,Helvetica,sans-serif">
-<title>1. Översikt: så fördelas strömmen</title><desc>230 V via jordfelsbrytare och säkring till två nätaggregat som matar ställdon, styrkort, sensorer och nödstopp.</desc>
+<title>1. Översikt: så fördelas strömmen</title><desc>230 V till två nätaggregat som matar ställdon, styrkort, sensorer och nödstopp.</desc>
 <rect width="1200" height="790" fill="#fff"/>
 <text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">1. Översikt: så fördelas strömmen</text>
-<rect x="30" y="250" width="120" height="90" rx="6" fill="#fff3e0" stroke="#795548" stroke-width="2"/>
-<text x="90.0" y="290.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">230 V AC</text>
-<text x="90.0" y="309.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">L / N / PE</text>
-<rect x="190" y="250" width="130" height="90" rx="6" fill="#fff3e0" stroke="#795548" stroke-width="2"/>
-<text x="255.0" y="281.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Jordfelsbrytare</text>
-<text x="255.0" y="300.0" font-size="12" fill="#222" text-anchor="middle" font-weight="400">30 mA</text>
-<text x="255.0" y="319.0" font-size="12" fill="#222" text-anchor="middle" font-weight="400">+ säkring 10 A (C)</text>
-<polyline points="150,295 190,295" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="320,295 350,295 350,150 380,150" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
+<rect x="60" y="245" width="190" height="100" rx="6" fill="#fff3e0" stroke="#795548" stroke-width="2"/>
+<text x="155.0" y="271.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">230 V AC in</text>
+<text x="155.0" y="290.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">L → plint 1</text>
+<text x="155.0" y="309.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">N → plint 2</text>
+<text x="155.0" y="328.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">PE → skyddsjordskruv</text>
+<polyline points="250,295 350,295 350,150 380,150" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="350,295 350,430" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
 <path d="M350,430 H357 a8,8 0 0 1 16,0 H380" fill="none" stroke="#795548" stroke-width="3"/>
 <circle cx="350" cy="295" r="5" fill="#795548"/>
-<text x="342" y="200" font-size="13" fill="#222" text-anchor="end" font-weight="400">Plint 1 (L), 2 (N), PE</text>
+<text x="342" y="200" font-size="13" fill="#222" text-anchor="end" font-weight="400">L, N och PE till båda</text>
 <rect x="380" y="100" width="130" height="130" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
 <text x="445.0" y="151.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">PSU 1</text>
 <text x="445.0" y="170.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">NDR-120-12</text>
