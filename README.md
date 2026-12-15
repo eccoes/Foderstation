@@ -8,6 +8,9 @@ Dokumentation för elskåp, kraftmatning, nödstopp, ställdon, sensorer och GPI
 > [!CAUTION]
 > 230 V-delen ska kopplas spänningslös. Fast anslutning till elnätet ska göras av ett registrerat elinstallationsföretag.
 
+> [!NOTE]
+> **Klämlisten stoppar luckan via ESPHome.** Hänger sig styrkortet under stängning stoppar den inte luckan.
+
 ## Innehåll
 
 1. [Kopplingsschema](#1-kopplingsschema)
@@ -93,8 +96,8 @@ Bilden är märkt `ESP32-S3-POE-ETH-8DI-8RO`. `-C`-versionen har CAN i stället 
 | 1 | Säkring 2 A med hållare | Waveshare `DC+` |
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten |
-| 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Läge öppen/stängd. Känner bara av metall |
-| 2 | `ME-8111` gränslägesbrytare (1NO + 1NC) | #1 vaktar ställdon 1 (lucka 1), #2 vaktar ställdon 2 (lucka 2). NC-kontakten används |
+| 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |
+| 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används |
 | 1 | Signaltorn 12 V DC (röd, gul, grön, summer) | Status och förvarning |
 | 1 | `TMP117`, `SHT4x` eller `DS18B20` | Temperatur, välj en |
 | 1 | Motstånd 4,7 kΩ | Behövs bara för `DS18B20` |
@@ -216,13 +219,13 @@ Kortets `COM` för ingångarna ska till `PTFIX #1` (0 V), eftersom givarna är P
 | `DI2` | `GPIO5` | M18 #2 | 11 | Lucka 1 stängd |
 | `DI3` | `GPIO6` | M18 #3 | 12 | Lucka 2 öppen |
 | `DI4` | `GPIO7` | M18 #4 | 13 | Lucka 2 stängd |
-| `DI5` | `GPIO8` | ME-8111 #1 (NC), lucka 1 | 14 | OK (`OFF` = påverkad eller kabelbrott) |
-| `DI6` | `GPIO9` | ME-8111 #2 (NC), lucka 2 | 15 | OK (`OFF` = påverkad eller kabelbrott) |
+| `DI5` | `GPIO8` | Klämlist lucka 1, ME-8111 #1 (NC) | 14 | Fri (`OFF` = något kläms eller kabelbrott) |
+| `DI6` | `GPIO9` | Klämlist lucka 2, ME-8111 #2 (NC) | 15 | Fri (`OFF` = något kläms eller kabelbrott) |
 | `DI7` | `GPIO10` | Nödstopp (NC) | 9 | Drift OK (`OFF` = nödstopp eller kabelbrott) |
 | `DI8` | `GPIO11` | Reserv | – | – |
 
 M18-givarna: **brun** → `PTFIX #2`, **blå** → `PTFIX #1`, **svart** → plint 10–13.
-ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
+Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 
 ### Bussar och inbyggda funktioner
 
@@ -265,8 +268,8 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 | **11** | M18 #2 | `DI2` |
 | **12** | M18 #3 | `DI3` |
 | **13** | M18 #4 | `DI4` |
-| **14** | ME-8111 #1 (lucka 1) | `DI5` |
-| **15** | ME-8111 #2 (lucka 2) | `DI6` |
+| **14** | Klämlist lucka 1 (ME-8111 #1) | `DI5` |
+| **15** | Klämlist lucka 2 (ME-8111 #2) | `DI6` |
 
 ---
 
@@ -275,7 +278,8 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 * **Spärr:** `RO1`/`RO2` och `RO3`/`RO4` får aldrig vara på samtidigt. Använd `interlock` med `interlock_wait_time: 300ms`.
 * **Uppstart:** alla reläer ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
 * **Maximal körtid:** börja med 115 s. Mät sedan den verkliga tiden med last och sätt gränsen cirka 15 % över den. Uteblir ändläget: stanna och tänd rött.
-* **Gränslägen:** `DI5` `OFF` stoppar ställdon 1 och `DI6` `OFF` stoppar ställdon 2. Tillåt sedan bara körning bort från gränsläget.
+* **Ändlägen:** `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd.
+* **Klämlist:** `DI5` `OFF` stoppar lucka 1 direkt och `DI6` `OFF` stoppar lucka 2 direkt. Luckan får inte stängas så länge listen är påverkad, men den ska gå att öppna så att det som sitter fast kommer loss.
 * **Nödstopp:** när `DI7` blir `OFF` ska `RO1`–`RO4` stängas av, pågående körning avbrytas och rött tändas.
 * **Ingen automatisk återstart:** när nödstoppet återställs ska luckan stå still tills någon ger ett nytt kommando.
 * **Vila:** spärra nya körningar så att ställdonets 25 % intermittens hålls.
@@ -294,6 +298,7 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 8. Slå på `F1` och provkör ställdon 1, helst utan last. Gör sedan samma sak med `F2` och ställdon 2.
 9. Går ställdonet åt fel håll: byt plats på ställdonets två ledare på plint 3–4 eller 5–6.
 10. Tryck på nödstoppet under gång, åt båda hållen.
+11. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt och gå att öppna.
 
 ---
 
@@ -301,7 +306,7 @@ ME-8111: ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
 
 - [ ] **Ingångsplinten (nr 13)** har tio skruvar på bilden: `DI1`–`DI8`, `COM` och en till. Läs märkningen på kortet och använd `COM`, inte `DGND`.
 - [ ] **Stiftlistan:** stämmer stift 14, 16, 18, 20 och 22 med texten på kortet?
-- [ ] **ME-8111:** bestäm om brytaren ska sitta vid öppet eller stängt läge. Mjukvaran måste veta det för att kunna köra bort från gränsläget.
+- [ ] **Klämlisterna** ska reagera längs hela kanten, men inte påverkas av karmen innan givaren för stängd lucka har slagit till.
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
 - [ ] **Relämodulen:** bygeln står på `H` och kontakterna tål minst 10 A vid 30 V DC.
 

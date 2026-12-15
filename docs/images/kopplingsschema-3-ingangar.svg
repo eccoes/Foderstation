@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="3. Sensorer och ingångar (DI1–DI8)" font-family="Arial,Helvetica,sans-serif">
-<title>3. Sensorer och ingångar (DI1–DI8)</title><desc>Fyra induktiva givare, två gränslägesbrytare och nödstopp till Waveshare-kortets digitala ingångar.</desc>
+<title>3. Sensorer och ingångar (DI1–DI8)</title><desc>Fyra induktiva givare, två klämlister och nödstopp till Waveshare-kortets digitala ingångar.</desc>
 <rect width="1200" height="900" fill="#fff"/>
 <text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">3. Sensorer och ingångar (DI1–DI8)</text>
 <rect x="960" y="80" width="210" height="730" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
@@ -76,8 +76,8 @@
 <path d="M70,520 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
 <circle cx="70" cy="520" r="5" fill="#d32f2f"/>
 <rect x="260" y="492" width="300" height="56" rx="6" fill="#fff8e1" stroke="#b28704" stroke-width="2"/>
-<text x="410.0" y="515.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Gränsläge ME-8111 #1</text>
-<text x="410.0" y="534.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 1, NC-kontakten</text>
+<text x="410.0" y="515.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Klämlist lucka 1</text>
+<text x="410.0" y="534.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">ME-8111 #1, NC-kontakten</text>
 <polyline points="560,520 960,520" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="502" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="795.0" y="525.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 14</text>
@@ -87,8 +87,8 @@
 <path d="M70,595 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
 <circle cx="70" cy="595" r="5" fill="#d32f2f"/>
 <rect x="260" y="567" width="300" height="56" rx="6" fill="#fff8e1" stroke="#b28704" stroke-width="2"/>
-<text x="410.0" y="590.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Gränsläge ME-8111 #2</text>
-<text x="410.0" y="609.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 2, NC-kontakten</text>
+<text x="410.0" y="590.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Klämlist lucka 2</text>
+<text x="410.0" y="609.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">ME-8111 #2, NC-kontakten</text>
 <polyline points="560,595 960,595" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="577" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="795.0" y="600.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 15</text>
