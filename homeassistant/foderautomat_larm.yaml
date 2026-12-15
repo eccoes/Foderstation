@@ -1,0 +1,78 @@
+# Skickar larm från foderautomaten till Android-telefoner.
+# Byt telefonens namn under variables. Kontrollera att entiteterna heter likadant hos dig.
+alias: Foderautomat larm till telefon
+description: Larm, förlorad kontakt och återställning
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_larm
+    to: "on"
+    id: larm
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_larm
+    to: unavailable
+    for: "00:05:00"
+    id: kontakt
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_larm
+    to: "off"
+    id: klart
+actions:
+  - variables:
+      telefoner:
+        - notify.mobile_app_min_telefon
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: klart
+        sequence:
+          - repeat:
+              for_each: "{{ telefoner }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    message: clear_notification
+                    data:
+                      tag: foderautomat_larm
+      - conditions:
+          - condition: trigger
+            id: kontakt
+        sequence:
+          - repeat:
+              for_each: "{{ telefoner }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    title: Foderautomat svarar inte
+                    message: Ingen kontakt på fem minuter. Kontrollera ström och nätverk.
+                    data:
+                      tag: foderautomat_larm
+                      channel: alarm_stream
+                      ttl: 0
+                      priority: high
+    default:
+      # Upprepas var tionde minut. När larmet kvitteras startar automationen om och tar bort notisen.
+      - repeat:
+          while:
+            - condition: state
+              entity_id: binary_sensor.foderautomat_larm
+              state: "on"
+          sequence:
+            - repeat:
+                for_each: "{{ telefoner }}"
+                sequence:
+                  - action: "{{ repeat.item }}"
+                    continue_on_error: true
+                    data:
+                      title: Larm från foderautomaten
+                      message: >-
+                        Lucka 1: {{ states('sensor.foderautomat_lucka_1_status') }}.
+                        Lucka 2: {{ states('sensor.foderautomat_lucka_2_status') }}.
+                      data:
+                        tag: foderautomat_larm
+                        channel: alarm_stream
+                        ttl: 0
+                        priority: high
+            - delay: "00:10:00"

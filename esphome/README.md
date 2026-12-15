@@ -33,8 +33,9 @@ Det ifyllda schema som ligger närmast utetemperaturen används. Mitt emellan tv
 
 | Händelse | Vad som händer |
 | :--- | :--- |
-| Första klämningen | Luckan stannar direkt och stängs igen när listen har varit fri i 5 sekunder |
-| Andra klämningen | Luckan stannar, väntar minst en minut och försöker igen |
+| Varje klämning | Luckan stannar direkt och backar i 10 sekunder (ungefär 4–5 cm) |
+| Första klämningen | Luckan stängs igen när listen har varit fri i 5 sekunder |
+| Andra klämningen | Luckan väntar minst en minut och försöker igen |
 | Tredje klämningen | Röd lampa och larm. Luckan står kvar tills någon trycker **Kvittera larm** och stänger den |
 | Listen är påverkad i 5 minuter i sträck | Röd lampa och larm |
 | Nödstopp | Allt stannar. Kräver **Kvittera larm**, även efter omstart |
@@ -57,6 +58,19 @@ Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga ny
 | Släckt | En lucka har stoppats för hand halvvägs |
 
 Gult tänds 5 sekunder före varje rörelse och summern piper kort. Undantaget är öppning efter klämlarm, som går direkt.
+
+## Larm till telefonen
+
+Automationen finns i [`homeassistant/foderautomat_larm.yaml`](../homeassistant/foderautomat_larm.yaml).
+
+1. Installera Home Assistant-appen på Android-telefonen och logga in.
+2. Skapa en ny automation i Home Assistant, välj **Redigera i YAML** och klistra in filen.
+3. Byt `notify.mobile_app_min_telefon` till din telefon. Lägg till en rad per telefon.
+4. Stäng av eventuell batterioptimering för appen i telefonen.
+5. Ska larmet höras även i **Stör ej**: tillåt det för kanalen `alarm_stream` i telefonens inställningar för appens notiser. Kanalen syns först när ett larm har skickats.
+6. Prova genom att trycka in nödstoppet.
+
+Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar också om kortet har varit borta i 5 minuter. Är Home Assistant eller internet nere kommer inget larm fram.
 
 ## Maximal körtid
 

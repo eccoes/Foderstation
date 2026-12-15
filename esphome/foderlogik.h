@@ -38,6 +38,7 @@ struct Installning {
   uint32_t klamvantan_s = 5 * 60;  // så länge väntar stängningen på att klämlisten blir fri
   uint8_t klam_max = 3;            // vid så många klämningar under samma stängning blir det larm
   uint32_t fri_ms = 5000;          // listen ska ha varit fri så länge före ett nytt försök
+  uint32_t backa_ms = 10000;       // så länge backar luckan efter varje klämning
   uint32_t klampaus_ms = 60000;    // väntan efter andra klämningen
   uint32_t mellanrum_min = 120;    // minsta tid mellan två utfodringar
 };
@@ -101,6 +102,12 @@ class Lucka {
   }
 
   void manuell_oppna(uint32_t ms, uint32_t epoch, const Installning &c, bool nodstopp_ok) {
+    if (backar()) {  // låt backningen fortsätta till helt öppen lucka
+      backar_ = efter_klamning_ = false;
+      fas = VILANDE;
+      klam_antal_ = 0;
+      return;
+    }
     if (in.oppen || riktning() > 0)
       return;
     // Efter en klämning ska luckan gå att öppna direkt, utan kvittering och utan vila.
@@ -110,7 +117,7 @@ class Lucka {
     }
     if (riktning() < 0)
       avsluta_(ms, epoch, c, true);
-    bool direkt = avbruten_stangning_ || larm == KLAMNING;
+    bool direkt = avbruten_stangning_ || klam_antal_ > 0 || larm == KLAMNING;
     uint32_t kvar = direkt ? 0 : vila_kvar(ms, epoch, c);
     if (kvar) {
       vila_meddelande_(kvar);
@@ -172,6 +179,7 @@ class Lucka {
     meddelande.clear();
   }
 
+  bool backar() const { return backar_ && i_rorelse(); }
   int klamningar() const { return klam_antal_; }
   // Luckan står still men kommer att röra sig av sig själv inom kort.
   bool vantar_pa_forsok() const { return klam_antal_ > 0 && !i_rorelse(); }
@@ -206,13 +214,14 @@ class Lucka {
   uint32_t klam_ms_ = 0, fri_sedan_ms_ = 0;
   uint16_t attid_s_ = 0;
   uint8_t klam_antal_ = 0;
-  bool efter_klamning_ = false;
+  bool efter_klamning_ = false, backar_ = false;
   bool har_kort_ = false, avbruten_stangning_ = false, fel_ = false, fran_andlage_ = false;
 
   void vila_meddelande_(uint32_t s) { meddelande = "Ställdonet vilar, " + std::to_string((s + 59) / 60) + " min kvar"; }
 
   void starta_(int riktning, uint32_t ms, uint32_t forvarning) {
     rorelse_ = FORVARNAR;
+    backar_ = false;
     riktning_ = riktning;
     start_ms_ = ms;
     fordrojning_ms_ = forvarning;
@@ -229,17 +238,27 @@ class Lucka {
     rorelse_ = STILLA;
   }
 
+  // Luckan stannar och backar varje gång så att det som sitter fast kommer loss.
   // Första gången: nytt försök när listen är fri. Andra: vänta också en minut. Tredje: larm.
   void klamd_(uint32_t ms, uint32_t epoch, const Installning &c) {
     avsluta_(ms, epoch, c, true);
     efter_klamning_ = true;
     if (klam_antal_ + 1 >= c.klam_max) {
       satt_larm(KLAMNING, ms, epoch, c);
+      backa_(ms);
       return;
     }
     klam_antal_++;
     klam_ms_ = vantar_ms_ = ms;
     fas = SKA_STANGA;
+    backa_(ms);
+  }
+  // Vändpausen i kor_ gör att motorn hinner stanna före backningen.
+  void backa_(uint32_t ms) {
+    if (in.oppen)
+      return;
+    starta_(+1, ms, 0);
+    backar_ = true;
   }
 
   void kor_(uint32_t ms, uint32_t epoch, const Installning &c) {
@@ -252,7 +271,8 @@ class Lucka {
       if (ms - start_ms_ < fordrojning_ms_ || (har_kort_ && ms - paus_ms_ < c.vandpaus_ms))
         return;
       rorelse_ = KOR;
-      efter_klamning_ = false;
+      if (!backar_)
+        efter_klamning_ = false;
       start_ms_ = ms;
       fran_andlage_ = riktning_ > 0 ? in.stangd : in.oppen;
     }
@@ -260,8 +280,10 @@ class Lucka {
       return;
     float tid = (ms - start_ms_) / 1000.0f;
     if (riktning_ > 0 ? in.oppen : in.stangd) {
-      if (fran_andlage_)
+      if (fran_andlage_ && !backar_)
         (riktning_ > 0 ? tid_oppna : tid_stang) = tid;
+      avsluta_(ms, epoch, c, false);
+    } else if (backar_ && ms - start_ms_ >= c.backa_ms) {
       avsluta_(ms, epoch, c, false);
     } else if (riktning_ < 0 && !in.list_fri) {
       klamd_(ms, epoch, c);
@@ -513,6 +535,8 @@ class Styrning {
 
   std::string status(int i) const {
     const Lucka &l = lucka[i];
+    if (l.backar())
+      return l.larm == KLAMNING ? "Larm: något är i vägen, backar" : "Backar efter klämning";
     switch (l.larm) {
       case NODSTOPP: return nodstopp_ok ? "Nödstopp återställt, kvittera" : "Nödstopp intryckt";
       case KLAMNING:
