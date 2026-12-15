@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="3. Sensorer och ingångar (DI1–DI8)" font-family="Arial,Helvetica,sans-serif">
+<title>3. Sensorer och ingångar (DI1–DI8)</title><desc>Fyra induktiva givare, två gränslägesbrytare och nödstopp till Waveshare-kortets digitala ingångar.</desc>
+<rect width="1200" height="900" fill="#fff"/>
+<text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">3. Sensorer och ingångar (DI1–DI8)</text>
+<rect x="960" y="80" width="210" height="730" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
+<text x="1065" y="106" font-size="16" fill="#222" text-anchor="middle" font-weight="700">WAVESHARE</text>
+<rect x="30" y="70" width="130" height="50" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="2"/>
+<text x="95.0" y="90.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #2</text>
+<text x="95.0" y="109.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">+12 V</text>
+<polyline points="70,120 70,670" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="260" y="125" width="300" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="410.0" y="155.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">M18-givare #1 (PNP NO)</text>
+<text x="410.0" y="174.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 1 öppen</text>
+<path d="M70,142 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<circle cx="70" cy="142" r="5" fill="#d32f2f"/>
+<polyline points="120,178 260,178" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="120" cy="178" r="5" fill="#222"/>
+<text x="252" y="136" font-size="13" fill="#222" text-anchor="end" font-weight="400">Brun</text>
+<text x="252" y="172" font-size="13" fill="#222" text-anchor="end" font-weight="400">Blå</text>
+<text x="570" y="153" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
+<polyline points="560,160 960,160" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="142" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="165.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 10</text>
+<circle cx="960" cy="160" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="165" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI1</text>
+<text x="1158" y="165" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO4</text>
+<rect x="260" y="215" width="300" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="410.0" y="245.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">M18-givare #2 (PNP NO)</text>
+<text x="410.0" y="264.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 1 stängd</text>
+<path d="M70,232 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<circle cx="70" cy="232" r="5" fill="#d32f2f"/>
+<polyline points="120,268 260,268" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="120" cy="268" r="5" fill="#222"/>
+<text x="252" y="226" font-size="13" fill="#222" text-anchor="end" font-weight="400">Brun</text>
+<text x="252" y="262" font-size="13" fill="#222" text-anchor="end" font-weight="400">Blå</text>
+<text x="570" y="243" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
+<polyline points="560,250 960,250" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="232" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="255.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 11</text>
+<circle cx="960" cy="250" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="255" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI2</text>
+<text x="1158" y="255" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO5</text>
+<rect x="260" y="305" width="300" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="410.0" y="335.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">M18-givare #3 (PNP NO)</text>
+<text x="410.0" y="354.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 2 öppen</text>
+<path d="M70,322 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<circle cx="70" cy="322" r="5" fill="#d32f2f"/>
+<polyline points="120,358 260,358" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="120" cy="358" r="5" fill="#222"/>
+<text x="252" y="316" font-size="13" fill="#222" text-anchor="end" font-weight="400">Brun</text>
+<text x="252" y="352" font-size="13" fill="#222" text-anchor="end" font-weight="400">Blå</text>
+<text x="570" y="333" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
+<polyline points="560,340 960,340" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="322" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="345.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 12</text>
+<circle cx="960" cy="340" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="345" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI3</text>
+<text x="1158" y="345" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO6</text>
+<rect x="260" y="395" width="300" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="410.0" y="425.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">M18-givare #4 (PNP NO)</text>
+<text x="410.0" y="444.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 2 stängd</text>
+<path d="M70,412 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<circle cx="70" cy="412" r="5" fill="#d32f2f"/>
+<polyline points="120,448 260,448" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="120" cy="448" r="5" fill="#222"/>
+<text x="252" y="406" font-size="13" fill="#222" text-anchor="end" font-weight="400">Brun</text>
+<text x="252" y="442" font-size="13" fill="#222" text-anchor="end" font-weight="400">Blå</text>
+<text x="570" y="423" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
+<polyline points="560,430 960,430" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="412" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="435.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 13</text>
+<circle cx="960" cy="430" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="435" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI4</text>
+<text x="1158" y="435" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO7</text>
+<polyline points="120,178 120,785" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<path d="M70,520 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<circle cx="70" cy="520" r="5" fill="#d32f2f"/>
+<rect x="260" y="492" width="300" height="56" rx="6" fill="#fff8e1" stroke="#b28704" stroke-width="2"/>
+<text x="410.0" y="515.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Gränsläge ME-8111 #1</text>
+<text x="410.0" y="534.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NC-kontakten, ingen 0 V behövs</text>
+<polyline points="560,520 960,520" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="502" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="525.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 14</text>
+<circle cx="960" cy="520" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="525" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI5</text>
+<text x="1158" y="525" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO8</text>
+<path d="M70,595 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<circle cx="70" cy="595" r="5" fill="#d32f2f"/>
+<rect x="260" y="567" width="300" height="56" rx="6" fill="#fff8e1" stroke="#b28704" stroke-width="2"/>
+<text x="410.0" y="590.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Gränsläge ME-8111 #2</text>
+<text x="410.0" y="609.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NC-kontakten, ingen 0 V behövs</text>
+<polyline points="560,595 960,595" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="577" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="600.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 15</text>
+<circle cx="960" cy="595" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="600" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI6</text>
+<text x="1158" y="600" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO9</text>
+<path d="M70,670 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<polyline points="70,655 70,670" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="70" cy="670" r="5" fill="#d32f2f"/>
+<rect x="260" y="642" width="300" height="56" rx="6" fill="#ffcdd2" stroke="#d32f2f" stroke-width="2"/>
+<text x="410.0" y="665.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">NÖDSTOPP</text>
+<text x="410.0" y="684.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NC-kontakten</text>
+<polyline points="560,670 960,670" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="652" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="675.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 9</text>
+<circle cx="960" cy="670" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="675" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI7</text>
+<text x="1158" y="675" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO10</text>
+<text x="570" y="662" font-size="13" fill="#e67e00" text-anchor="start" font-weight="700">+12V_SAFE</text>
+<circle cx="960" cy="725" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="730" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI8</text>
+<text x="1158" y="730" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO11 (reserv)</text>
+<rect x="60" y="755" width="130" height="60" rx="6" fill="#eceff1" stroke="#222" stroke-width="2"/>
+<text x="125.0" y="780.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #1</text>
+<text x="125.0" y="799.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">0 V</text>
+<polyline points="190,785 960,785" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="960" cy="785" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="790" font-size="16" fill="#222" text-anchor="start" font-weight="700">COM</text>
+<text x="1158" y="790" font-size="13" fill="#222" text-anchor="end" font-weight="400">måste till 0 V</text>
+<text x="560" y="775" font-size="14" fill="#222" text-anchor="middle" font-weight="400">Utan den här ledningen fungerar ingen ingång som den ska</text>
+<polyline points="30,865 64,865" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>
+<text x="72" y="870" font-size="14" fill="#222" text-anchor="start" font-weight="400">+12 V</text>
+<polyline points="131.0,865 165.0,865" fill="none" stroke="#e67e00" stroke-width="5" stroke-linejoin="round"/>
+<text x="173.0" y="870" font-size="14" fill="#222" text-anchor="start" font-weight="400">+12V_SAFE</text>
+<polyline points="263.2,865 297.2,865" fill="none" stroke="#222" stroke-width="5" stroke-linejoin="round"/>
+<text x="305.2" y="870" font-size="14" fill="#222" text-anchor="start" font-weight="400">0 V</text>
+<polyline points="348.6,865 382.6,865" fill="none" stroke="#6a1b9a" stroke-width="5" stroke-linejoin="round"/>
+<text x="390.6" y="870" font-size="14" fill="#222" text-anchor="start" font-weight="400">Signal till ingång</text>
+</svg>

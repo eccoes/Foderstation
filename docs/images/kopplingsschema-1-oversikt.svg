@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-label="1. Översikt: så fördelas strömmen" font-family="Arial,Helvetica,sans-serif">
+<title>1. Översikt: så fördelas strömmen</title><desc>230 V via jordfelsbrytare och säkring till två nätaggregat som matar ställdon, styrkort, sensorer och nödstopp.</desc>
+<rect width="1200" height="790" fill="#fff"/>
+<text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">1. Översikt: så fördelas strömmen</text>
+<rect x="30" y="250" width="120" height="90" rx="6" fill="#fff3e0" stroke="#795548" stroke-width="2"/>
+<text x="90.0" y="290.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">230 V AC</text>
+<text x="90.0" y="309.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">L / N / PE</text>
+<rect x="190" y="250" width="130" height="90" rx="6" fill="#fff3e0" stroke="#795548" stroke-width="2"/>
+<text x="255.0" y="281.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Jordfelsbrytare</text>
+<text x="255.0" y="300.0" font-size="12" fill="#222" text-anchor="middle" font-weight="400">30 mA</text>
+<text x="255.0" y="319.0" font-size="12" fill="#222" text-anchor="middle" font-weight="400">+ säkring 10 A (C)</text>
+<polyline points="150,295 190,295" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="320,295 350,295 350,150 380,150" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="350,295 350,430" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
+<path d="M350,430 H357 a8,8 0 0 1 16,0 H380" fill="none" stroke="#795548" stroke-width="3"/>
+<circle cx="350" cy="295" r="5" fill="#795548"/>
+<text x="342" y="200" font-size="13" fill="#222" text-anchor="end" font-weight="400">Plint 1 (L), 2 (N), PE</text>
+<rect x="380" y="100" width="130" height="130" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<text x="445.0" y="151.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">PSU 1</text>
+<text x="445.0" y="170.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">NDR-120-12</text>
+<text x="445.0" y="189.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">12,0 V</text>
+<rect x="380" y="370" width="130" height="130" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<text x="445.0" y="421.0" font-size="17" fill="#222" text-anchor="middle" font-weight="700">PSU 2</text>
+<text x="445.0" y="440.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">NDR-120-12</text>
+<text x="445.0" y="459.0" font-size="15" fill="#222" text-anchor="middle" font-weight="400">12,8 V</text>
+<polyline points="510,125 1040,125" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="560" y="100" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="605.0" y="120.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">F1</text>
+<text x="605.0" y="139.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">10 A DC</text>
+<rect x="700" y="95" width="130" height="60" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="765.0" y="120.5" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Relämodul 1</text>
+<text x="765.0" y="139.5" font-size="12" fill="#222" text-anchor="middle" font-weight="400">vänder polariteten</text>
+<rect x="880" y="100" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="925.0" y="120.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint</text>
+<text x="925.0" y="139.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">3 och 4</text>
+<rect x="1020" y="95" width="150" height="60" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="1095.0" y="120.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Ställdon 1</text>
+<text x="1095.0" y="139.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 1</text>
+<polyline points="510,395 1040,395" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="560" y="370" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="605.0" y="390.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">F2</text>
+<text x="605.0" y="409.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">10 A DC</text>
+<rect x="700" y="365" width="130" height="60" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="765.0" y="390.5" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Relämodul 2</text>
+<text x="765.0" y="409.5" font-size="12" fill="#222" text-anchor="middle" font-weight="400">vänder polariteten</text>
+<rect x="880" y="370" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="925.0" y="390.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint</text>
+<text x="925.0" y="409.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">5 och 6</text>
+<rect x="1020" y="365" width="150" height="60" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="1095.0" y="390.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Ställdon 2</text>
+<text x="1095.0" y="409.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 2</text>
+<rect x="715" y="161" width="100" height="24" rx="12" fill="#e67e00"/>
+<text x="765.0" y="178" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">+12V_SAFE</text>
+<rect x="715" y="431" width="100" height="24" rx="12" fill="#e67e00"/>
+<text x="765.0" y="448" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">+12V_SAFE</text>
+<polyline points="765,155 765,163" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="765,425 765,433" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="510,215 540,215 540,245 700,245" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="560" y="220" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="605.0" y="240.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Säkring</text>
+<text x="605.0" y="259.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">2 A</text>
+<rect x="700" y="215" width="470" height="60" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
+<text x="935.0" y="240.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Waveshare-kortet (DC 7–36 V)</text>
+<text x="935.0" y="259.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Styr allt via RO1–RO8 och läser DI1–DI8</text>
+<polyline points="510,485 540,485 540,535 700,535" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="560" y="510" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="605.0" y="530.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Säkring</text>
+<text x="605.0" y="549.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">4 A</text>
+<rect x="700" y="500" width="150" height="70" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="2"/>
+<text x="775.0" y="530.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #2</text>
+<text x="775.0" y="549.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">+12 V styr/sensor</text>
+<polyline points="850,520 930,520" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="930" y="495" width="240" height="50" rx="6" fill="#fff" stroke="#455a64" stroke-width="2"/>
+<text x="1050.0" y="515.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Sensorer + signaltorn</text>
+<text x="1050.0" y="534.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">alltid matade</text>
+<polyline points="775,570 775,615" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<rect x="700" y="615" width="150" height="60" rx="6" fill="#ffcdd2" stroke="#d32f2f" stroke-width="2"/>
+<text x="775.0" y="640.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">NÖDSTOPP</text>
+<text x="775.0" y="659.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NC-kontakt</text>
+<polyline points="850,645 930,645" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
+<rect x="930" y="600" width="240" height="92" rx="6" fill="#fff3e0" stroke="#e67e00" stroke-width="2"/>
+<text x="1050.0" y="622.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">+12V_SAFE (plint 7–9)</text>
+<text x="1050.0" y="641.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">7: relämodulernas DC+</text>
+<text x="1050.0" y="660.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">8: RO1–RO4 COM</text>
+<text x="1050.0" y="679.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">9: DI7</text>
+<polyline points="400,230 400,262 365,262 365,645" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="445,500 445,615" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<rect x="330" y="615" width="200" height="60" rx="6" fill="#eceff1" stroke="#222" stroke-width="2"/>
+<text x="430.0" y="640.5" font-size="14" fill="#222" text-anchor="middle" font-weight="700">PTFIX #1</text>
+<text x="430.0" y="659.5" font-size="12" fill="#222" text-anchor="middle" font-weight="400">Gemensam 0 V för hela skåpet</text>
+<text x="437" y="255" font-size="14" fill="#222" text-anchor="middle" font-weight="400">−V</text>
+<text x="462" y="560" font-size="14" fill="#222" text-anchor="middle" font-weight="400">−V</text>
+<text x="30" y="722" font-size="16" fill="#d32f2f" text-anchor="start" font-weight="700">Koppla ihop −V från båda nätaggregaten på PTFIX #1, men koppla aldrig ihop +V.</text>
+<polyline points="30,760 64,760" fill="none" stroke="#795548" stroke-width="5" stroke-linejoin="round"/>
+<text x="72" y="765" font-size="14" fill="#222" text-anchor="start" font-weight="400">230 V AC</text>
+<polyline points="154.4,760 188.4,760" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>
+<text x="196.4" y="765" font-size="14" fill="#222" text-anchor="start" font-weight="400">+12 V</text>
+<polyline points="255.4,760 289.4,760" fill="none" stroke="#e67e00" stroke-width="5" stroke-linejoin="round"/>
+<text x="297.4" y="765" font-size="14" fill="#222" text-anchor="start" font-weight="400">+12V_SAFE (bryts av nödstoppet)</text>
+<polyline points="559.1999999999999,760 593.1999999999999,760" fill="none" stroke="#222" stroke-width="5" stroke-linejoin="round"/>
+<text x="601.1999999999999" y="765" font-size="14" fill="#222" text-anchor="start" font-weight="400">0 V</text>
+</svg>
