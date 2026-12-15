@@ -5,6 +5,7 @@
 | `foderautomat.yaml` | Huvudfil: kortet, givare, knappar och signaltorn |
 | `paket/lucka.yaml` | En lucka, används två gånger |
 | `paket/schema.yaml` | Ett temperaturschema, används tio gånger (−25 till 20 °C) |
+| `paket/rgb.yaml` | Lysdioden inne i skåpet |
 | `foderlogik.h` | All styrlogik |
 | `test/` | Simulerade tester av logiken |
 
@@ -19,15 +20,28 @@
 
 Varje nivå har två fält i Home Assistant:
 
-* **Schema −5 °C tider:** till exempel `07:00, 12:00, 17:00, 22:00`. Tomt fält = nivån används inte.
-* **Schema −5 °C ättid:** hur länge luckan står helt öppen, minst 20 minuter eftersom ställdonet måste vila.
+* **Schema minus 5 grader tider:** till exempel `07:00, 12:00, 17:00, 22:00`. Tomt fält = nivån används inte.
+* **Schema minus 5 grader ättid:** hur länge luckan står helt öppen, minst 20 minuter eftersom ställdonet måste vila.
 
-Det ifyllda schema som ligger närmast utetemperaturen används. Mitt emellan två väljs det kallare. Ett byte kräver att det nya schemat är minst en halv grad närmare, så att valet inte fladdrar.
+Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna används. Mitt emellan två väljs det kallare. Ett byte kräver att det nya schemat är minst en grad närmare, så att valet inte fladdrar.
 
 * Klockslaget är när luckan **börjar** öppnas.
 * Det krävs minst 2 timmar mellan två utfodringar, även när temperaturen byter schema mitt på dagen. Kortare avstånd i ett schema visas som fel i **Schemakontroll**, och schemat används inte.
 * Schemana sparas i kortet och fungerar utan Home Assistant, så länge klockan är ställd.
 * Slutar temperaturgivaren svara används senaste värdet i 6 timmar, därefter **Reservtemperatur**.
+
+### Egen sida i Home Assistant
+
+Scheman, summer, nattdämpning och status finns samlade i [`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml). Skapa en ny instrumentpanel, öppna YAML-redigeraren för hela panelen och klistra in filen. Summern stängs av under **Schema och ljud**.
+
+## Knappen på skåpet
+
+* **Kort tryck:** påfyllningsläge av eller på. Alla rörelser stannar och gul lampa lyser fast. När du slår av det väntar luckorna 30 sekunder innan de fortsätter där de var.
+* **Håll in 3 sekunder:** kvitterar larm. Det går inte så länge nödstoppet är intryckt.
+
+En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det inte har gått för lång tid (ungefär 45 minuter). Är läget på i 30 minuter kommer en notis.
+
+> Påfyllningsläget är bara mjukvara. Tryck in nödstoppet innan du sticker in händer eller armar vid luckan.
 
 ## Säkerhet
 
@@ -39,8 +53,10 @@ Det ifyllda schema som ligger närmast utetemperaturen används. Mitt emellan tv
 | Tredje klämningen | Röd lampa och larm. Luckan står kvar tills någon trycker **Kvittera larm** och stänger den |
 | Listen är påverkad i 5 minuter i sträck | Röd lampa och larm |
 | Nödstopp | Allt stannar. Kräver **Kvittera larm**, även efter omstart |
+| Luckan lämnar inte ändläget inom 12 s (fastfrusen) | Motorn stannar. Ett nytt försök efter en minut, sedan larm. Kör du öppningen för hand blir det larm direkt |
 | Ändläget nås inte i tid | Luckan stannar och larmar |
-| Båda givarna på en lucka är på samtidigt | Larm om givarfel |
+| Båda givarna på en lucka är på samtidigt | Luckan stannar, larm om givarfel |
+| Luckan står halvöppen utan att en utfodring pågår | Fast gult och notis. Den rör sig inte av sig själv |
 | Strömavbrott under utfodring | Luckan stängs när ättiden är slut |
 | Strömavbrott vid utfodringstid | Den utfodringen hoppas över |
 
@@ -50,14 +66,23 @@ Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga ny
 
 ## Signaltorn
 
-| Ljus | Betyder |
-| :--- | :--- |
-| Gult | En lucka öppnas eller stängs, eller väntar på ett nytt försök efter klämning |
-| Grönt | Båda luckorna står helt öppna eller helt stängda |
-| Rött | Larm |
-| Släckt | En lucka har stoppats för hand halvvägs |
+| Läge | Grön | Gul | Röd | Summer |
+| :--- | :--- | :--- | :--- | :--- |
+| Redo, luckorna stängda | Fast (släckt på natten) | – | – | – |
+| Utfodring pågår, lucka öppen | Blinkar | – | – | – |
+| Lucka i rörelse, eller väntar på nytt försök | – | Blinkar | – | Ett pip före start, tyst på natten |
+| Påfyllningsläge, manuellt läge, schemat avstängt eller halvöppen lucka | – | Fast | – | – |
+| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte eller klockan är inte ställd | Fast (blinkar vid utfodring) | Blinkar | – | – |
+| Larm: nödstopp, klämning, fastfrusen lucka, för lång körtid | – | – | Fast | Kort pip var 10:e sekund i 2 minuter |
+| Givarfel: öppen och stängd samtidigt | – | – | Blinkar | Som ovan |
 
-Gult tänds 5 sekunder före varje rörelse och summern piper kort. Undantaget är öppning efter klämlarm, som går direkt.
+Larmar den ena luckan medan den andra rör sig blinkar gult samtidigt med rött. Förvarningen är 5 sekunder före varje rörelse, utom vid öppning efter klämning.
+
+Natten är 22–06 och går att ändra. Bara den fasta gröna lampan och förvarningspipet påverkas.
+
+## Lysdioden inne i skåpet
+
+Grön = nätverk och Home Assistant fungerar. Blå = nätverket fungerar men Home Assistant är borta. Röd = larm eller inget nätverk.
 
 ## Larm till telefonen
 
@@ -72,9 +97,17 @@ Automationen finns i [`homeassistant/foderautomat_larm.yaml`](../homeassistant/f
 
 Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar också om kortet har varit borta i 5 minuter. Är Home Assistant eller internet nere kommer inget larm fram.
 
-## Maximal körtid
+### Vanliga notiser
 
-Startvärdet är 180 s per lucka. Läs av **uppmätt öppningstid** och **uppmätt stängningstid** i Home Assistant efter provkörning och sätt **maximal körtid** cirka 15 % över den längsta.
+[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om glömt påfyllningsläge, trasig temperaturgivare, trög lucka och halvöppen lucka.
+
+## Körtider
+
+Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**. Då sparas normaltiderna, och **maximal körtid** sätts 15 % över den längsta. Fram till dess gäller 180 s.
+
+Tar en körning mer än 10 % längre än normalt slås **går trögt** på. Kyla gör ställdonet långsammare, så justera **Gräns för trög lucka** första vintern om det varnar i onödan.
+
+Antal öppningar och stängningar räknas per lucka.
 
 ## Testa logiken
 

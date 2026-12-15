@@ -12,7 +12,7 @@
 
 namespace foder {
 
-enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL };
+enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL, SITTER_FAST };
 enum Fas : uint8_t { VILANDE = 0, SKA_OPPNA, OPPEN, SKA_STANGA };  // var i en utfodring luckan är
 enum Rorelse : uint8_t { STILLA = 0, FORVARNAR, KOR };
 
@@ -27,8 +27,10 @@ struct SparadLucka {
 struct Sparat {
   SparadLucka lucka[2];
   uint32_t senaste_start;  // senaste utfodringens start (epoch)
+  uint32_t oppningar[2];
+  uint32_t stangningar[2];
 };
-static_assert(sizeof(Sparat) == 7 * sizeof(uint32_t), "ändra storleken på sparat i foderautomat.yaml");
+static_assert(sizeof(Sparat) == 11 * sizeof(uint32_t), "ändra storleken på sparat i foderautomat.yaml");
 
 // Tider som är gemensamma för båda luckorna.
 struct Installning {
@@ -40,6 +42,10 @@ struct Installning {
   uint32_t fri_ms = 5000;          // listen ska ha varit fri så länge före ett nytt försök
   uint32_t backa_ms = 10000;       // så länge backar luckan efter varje klämning
   uint32_t klampaus_ms = 60000;    // väntan efter andra klämningen
+  uint32_t fast_s = 12;            // har luckan inte lämnat sitt ändläge efter så lång tid sitter den fast
+  uint32_t fastpaus_ms = 60000;    // väntan före det enda nya försöket
+  uint32_t service_efter_ms = 30000;  // så länge står luckorna still efter påfyllningsläget
+  float trog_procent = 10;         // körtid över normalt som ger varning
   uint32_t mellanrum_min = 120;    // minsta tid mellan två utfodringar
 };
 
@@ -57,6 +63,8 @@ class Lucka {
   Larm larm = INGET;
   uint32_t larm_ms = 0;
   std::string meddelande;
+  float normal_oppna = 0, normal_stang = 0;  // 0 = ingen körtidsvarning
+  uint32_t oppningar = 0, stangningar = 0;
   float tid_oppna = NAN, tid_stang = NAN;  // senaste uppmätta körtid i sekunder
 
   bool ut_oppna() const { return rorelse_ == KOR && riktning_ > 0; }
@@ -67,7 +75,7 @@ class Lucka {
   void ladda(const SparadLucka &s, uint32_t ms) {
     fas = (s.fas & 15) <= SKA_STANGA ? static_cast<Fas>(s.fas & 15) : VILANDE;
     klam_antal_ = fas == SKA_STANGA ? s.fas >> 4 : 0;
-    larm = s.larm <= GIVARFEL ? static_cast<Larm>(s.larm) : INGET;
+    larm = s.larm <= SITTER_FAST ? static_cast<Larm>(s.larm) : INGET;
     stang_vid_ = s.stang_vid;
     vila_till_ = s.vila_till;
     attid_s_ = s.attid_s;
@@ -95,17 +103,22 @@ class Lucka {
     // Preliminär sluttid. Den gäller bara om strömmen försvinner innan luckan är öppen.
     stang_vid_ = epoch ? epoch + maxtid_s + c.vila_s + attid_s_ : 0;
     fas = SKA_OPPNA;
-    klam_antal_ = 0;
+    klam_antal_ = fast_antal_ = 0;
     vantar_ms_ = ms;
     meddelande.clear();
     return true;
+  }
+
+  bool trog(const Installning &c) const {
+    float f = 1 + c.trog_procent / 100;
+    return (normal_oppna > 0 && tid_oppna > normal_oppna * f) || (normal_stang > 0 && tid_stang > normal_stang * f);
   }
 
   void manuell_oppna(uint32_t ms, uint32_t epoch, const Installning &c, bool nodstopp_ok) {
     if (backar()) {  // låt backningen fortsätta till helt öppen lucka
       backar_ = efter_klamning_ = false;
       fas = VILANDE;
-      klam_antal_ = 0;
+      klam_antal_ = fast_antal_ = 0;
       return;
     }
     if (in.oppen || riktning() > 0)
@@ -124,7 +137,7 @@ class Lucka {
       return;
     }
     fas = VILANDE;
-    klam_antal_ = 0;
+    klam_antal_ = fast_antal_ = 0;
     starta_(+1, ms, direkt ? 0 : c.forvarning_ms);
   }
 
@@ -158,7 +171,7 @@ class Lucka {
     if (i_rorelse())
       avsluta_(ms, epoch, c, true);
     fas = VILANDE;
-    klam_antal_ = 0;
+    klam_antal_ = fast_antal_ = 0;
     meddelande = "Stoppad";
   }
 
@@ -166,7 +179,7 @@ class Lucka {
     if (i_rorelse())
       avsluta_(ms, epoch, c, true);
     fas = VILANDE;
-    klam_antal_ = 0;
+    klam_antal_ = fast_antal_ = 0;
     if (larm == l)
       return;
     larm = l;
@@ -182,10 +195,11 @@ class Lucka {
   bool backar() const { return backar_ && i_rorelse(); }
   int klamningar() const { return klam_antal_; }
   // Luckan står still men kommer att röra sig av sig själv inom kort.
-  bool vantar_pa_forsok() const { return klam_antal_ > 0 && !i_rorelse(); }
-  bool i_andlage() const { return in.oppen != in.stangd && !i_rorelse() && klam_antal_ == 0; }
+  bool vantar_pa_forsok() const { return (klam_antal_ > 0 || fast_antal_ > 0) && !i_rorelse(); }
+  bool vantar_fastfrusen() const { return fast_antal_ > 0 && !i_rorelse(); }
+  bool halvoppen() const { return !in.oppen && !in.stangd && !i_rorelse() && fas == VILANDE; }
 
-  void tick(uint32_t ms, uint32_t epoch, const Installning &c) {
+  void tick(uint32_t ms, uint32_t epoch, const Installning &c, bool paus = false) {
     if (!in.list_fri)
       fri_sedan_ms_ = ms;
     // Öppen och stängd samtidigt är omöjligt: givare eller kabel är trasig.
@@ -198,6 +212,15 @@ class Lucka {
       }
     } else {
       fel_ = false;
+    }
+    if (paus) {  // påfyllningsläge: stå still, men kom ihåg vad som pågick
+      if (i_rorelse()) {
+        bool mitt_i = rorelse_ == KOR && fas != VILANDE;
+        avsluta_(ms, epoch, c, true);
+        fortsatt_ = mitt_i;
+      }
+      vantar_ms_ = ms;
+      return;
     }
     kor_(ms, epoch, c);
     if (larm == INGET)
@@ -213,8 +236,10 @@ class Lucka {
   uint32_t fordrojning_ms_ = 0, fel_ms_ = 0;
   uint32_t klam_ms_ = 0, fri_sedan_ms_ = 0;
   uint16_t attid_s_ = 0;
-  uint8_t klam_antal_ = 0;
-  bool efter_klamning_ = false, backar_ = false;
+  uint8_t klam_antal_ = fast_antal_ = 0;
+  bool efter_klamning_ = false, backar_ = false, fortsatt_ = false;
+  uint8_t fast_antal_ = 0;
+  uint32_t fast_ms_ = 0;
   bool har_kort_ = false, avbruten_stangning_ = false, fel_ = false, fran_andlage_ = false;
 
   void vila_meddelande_(uint32_t s) { meddelande = "Ställdonet vilar, " + std::to_string((s + 59) / 60) + " min kvar"; }
@@ -236,6 +261,19 @@ class Lucka {
       avbruten_stangning_ = avbruten && riktning_ < 0;
     }
     rorelse_ = STILLA;
+  }
+
+  // Fastfrusen eller blockerad. Ett nytt försök efter en minut, sedan larm. Handkörd öppning larmar direkt.
+  void sitter_fast_(uint32_t ms, uint32_t epoch, const Installning &c) {
+    avsluta_(ms, epoch, c, true);
+    vila_ms_ = ms - c.vila_s * 1000;  // ställdonet har knappt rört sig, ingen vila behövs
+    vila_till_ = 0;
+    if (fas == VILANDE || fast_antal_ > 0) {
+      satt_larm(SITTER_FAST, ms, epoch, c);
+      return;
+    }
+    fast_antal_++;
+    fast_ms_ = ms;
   }
 
   // Luckan stannar och backar varje gång så att det som sitter fast kommer loss.
@@ -271,6 +309,7 @@ class Lucka {
       if (ms - start_ms_ < fordrojning_ms_ || (har_kort_ && ms - paus_ms_ < c.vandpaus_ms))
         return;
       rorelse_ = KOR;
+      fortsatt_ = false;
       if (!backar_)
         efter_klamning_ = false;
       start_ms_ = ms;
@@ -282,7 +321,15 @@ class Lucka {
     if (riktning_ > 0 ? in.oppen : in.stangd) {
       if (fran_andlage_ && !backar_)
         (riktning_ > 0 ? tid_oppna : tid_stang) = tid;
+      if (!backar_)
+        (riktning_ > 0 ? oppningar : stangningar)++;
+      fast_antal_ = 0;
       avsluta_(ms, epoch, c, false);
+    } else if (fran_andlage_ && !backar_ && (riktning_ > 0 ? in.stangd : in.oppen)) {
+      if (riktning_ < 0 && !in.list_fri)
+        klamd_(ms, epoch, c);
+      else if (tid >= c.fast_s)
+        sitter_fast_(ms, epoch, c);
     } else if (backar_ && ms - start_ms_ >= c.backa_ms) {
       avsluta_(ms, epoch, c, false);
     } else if (riktning_ < 0 && !in.list_fri) {
@@ -293,7 +340,7 @@ class Lucka {
   }
 
   void utfodring_(uint32_t ms, uint32_t epoch, const Installning &c) {
-    if (i_rorelse())
+    if (i_rorelse() || (fast_antal_ > 0 && ms - fast_ms_ < c.fastpaus_ms))
       return;
     switch (fas) {
       case SKA_OPPNA:
@@ -304,7 +351,7 @@ class Lucka {
         } else if (epoch && stang_vid_ && epoch >= stang_vid_) {  // långt strömavbrott
           fas = SKA_STANGA;
           vantar_ms_ = ms;
-        } else if (vila_kvar(ms, epoch, c) == 0) {
+        } else if (fortsatt_ || vila_kvar(ms, epoch, c) == 0) {
           starta_(+1, ms, c.forvarning_ms);
         }
         break;
@@ -318,9 +365,9 @@ class Lucka {
       case SKA_STANGA:
         if (in.stangd) {
           fas = VILANDE;
-          klam_antal_ = 0;
+          klam_antal_ = fast_antal_ = 0;
           meddelande.clear();
-        } else if (klam_antal_ == 0 && vila_kvar(ms, epoch, c) != 0) {
+        } else if (klam_antal_ == 0 && !fortsatt_ && vila_kvar(ms, epoch, c) != 0) {
           // Ett nytt försök fortsätter samma stängning och behöver därför ingen vila.
           vantar_ms_ = ms;
         } else if (in.list_fri) {
@@ -405,17 +452,34 @@ class Styrning {
   void satt_temperatur(float t, uint32_t ms) {
     if (std::isnan(t) || t < -55 || t > 60 || t == 85.0f)
       return;
+    if (std::isnan(temp_) || ms - temp_ms_ > 6 * 3600 * 1000UL)
+      temp_antal_ = temp_plats_ = 0;  // för gammalt för att räknas in i medelvärdet
+    if (temp_antal_ == 0 || ms - prov_ms_ >= 55000) {
+      prov_[temp_plats_] = t;
+      temp_plats_ = (temp_plats_ + 1) % PROV;
+      temp_antal_ = std::min(temp_antal_ + 1, PROV);
+      prov_ms_ = ms;
+    }
     temp_ = t;
     temp_ms_ = ms;
+  }
+  // Medelvärde av de senaste tre timmarna, ett prov i minuten.
+  float medeltemperatur() const {
+    if (temp_antal_ == 0)
+      return NAN;
+    float summa = 0;
+    for (int i = 0; i < temp_antal_; i++)
+      summa += prov_[i];
+    return summa / temp_antal_;
   }
   bool temp_fel(uint32_t ms) const { return std::isnan(temp_) || ms - temp_ms_ > 15 * 60 * 1000UL; }
   // Senast kända värde gäller i sex timmar, därefter reservtemperaturen.
   float styrtemperatur(uint32_t ms) const {
-    return std::isnan(temp_) || ms - temp_ms_ > 6 * 3600 * 1000UL ? reservtemperatur : temp_;
+    return std::isnan(temp_) || ms - temp_ms_ > 6 * 3600 * 1000UL ? reservtemperatur : medeltemperatur();
   }
 
   // Det ifyllda schema som ligger närmast temperaturen. Mitt emellan vinner det kallare.
-  // Ett byte kräver att det nya är minst en halv grad närmare, så att valet inte fladdrar.
+  // Ett byte kräver att det nya är minst en grad närmare, så att valet inte fladdrar.
   const Schema *valj(uint32_t ms) {
     float t = styrtemperatur(ms);
     const Schema *bast = nullptr;
@@ -431,7 +495,7 @@ class Styrning {
     if (bast && har_vald_ && vald_ != niva) {
       auto nu = scheman.find(vald_);
       if (nu != scheman.end() && nu->second.fel.empty() && !nu->second.tider.empty() &&
-          std::fabs(vald_ - t) - std::fabs(niva - t) < 0.5f)
+          std::fabs(vald_ - t) - std::fabs(niva - t) < 1.0f)
         return &nu->second;
     }
     har_vald_ = bast != nullptr;
@@ -443,7 +507,12 @@ class Styrning {
   void ladda(const Sparat &s, uint32_t ms) {
     for (int i = 0; i < 2; i++)
       lucka[i].ladda(s.lucka[i], ms);
+    for (int i = 0; i < 2; i++) {
+      lucka[i].oppningar = s.oppningar[i];
+      lucka[i].stangningar = s.stangningar[i];
+    }
     senaste_start = s.senaste_start;
+    start_ms_ = ha_ms_ = ms;
     startad = true;
   }
   // Vid strömavbrott försvinner nödstoppsslingans 12 V innan styrkortet slocknar. Därför sparas
@@ -455,7 +524,11 @@ class Styrning {
       if (l.larm == NODSTOPP && ms - l.larm_ms < 5000)
         return false;
     for (int i = 0; i < 2; i++)
+    {
       s.lucka[i] = lucka[i].spara();
+      s.oppningar[i] = lucka[i].oppningar;
+      s.stangningar[i] = lucka[i].stangningar;
+    }
     s.senaste_start = senaste_start;
     return true;
   }
@@ -468,8 +541,18 @@ class Styrning {
       for (auto &l : lucka)
         l.satt_larm(NODSTOPP, ms, epoch, c);
     }
+    if (service) {
+      service_ms_ = ms;
+      service_nyss_ = true;
+    } else if (service_nyss_ && ms - service_ms_ >= c.service_efter_ms) {
+      service_nyss_ = false;
+    }
     for (auto &l : lucka)
-      l.tick(ms, epoch, c);
+      l.tick(ms, epoch, c, paus());
+    if (ha_ansluten)
+      ha_ms_ = ms;
+    minut_ = minut;
+    ms_ = ms;
 
     const Schema *s = valj(ms);
     if (minut < 0 || minut == senaste_minut_)
@@ -495,7 +578,21 @@ class Styrning {
       senaste_start = epoch;
     handelse = nagon ? "Utfodring startad" : "Utfodring kunde inte starta";
   }
+  // Påfyllningsläget, och en stund efter det så att man hinner undan.
+  bool paus() const { return service || service_nyss_; }
+  void oppna(int i, uint32_t ms, uint32_t epoch) {
+    if (startad && !hindrad_(i))
+      lucka[i].manuell_oppna(ms, epoch, c, nodstopp_ok);
+  }
+  void stang(int i, uint32_t ms, uint32_t epoch) {
+    if (startad && !hindrad_(i))
+      lucka[i].manuell_stang(ms, epoch, c, nodstopp_ok);
+  }
   void mata_nu(uint32_t ms, uint32_t epoch) {
+    if (!startad || paus()) {
+      handelse = "Påfyllningsläge, utfodring startar inte";
+      return;
+    }
     const Schema *s = valj(ms);
     mata(ms, epoch, s ? s->attid_min : 20);
   }
@@ -514,23 +611,78 @@ class Styrning {
 
   bool larm() const { return lucka[0].larm != INGET || lucka[1].larm != INGET; }
   bool i_rorelse() const { return lucka[0].i_rorelse() || lucka[1].i_rorelse(); }
-  bool rod() const { return larm(); }
-  // Gult: en lucka öppnas eller stängs, eller väntar på att stänga igen efter en klämning.
-  bool gul() const { return i_rorelse() || lucka[0].vantar_pa_forsok() || lucka[1].vantar_pa_forsok(); }
-  // Grönt: båda luckorna står helt öppna eller helt stängda och allt är i ordning.
-  bool gron() const {
-    return startad && nodstopp_ok && !larm() && lucka[0].i_andlage() && lucka[1].i_andlage();
+  bool halvoppen_eller_manuell() const {
+    for (auto &l : lucka)
+      if (l.halvoppen() || (l.in.oppen && l.fas == VILANDE))
+        return true;
+    return false;
   }
-  // Larm: en sekund var tionde sekund i två minuter. Förvarning: ett pip på en halv sekund.
+
+  // Degraderad drift: automaten fungerar men något saknas. Tom text = inget fel.
+  std::string varning() const {
+    if (!startad || ms_ - start_ms_ < 120000)
+      return "";
+    std::string r;
+    auto lagg_till = [&](const char *t) { r += (r.empty() ? "" : ", ") + std::string(t); };
+    if (temp_fel(ms_)) lagg_till("temperaturgivaren svarar inte");
+    if (ms_ - ha_ms_ > 5 * 60000) lagg_till("Home Assistant är borta");
+    if (minut_ < 0) lagg_till("klockan är inte ställd");
+    return r;
+  }
+
+  bool natt() const {
+    if (!nattdampning || minut_ < 0)
+      return false;
+    return natt_fran <= natt_till ? minut_ >= natt_fran && minut_ < natt_till : minut_ >= natt_fran || minut_ < natt_till;
+  }
+
+  enum Lampa : uint8_t { AV = 0, FAST, BLINK };
+  struct Ljus {
+    Lampa gron = AV, gul = AV, rod = AV;
+    const char *lage = "Startar";
+  };
+  Ljus ljus() const {
+    Ljus u;
+    if (!startad)
+      return u;
+    bool ror = i_rorelse() || lucka[0].vantar_pa_forsok() || lucka[1].vantar_pa_forsok();
+    if (larm()) {
+      bool bara_givare = true;
+      for (auto &l : lucka)
+        bara_givare &= l.larm == INGET || l.larm == GIVARFEL;
+      u.rod = bara_givare ? BLINK : FAST;
+      u.gul = ror ? BLINK : AV;  // den andra luckan kan fortfarande röra sig
+      u.lage = bara_givare ? "Sensorfel" : "Larm";
+    } else if (paus()) {
+      u.gul = FAST;
+      u.lage = service ? "Påfyllningsläge" : "Påfyllning klar, startar strax";
+    } else if (ror) {
+      u.gul = BLINK;
+      u.lage = "Lucka i rörelse";
+    } else if (!schema_pa || halvoppen_eller_manuell()) {
+      u.gul = FAST;
+      u.lage = schema_pa ? "Manuellt läge" : "Schemat är avstängt";
+    } else {
+      bool oppen = lucka[0].in.oppen || lucka[1].in.oppen;
+      bool varnar = !varning().empty();
+      u.gul = varnar ? BLINK : AV;
+      u.gron = oppen ? BLINK : (natt() && !varnar) ? AV : FAST;
+      u.lage = oppen ? "Utfodring pågår" : varnar ? "Varning" : "Redo";
+    }
+    return u;
+  }
+  static bool lyser(Lampa l, uint32_t ms) { return l == FAST || (l == BLINK && ms / 500 % 2 == 0); }
+
+  // Larm: ett kort pip var tionde sekund i två minuter. Förvarning: ett pip, tyst på natten.
   bool summer(uint32_t ms) {
     for (auto &l : lucka)
-      if (l.larm != INGET && ms - l.larm_ms < 120000 && (ms - l.larm_ms) % 10000 < 1000)
+      if (l.larm != INGET && ms - l.larm_ms < 120000 && (ms - l.larm_ms) % 10000 < 300)
         return true;
     bool ror = i_rorelse();
     if (ror && !rorde_)
       pip_ms_ = ms;
     rorde_ = ror;
-    return ror && ms - pip_ms_ < 500;
+    return ror && ms - pip_ms_ < 500 && !natt();
   }
 
   std::string status(int i) const {
@@ -544,12 +696,15 @@ class Styrning {
         return "Larm: något är i vägen för luckan";
       case MAXTID_OPPNA: return "Larm: öppnades inte i tid";
       case MAXTID_STANG: return "Larm: stängdes inte i tid";
+      case SITTER_FAST: return "Larm: luckan sitter fast";
       case GIVARFEL: return "Larm: givarfel, öppen och stängd samtidigt";
       default: break;
     }
     if (l.ut_oppna()) return "Öppnas";
     if (l.ut_stang()) return "Stängs";
     if (l.i_rorelse()) return l.riktning() > 0 ? "Ska öppnas" : "Ska stängas";
+    if (paus() && !l.in.stangd) return "Pausad för påfyllning";
+    if (l.vantar_fastfrusen()) return "Sitter fast, försöker igen om en stund";
     if (l.vantar_pa_forsok())
       return "Klämning " + std::to_string(l.klamningar()) + " av " + std::to_string(c.klam_max) +
              (l.in.list_fri ? ", försöker strax igen" : ", väntar på fri väg");
@@ -598,8 +753,23 @@ class Styrning {
 
   uint32_t senaste_start = 0;
   std::string handelse;
+  bool service = false;      // påfyllningsläge
+  bool ha_ansluten = false;
+  bool nattdampning = true;
+  int natt_fran = 22 * 60, natt_till = 6 * 60;
 
  protected:
+  static constexpr int PROV = 180;
+  float prov_[PROV] = {};
+  int temp_antal_ = 0, temp_plats_ = 0, minut_ = -1;
+  uint32_t prov_ms_ = 0, service_ms_ = 0, start_ms_ = 0, ha_ms_ = 0, ms_ = 0;
+  bool service_nyss_ = false;
+
+  bool hindrad_(int i) {
+    if (paus())
+      lucka[i].meddelande = "Påfyllningsläge";
+    return paus();
+  }
   float temp_ = NAN;
   uint32_t temp_ms_ = 0, pip_ms_ = 0;
   int vald_ = 0, senaste_minut_ = -1;

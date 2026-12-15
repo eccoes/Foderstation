@@ -1,0 +1,102 @@
+# Egen sida i Home Assistant med status, scheman och summer.
+# Skapa en ny instrumentpanel, välj Redigera i YAML (Raw configuration editor) och klistra in allt.
+title: Foderautomat
+views:
+  - title: Foderautomat
+    path: foder
+    icon: mdi:barley
+    cards:
+      - type: entities
+        title: Status
+        entities:
+          - entity: sensor.foderautomat_driftlage
+            name: Driftläge
+          - entity: sensor.foderautomat_lucka_1_status
+            name: Lucka 1
+          - entity: sensor.foderautomat_lucka_2_status
+            name: Lucka 2
+          - entity: sensor.foderautomat_nasta_utfodring
+            name: Nästa utfodring
+          - entity: sensor.foderautomat_aktivt_schema
+            name: Aktivt schema
+          - entity: sensor.foderautomat_utetemperatur
+            name: Ute nu
+          - entity: sensor.foderautomat_medeltemperatur_3_timmar
+            name: Medel 3 timmar
+          - entity: sensor.foderautomat_varningstext
+            name: Varning
+      - type: entities
+        title: Styrning
+        entities:
+          - entity: cover.foderautomat_lucka_1
+            name: Lucka 1
+          - entity: cover.foderautomat_lucka_2
+            name: Lucka 2
+          - entity: button.foderautomat_mata_nu
+            name: Mata nu
+          - entity: button.foderautomat_stoppa_allt
+            name: Stoppa allt
+          - entity: switch.foderautomat_pafyllningslage
+            name: Påfyllningsläge
+          - entity: button.foderautomat_kvittera_larm
+            name: Kvittera larm
+      - type: entities
+        title: Schema och ljud
+        entities:
+          - entity: switch.foderautomat_schema_aktivt
+            name: Schema aktivt
+          - entity: switch.foderautomat_summer
+            name: Summer
+          - entity: switch.foderautomat_nattdampning
+            name: Nattdämpning
+          - entity: time.foderautomat_natt_fran
+            name: Natt från
+          - entity: time.foderautomat_natt_till
+            name: Natt till
+          - entity: number.foderautomat_reservtemperatur
+            name: Reservtemperatur
+          - entity: sensor.foderautomat_schemakontroll
+            name: Schemakontroll
+      - type: entities
+        title: Scheman (tomt fält = används inte)
+        entities:
+          - entity: text.foderautomat_schema_minus_25_grader_tider
+            name: −25 °C tider
+          - entity: number.foderautomat_schema_minus_25_grader_attid
+            name: −25 °C ättid
+          - entity: text.foderautomat_schema_minus_20_grader_tider
+            name: −20 °C tider
+          - entity: number.foderautomat_schema_minus_20_grader_attid
+            name: −20 °C ättid
+          - entity: text.foderautomat_schema_minus_15_grader_tider
+            name: −15 °C tider
+          - entity: number.foderautomat_schema_minus_15_grader_attid
+            name: −15 °C ättid
+          - entity: text.foderautomat_schema_minus_10_grader_tider
+            name: −10 °C tider
+          - entity: number.foderautomat_schema_minus_10_grader_attid
+            name: −10 °C ättid
+          - entity: text.foderautomat_schema_minus_5_grader_tider
+            name: −5 °C tider
+          - entity: number.foderautomat_schema_minus_5_grader_attid
+            name: −5 °C ättid
+          - entity: text.foderautomat_schema_0_grader_tider
+            name: 0 °C tider
+          - entity: number.foderautomat_schema_0_grader_attid
+            name: 0 °C ättid
+          - entity: text.foderautomat_schema_5_grader_tider
+            name: 5 °C tider
+          - entity: number.foderautomat_schema_5_grader_attid
+            name: 5 °C ättid
+          - entity: text.foderautomat_schema_10_grader_tider
+            name: 10 °C tider
+          - entity: number.foderautomat_schema_10_grader_attid
+            name: 10 °C ättid
+          - entity: text.foderautomat_schema_15_grader_tider
+            name: 15 °C tider
+          - entity: number.foderautomat_schema_15_grader_attid
+            name: 15 °C ättid
+          - entity: text.foderautomat_schema_20_grader_tider
+            name: 20 °C tider
+          - entity: number.foderautomat_schema_20_grader_attid
+            name: 20 °C ättid

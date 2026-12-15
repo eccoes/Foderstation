@@ -1,0 +1,45 @@
+# Vanliga notiser (inte larm) från foderautomaten: glömt påfyllningsläge, givarfel, trög eller halvöppen lucka.
+# Byt telefonens namn under variables.
+alias: Foderautomat notiser till telefon
+description: Saker som behöver ses över men inte är akuta
+mode: queued
+max: 10
+triggers:
+  - trigger: state
+    entity_id: switch.foderautomat_pafyllningslage
+    to: "on"
+    for: "00:30:00"
+    id: Påfyllningsläget är fortfarande på. Schemat är pausat tills du stänger av det.
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_fel_pa_temperaturgivare
+    to: "on"
+    for: "00:05:00"
+    id: Temperaturgivaren svarar inte. Schemat väljs efter senaste värdet eller reservtemperaturen.
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_lucka_1_gar_trogt
+    to: "on"
+    id: Lucka 1 går långsammare än normalt. Kontrollera skenor, is och snö.
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_lucka_2_gar_trogt
+    to: "on"
+    id: Lucka 2 går långsammare än normalt. Kontrollera skenor, is och snö.
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_lucka_1_halvoppen
+    to: "on"
+    id: Lucka 1 står halvöppen och rör sig inte av sig själv.
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_lucka_2_halvoppen
+    to: "on"
+    id: Lucka 2 står halvöppen och rör sig inte av sig själv.
+actions:
+  - variables:
+      telefoner:
+        - notify.mobile_app_min_telefon
+  - repeat:
+      for_each: "{{ telefoner }}"
+      sequence:
+        - action: "{{ repeat.item }}"
+          continue_on_error: true
+          data:
+            title: Foderautomat
+            message: "{{ trigger.id }}"

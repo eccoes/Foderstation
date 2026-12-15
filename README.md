@@ -53,13 +53,13 @@ Färgerna betyder samma sak i alla bilder: **röd** = +12 V, **orange** = +12V_S
 
 | Del | Används här till |
 | :--- | :--- |
-| Digitala ingångar `DI1`–`DI8`, `DICOM`, `DGND` | Sensorer, klämlister och nödstopp |
+| Digitala ingångar `DI1`–`DI8`, `DICOM`, `DGND` | Sensorer, klämlister, nödstopp och knapp |
 | Digitala utgångar `DO1`–`DO8`, `DOCOM`, `DGND` | Relämoduler och signaltorn |
 | DC-matning 7–36 V | 12 V från PSU 1 via 2 A säkring |
 | Nätverksport (RJ45, PoE 802.3af) | Nätverk |
 | USB-C | Första flashningen |
 | Stift/plint `IO1`, 3V3, GND | Temperaturgivare |
-| Batterihållare för RTC (1220, bara laddningsbart 3–3,3 V) | Håller klockan igång vid strömavbrott |
+| Batterihållare för RTC | Håller klockan igång vid strömavbrott. Bara laddningsbara 1220-celler (3–3,3 V), **inte CR1220** |
 | CAN och RS485 | Reserv |
 
 ### Så fungerar utgångarna
@@ -94,7 +94,8 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används |
 | 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` |
 | 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor |
-| 15 | Genomgångsplintar (DIN) | Plint 1–15 |
+| 16 | Genomgångsplintar (DIN) | Plint 1–16 |
+| 1 | Återfjädrande tryckknapp (NO), väderskyddad | Påfyllningsläge och kvittering, på skåpets utsida |
 | 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil |
 
 ---
@@ -114,7 +115,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 
 Jordfelsbrytare och säkring för 230 V sitter utanför skåpet och ingår inte i det här projektet.
 
-Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna (3–15).
+Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna (3–16).
 
 ### 12 V DC
 
@@ -196,9 +197,9 @@ Använd komponenten `pca9554` med `inverted: true` på alla utgångar.
 | `DO2` | 1 | Relämodul 1 `IN2` | Stäng lucka 1 |
 | `DO3` | 2 | Relämodul 2 `IN1` | Öppna lucka 2 |
 | `DO4` | 3 | Relämodul 2 `IN2` | Stäng lucka 2 |
-| `DO5` | 4 | Signaltorn röd | Larm/nödstopp |
-| `DO6` | 5 | Signaltorn gul | Lucka öppnas eller stängs |
-| `DO7` | 6 | Signaltorn grön | Båda luckorna helt öppna eller helt stängda |
+| `DO5` | 4 | Signaltorn röd | Larm, nödstopp, givarfel |
+| `DO6` | 5 | Signaltorn gul | Rörelse, påfyllningsläge, varning |
+| `DO7` | 6 | Signaltorn grön | Redo, utfodring pågår |
 | `DO8` | 7 | Signaltorn summer | Larm/förvarning |
 | `DOCOM` | – | `PTFIX #2` (+12 V) | Skyddsdioder |
 | `DGND` | – | `PTFIX #1` (0 V) | Returväg |
@@ -218,10 +219,11 @@ Kortets `DICOM` ska till `PTFIX #1` (0 V), eftersom givarna är PNP. Använd `in
 | `DI5` | `GPIO8` | Klämlist lucka 1, ME-8111 #1 (NC) | 14 | Fri (`OFF` = något kläms eller kabelbrott) |
 | `DI6` | `GPIO9` | Klämlist lucka 2, ME-8111 #2 (NC) | 15 | Fri (`OFF` = något kläms eller kabelbrott) |
 | `DI7` | `GPIO10` | Nödstopp (NC) | 9 | Drift OK (`OFF` = nödstopp eller kabelbrott) |
-| `DI8` | `GPIO11` | Reserv | – | – |
+| `DI8` | `GPIO11` | Knapp på skåpet (NO) | 16 | Intryckt |
 
 M18-givarna: **brun** → `PTFIX #2`, **blå** → `PTFIX #1`, **svart** → plint 10–13.
 Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
+Knappen: ena polen → `PTFIX #2`, den andra → plint 16.
 
 ### Bussar och inbyggda funktioner
 
@@ -273,6 +275,7 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 | **13** | M18 #4 | `DI4` |
 | **14** | Klämlist lucka 1 (ME-8111 #1) | `DI5` |
 | **15** | Klämlist lucka 2 (ME-8111 #2) | `DI6` |
+| **16** | Knapp på skåpet | `DI8` |
 
 ---
 
@@ -285,7 +288,9 @@ Programmet finns i [`esphome/`](esphome/README.md).
 * **Maximal körtid:** ej fastställd, mäts när luckorna är monterade. Stängning väntas ta över 2 minuter. Sätt gränsen cirka 15 % över den uppmätta tiden. Uteblir ändläget: stanna och tänd rött.
 * **Ändlägen:** `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd.
 * **Klämlist:** `DI5` `OFF` stoppar lucka 1 direkt och `DI6` `OFF` stoppar lucka 2 direkt. Luckan backar i 10 sekunder och stängs sedan själv när listen är fri. Efter en andra klämning väntar den en minut före nästa försök. Vid den tredje blir det larm med röd lampa. Luckan ska alltid gå att öppna så att det som sitter fast kommer loss.
-* **Signaltorn:** gult när en lucka öppnas, stängs eller väntar på ett nytt försök. Grönt när båda luckorna står helt öppna eller helt stängda. Rött vid larm.
+* **Signaltorn:** se [lamptabellen](esphome/README.md#signaltorn).
+* **Fastfrusen lucka:** har luckan inte lämnat sitt ändläge inom 12 s ska motorn stanna. Ett nytt försök efter en minut, sedan larm.
+* **Påfyllningsläge:** alla rörelser stoppas. Det är bara mjukvara: tryck in nödstoppet innan du sticker in händer eller armar vid luckan.
 * **Nödstopp:** när `DI7` blir `OFF` ska `DO1`–`DO4` stängas av, pågående körning avbrytas och rött tändas.
 * **Ingen automatisk återstart:** när nödstoppet återställs ska luckan stå still tills någon ger ett nytt kommando.
 * **Vila:** spärra nya körningar av samma ställdon i 20 minuter efter en öppning eller stängning. Undantag: efter en klämning får luckan öppnas direkt eller fortsätta samma stängning.
@@ -297,12 +302,12 @@ Programmet finns i [`esphome/`](esphome/README.md).
 1. Slå **från** `F1` och `F2`.
 2. Slå på 230 V. Ställ in PSU 1 på 12,0 V och PSU 2 på 12,8 V.
 3. Mät plint 7 mot `PTFIX #1`: cirka 12,8 V i drift och 0 V med intryckt nödstopp.
-4. Påverka varje sensor (`DI1`–`DI7`) och kontrollera i ESPHome-loggen. Håll metall framför M18-givarna.
+4. Påverka varje sensor och knappen (`DI1`–`DI8`) och kontrollera i ESPHome-loggen. Håll metall framför M18-givarna.
 5. Testa `DO1`–`DO8` en i taget. Lyser allt när det ska vara släckt är utgångarna inverterade åt fel håll i ESPHome. Kontrollera att motorreläerna släpper direkt vid nödstopp.
 6. Starta om styrkortet och kontrollera att inget motorrelä slår till.
 7. Återställ nödstoppet och kontrollera att inget motorrelä slår till av sig själv.
 8. Slå på `F1` och provkör ställdon 1, helst utan last. Gör sedan samma sak med `F2` och ställdon 2.
-9. Mät tiden för öppning och stängning med luckan monterad och ställ in maximal körtid. Vila 20 minuter mellan körningarna.
+9. Kör varje lucka en hel öppning och en hel stängning, med 20 minuters vila emellan. Tryck sedan på **Spara uppmätta körtider** i Home Assistant, så ställs maximal körtid in.
 10. Går ställdonet åt fel håll: byt plats på ställdonets två ledare på plint 3–4 eller 5–6.
 11. Tryck på nödstoppet under gång, åt båda hållen.
 12. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska röd lampa tändas.

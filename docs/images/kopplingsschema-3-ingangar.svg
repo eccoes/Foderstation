@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="3. Sensorer och ingångar (DI1–DI8)" font-family="Arial,Helvetica,sans-serif">
-<title>3. Sensorer och ingångar (DI1–DI8)</title><desc>Fyra induktiva givare, två klämlister och nödstopp till Waveshare-kortets digitala ingångar.</desc>
+<title>3. Sensorer och ingångar (DI1–DI8)</title><desc>Fyra induktiva givare, två klämlister, nödstopp och en knapp till Waveshare-kortets digitala ingångar.</desc>
 <rect width="1200" height="900" fill="#fff"/>
 <text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">3. Sensorer och ingångar (DI1–DI8)</text>
 <rect x="960" y="80" width="210" height="730" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
@@ -7,7 +7,7 @@
 <rect x="30" y="70" width="130" height="50" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="2"/>
 <text x="95.0" y="90.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #2</text>
 <text x="95.0" y="109.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">+12 V</text>
-<polyline points="70,120 70,670" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="70,120 70,728" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
 <rect x="260" y="125" width="300" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
 <text x="410.0" y="155.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">M18-givare #1 (PNP NO)</text>
 <text x="410.0" y="174.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 1 öppen</text>
@@ -108,9 +108,17 @@
 <text x="976" y="675" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI7</text>
 <text x="1158" y="675" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO10</text>
 <text x="570" y="662" font-size="13" fill="#e67e00" text-anchor="start" font-weight="700">+12V_SAFE</text>
-<circle cx="960" cy="725" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
-<text x="976" y="730" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI8</text>
-<text x="1158" y="730" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO11 (reserv)</text>
+<path d="M70,728 H112 a8,8 0 0 1 16,0 H260" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<circle cx="70" cy="728" r="5" fill="#d32f2f"/>
+<rect x="260" y="706" width="300" height="44" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<text x="410.0" y="723.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Knapp på skåpet</text>
+<text x="410.0" y="742.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NO-kontakt, återfjädrande</text>
+<polyline points="560,728 960,728" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="740" y="710" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
+<text x="795.0" y="733.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 16</text>
+<circle cx="960" cy="728" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="976" y="733" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI8</text>
+<text x="1158" y="733" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO11</text>
 <rect x="60" y="755" width="130" height="60" rx="6" fill="#eceff1" stroke="#222" stroke-width="2"/>
 <text x="125.0" y="780.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #1</text>
 <text x="125.0" y="799.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">0 V</text>

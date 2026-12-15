@@ -1,9 +1,9 @@
 # Ett schema för en temperatur. Lämnas tiderna tomma används inte nivån.
-# Variabler: id, grader, tider
+# Variabler: id, namn, grader, tider. Namnet skriver ut minus, annars får -5 och 5 samma ID i Home Assistant.
 text:
   - platform: template
     id: schema_tider_${id}
-    name: "Schema ${grader} °C tider"
+    name: "Schema ${namn} grader tider"
     icon: mdi:clock-outline
     mode: text
     optimistic: true
@@ -18,7 +18,7 @@ text:
 number:
   - platform: template
     id: schema_attid_${id}
-    name: "Schema ${grader} °C ättid"
+    name: "Schema ${namn} grader ättid"
     icon: mdi:timer-sand
     optimistic: true
     restore_value: true

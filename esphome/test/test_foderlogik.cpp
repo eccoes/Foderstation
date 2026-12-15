@@ -18,7 +18,7 @@ struct Sim {
   bool var_pa[2] = {false, false};
   Sparat flash{};
   Sim() {
-    s.schema_pa = true;
+    s.schema_pa = s.ha_ansluten = true;
     s.satt_attid(-5, 20);
     s.satt_tider(-5, "07:00, 12:00, 17:00, 22:00");
     s.satt_temperatur(-5, ms);
@@ -53,7 +53,7 @@ struct Sim {
   void omstart(double avbrott) {
     for (bool &v : var_pa) v = false;
     epoch += avbrott; klocka = std::fmod(klocka + avbrott, 86400);
-    Styrning ny; ny.schema_pa = s.schema_pa; ny.scheman = s.scheman; s = ny;
+    Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; s = ny;
     ms = 3000; s.satt_temperatur(temp, ms); las(); s.ladda(flash, ms);
   }
 };
@@ -70,10 +70,11 @@ int main() {
     Styrning s;
     for (int n : {-10, -5, 0, 5}) s.satt_tider(n, "07:00");
     s.satt_tider(10, "");
-    auto v = [&](float t) { s.satt_temperatur(t, 1); s.valj(1); return s.vald_niva(); };
-    KOLLA(v(-30) == -10); KOLLA(v(-7.6f) == -10); KOLLA(v(-5) == -5); KOLLA(v(-2.0f) == 0);
+    uint32_t ms = 0;
+    auto v = [&](float t) { ms += 7 * 3600000; s.satt_temperatur(t, ms); s.valj(ms); return s.vald_niva(); };
+    KOLLA(v(-30) == -10); KOLLA(v(-7.6f) == -10); KOLLA(v(-5) == -5); KOLLA(v(-1.9f) == 0);
     KOLLA(v(-2.6f) == 0);   // hysteres
-    KOLLA(v(-2.8f) == -5); KOLLA(v(25) == 5);
+    KOLLA(v(-2.9f) == 0); KOLLA(v(-3.1f) == -5); KOLLA(v(25) == 5);
     s.satt_tider(-5, "fel"); KOLLA(v(-6) == -10);
     Styrning t; t.satt_tider(-5, "07:00"); t.satt_tider(0, "08:00");
     t.satt_temperatur(-2.5f, 1); t.valj(1); KOLLA(t.vald_niva() == -5);
@@ -86,7 +87,7 @@ int main() {
   });
   test("hel dag vid -5 grader: fyra utfodringar, 20 min öppet", [] {
     Sim m; double oppen = 0;
-    m.kor(30); KOLLA(m.s.lucka[0].ut_oppna() && m.s.lucka[1].ut_oppna() && m.s.gul());
+    m.kor(30); KOLLA(m.s.lucka[0].ut_oppna() && m.s.lucka[1].ut_oppna() && (m.s.ljus().gul != Styrning::AV));
     for (int i = 0; i < 24 * 60 * 60 * 20 - 600; i++) { m.steg(); if (i % 1200 == 0) m.s.satt_temperatur(-5, m.ms); if (m.pos[0] >= .999) oppen += .05; }
     KOLLA(m.starter[0] == 8 && m.starter[1] == 8 && m.pos[0] <= .001 && !m.s.larm());
     KOLLA(oppen > 4 * 1200 && oppen < 4 * 1215);
@@ -94,30 +95,30 @@ int main() {
   });
   const double STANGER = 10 + 5 + 130 + 1200 + 5 + 60;  // lucka halvvägs stängd
   test("en klämning: stannar direkt, stängs själv när det är fritt", [&] {
-    Sim m; m.kor(STANGER); KOLLA(m.s.lucka[0].ut_stang() && m.s.gul() && !m.s.gron());
-    m.fri[0] = false; m.steg(); KOLLA(!m.s.lucka[0].ut_stang() && !m.s.rod());
+    Sim m; m.kor(STANGER); KOLLA(m.s.lucka[0].ut_stang() && (m.s.ljus().gul != Styrning::AV) && !(m.s.ljus().gron != Styrning::AV));
+    m.fri[0] = false; m.steg(); KOLLA(!m.s.lucka[0].ut_stang() && !(m.s.ljus().rod != Styrning::AV));
     KOLLA(m.s.lucka[1].ut_stang());
     double p = m.pos[0]; m.kor(.5); KOLLA(m.pos[0] == p && !m.s.lucka[0].ut_oppna());  // vändpaus
     m.kor(2); KOLLA(m.s.lucka[0].ut_oppna() && m.s.lucka[0].backar()); m.kor(20);
     KOLLA(!m.s.lucka[0].i_rorelse() && m.pos[0] - p > 9.8 / 130 && m.pos[0] - p < 10.2 / 130);
-    p = m.pos[0]; m.kor(100); KOLLA(m.pos[0] == p && m.s.gul() && !m.s.gron());
+    p = m.pos[0]; m.kor(100); KOLLA(m.pos[0] == p && (m.s.ljus().gul != Styrning::AV) && !(m.s.ljus().gron != Styrning::AV));
     KOLLA(m.s.lucka[1].in.stangd);
     m.fri[0] = true; m.kor(4); KOLLA(!m.s.lucka[0].i_rorelse()); m.kor(8); KOLLA(m.s.lucka[0].ut_stang());
-    m.kor(80); KOLLA(m.pos[0] < .001 && m.s.gron() && !m.s.gul() && m.s.lucka[0].klamningar() == 0);
+    m.kor(80); KOLLA(m.pos[0] < .001 && (m.s.ljus().gron != Styrning::AV) && !(m.s.ljus().gul != Styrning::AV) && m.s.lucka[0].klamningar() == 0);
   });
   test("två klämningar: väntar en minut; tre: rött larm", [&] {
     Sim m; m.kor(STANGER); m.fri[0] = false; m.steg(); m.fri[0] = true; m.kor(19); KOLLA(m.s.lucka[0].ut_stang());
-    m.fri[0] = false; m.kor(1); m.fri[0] = true; m.kor(57); KOLLA(!m.s.lucka[0].i_rorelse() && !m.s.rod());
+    m.fri[0] = false; m.kor(1); m.fri[0] = true; m.kor(57); KOLLA(!m.s.lucka[0].i_rorelse() && !(m.s.ljus().rod != Styrning::AV));
     m.kor(10); KOLLA(m.s.lucka[0].ut_stang());
-    Sim n = m; n.kor(110); KOLLA(n.pos[0] < .001 && !n.s.rod());  // tredje försöket lyckas
-    m.fri[0] = false; m.steg(); KOLLA(m.s.lucka[0].larm == KLAMNING && m.s.rod() && !m.s.gron());
+    Sim n = m; n.kor(110); KOLLA(n.pos[0] < .001 && !(n.s.ljus().rod != Styrning::AV));  // tredje försöket lyckas
+    m.fri[0] = false; m.steg(); KOLLA(m.s.lucka[0].larm == KLAMNING && (m.s.ljus().rod != Styrning::AV) && !(m.s.ljus().gron != Styrning::AV));
     double q = m.pos[0]; m.kor(15); KOLLA(m.pos[0] - q > 9.8 / 130 && !m.s.lucka[0].i_rorelse());
     m.fri[0] = true; int k = m.starter[0]; m.kor(3600); KOLLA(m.starter[0] == k);
     KOLLA(m.s.kvittera()); m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); m.kor(140); KOLLA(m.pos[0] < .001);
   });
   test("efter larm går det att öppna direkt, sedan gäller vilan", [&] {
     Sim m; m.kor(STANGER); for (int i = 0; i < 3; i++) { m.fri[0] = false; m.steg(); m.fri[0] = i == 2 ? false : true; m.kor(i == 2 ? 1 : 70); if (i < 2) KOLLA(m.s.lucka[0].ut_stang()); }
-    KOLLA(m.s.rod()); m.s.lucka[0].manuell_oppna(m.ms, m.ep(), m.s.c, true); m.kor(2); KOLLA(m.s.lucka[0].ut_oppna());
+    KOLLA((m.s.ljus().rod != Styrning::AV)); m.s.lucka[0].manuell_oppna(m.ms, m.ep(), m.s.c, true); m.kor(2); KOLLA(m.s.lucka[0].ut_oppna());
     m.kor(130); KOLLA(m.pos[0] > .999 && m.s.kvittera()); m.fri[0] = true; m.kor(1);
     m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); KOLLA(!m.s.lucka[0].i_rorelse());
     m.kor(1200); m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); m.kor(140); KOLLA(m.pos[0] < .001);
@@ -126,7 +127,7 @@ int main() {
     Sim m; m.s.schema_pa = false; m.kor(1); m.s.lucka[0].manuell_oppna(m.ms, m.ep(), m.s.c, true); m.kor(1400);
     m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); m.kor(30); m.fri[0] = false; m.kor(1); m.fri[0] = true;
     Sim n = m; n.kor(150); KOLLA(n.pos[0] < .001);
-    m.s.lucka[0].stopp(m.ms, m.ep(), m.s.c); m.kor(600); KOLLA(m.pos[0] > .1 && !m.s.gul());
+    m.s.lucka[0].stopp(m.ms, m.ep(), m.s.c); m.kor(600); KOLLA(m.pos[0] > .1 && m.s.ljus().gul == Styrning::FAST);
   });
   test("backning: nödstopp och stopp bryter, öppna fortsätter hela vägen, stannar vid öppen", [&] {
     Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(4); KOLLA(m.s.lucka[0].backar());
@@ -137,11 +138,11 @@ int main() {
     KOLLA(e.pos[0] > .999 && !e.s.lucka[0].i_rorelse()); e.fri[0] = true; e.kor(160); KOLLA(e.pos[0] < .001);
   });
   test("sitter något kvar i fem minuter blir det larm", [&] {
-    Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(290); KOLLA(!m.s.rod()); m.kor(15); KOLLA(m.s.rod());
+    Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(290); KOLLA(!(m.s.ljus().rod != Styrning::AV)); m.kor(15); KOLLA((m.s.ljus().rod != Styrning::AV));
   });
   test("strömavbrott mellan försöken: räknaren finns kvar", [&] {
     Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(2); m.omstart(60); KOLLA(m.s.lucka[0].klamningar() == 1);
-    m.fri[0] = true; m.kor(150); KOLLA(m.pos[0] < .001 && m.s.gron());
+    m.fri[0] = true; m.kor(150); KOLLA(m.pos[0] < .001 && (m.s.ljus().gron != Styrning::AV));
   });
   test("klämlist påverkad före stängning: väntar, larmar efter fem minuter", [] {
     Sim m; m.kor(1300); m.fri[0] = false; m.kor(200); KOLLA(!m.s.larm() && m.pos[0] > .999);
@@ -152,14 +153,14 @@ int main() {
     Sim m; m.kor(1500); KOLLA(m.pos[0] < .001); m.fri[0] = false; m.kor(1000); KOLLA(!m.s.larm());
   });
   test("nödstopp: stopp direkt, ingen egen återstart, kräver kvittering", [] {
-    Sim m; m.kor(60); m.stopp_ok = false; m.steg(); KOLLA(!m.s.i_rorelse() && m.s.rod() && !m.s.gron());
+    Sim m; m.kor(60); m.stopp_ok = false; m.steg(); KOLLA(!m.s.i_rorelse() && (m.s.ljus().rod != Styrning::AV) && !(m.s.ljus().gron != Styrning::AV));
     KOLLA(!m.s.kvittera()); m.kor(10); m.stopp_ok = true; int n = m.starter[0];
     m.kor(6 * 3600); KOLLA(m.starter[0] == n && m.s.larm());
     m.omstart(10); m.kor(60); KOLLA(m.s.larm() && m.starter[0] == n);
     KOLLA(m.s.kvittera()); m.kor(3600); KOLLA(m.starter[0] == n);
   });
   test("maxtid", [] {
-    Sim m; m.fast[0] = true; m.kor(10 + 5 + 178); KOLLA(!m.s.larm()); m.kor(5);
+    Sim m; m.kor(60); m.fast[0] = true; m.kor(10 + 5 + 118); KOLLA(!m.s.larm()); m.kor(5);
     KOLLA(m.s.lucka[0].larm == MAXTID_OPPNA && !m.s.lucka[0].i_rorelse() && m.s.lucka[1].larm == INGET);
   });
   test("vilotid vid handkörning, även efter omstart", [] {
@@ -179,8 +180,8 @@ int main() {
     Sim m; m.kor(3600); int n = m.starter[0]; m.omstart(5); m.kor(600); KOLLA(m.starter[0] == n);
   });
   test("byte av schema ger inte dubbel utfodring", [] {
-    Sim m; m.s.satt_tider(0, "08:00, 14:00"); m.kor(1800); m.temp = 0; m.kor(3600);
-    KOLLA(m.s.vald_niva() == 0 && m.starter[0] == 2); m.kor(5.6 * 3600); KOLLA(m.starter[0] >= 3);
+    Sim m; m.s.satt_tider(0, "08:00, 14:00"); m.kor(1800); m.temp = 0; m.kor(4 * 3600);
+    KOLLA(m.s.vald_niva() == 0 && m.starter[0] == 2); m.kor(3600 * 3); KOLLA(m.starter[0] == 4);
   });
   test("temperaturgivare trasig: senaste värde, sedan reserv", [] {
     Styrning s; s.reservtemperatur = -10; KOLLA(s.styrtemperatur(0) == -10); s.satt_temperatur(3, 1000);
@@ -192,6 +193,57 @@ int main() {
     Sim n; n.s.deltar[1] = false; n.kor(100); KOLLA(n.starter[0] == 1 && n.starter[1] == 0);
     Styrning s; s.nodstopp_ok = true; s.ladda(Sparat{}, 0); s.lucka[0].in = {true, true, true};
     s.tick(100, 1, 1); s.tick(1200, 1, 1); KOLLA(s.lucka[0].larm == GIVARFEL);
+  });
+  test("fastfrusen lucka: ett nytt försök, sedan larm", [] {
+    Sim m; m.fast[0] = true; m.kor(10 + 5 + 14); KOLLA(!m.s.lucka[0].i_rorelse() && !m.s.larm() && m.s.lucka[1].ut_oppna());
+    Sim n = m; n.fast[0] = false; n.kor(50); KOLLA(!n.s.lucka[0].i_rorelse()); n.kor(160); KOLLA(n.pos[0] > .999 && !n.s.larm());
+    n.kor(1600); KOLLA(n.pos[0] < .001);
+    m.kor(66); KOLLA(m.s.lucka[0].ut_oppna()); m.kor(16); KOLLA(m.s.lucka[0].larm == SITTER_FAST && m.starter[0] == 2 && m.s.lucka[1].larm == INGET);
+    KOLLA(m.s.kvittera()); m.fast[0] = false; m.s.oppna(0, m.ms, m.ep()); m.kor(10); KOLLA(m.s.lucka[0].ut_oppna());  // ingen vila
+    Sim s; s.kor(1300); s.fast[0] = true; s.kor(150); KOLLA(s.s.lucka[0].larm == SITTER_FAST && s.pos[0] > .999);
+  });
+  test("påfyllningsläge: allt stannar, fortsätter 30 s efter", [] {
+    Sim m; m.kor(60); m.s.service = true; m.steg(); double p = m.pos[0]; KOLLA(!m.s.i_rorelse());
+    m.kor(600); KOLLA(m.pos[0] == p && m.s.ljus().gul == Styrning::FAST && m.s.ljus().gron == Styrning::AV);
+    m.s.oppna(0, m.ms, m.ep()); m.s.mata_nu(m.ms, m.ep()); m.kor(10); KOLLA(m.pos[0] == p);
+    m.s.service = false; m.kor(28); KOLLA(m.pos[0] == p); m.kor(10); KOLLA(m.s.lucka[0].ut_oppna()); m.kor(120); KOLLA(m.pos[0] > .999);
+    Sim n; n.kor(1300); n.s.service = true; n.kor(3600); KOLLA(n.pos[0] > .999 && !n.s.larm()); n.s.service = false; n.kor(200); KOLLA(n.pos[0] < .001);
+    Sim o; o.s.service = true; o.kor(600); KOLLA(o.pos[0] < .001); o.s.service = false; o.kor(200); KOLLA(o.pos[0] > .999);  // missad tid tas igen
+    Sim q; q.s.service = true; q.kor(7200); q.s.service = false; q.kor(300); KOLLA(q.starter[0] == 0 && q.pos[0] < .001);  // för sent
+    Sim k; k.kor(60); k.s.service = true; k.kor(5); k.stopp_ok = false; k.steg(); KOLLA(k.s.lucka[0].larm == NODSTOPP);
+  });
+  test("lamptabellen", [] {
+    using S = Styrning;
+    auto ar = [](const S &s, S::Lampa gron, S::Lampa gul, S::Lampa rod) { auto l = s.ljus(); return l.gron == gron && l.gul == gul && l.rod == rod; };
+    Sim m; m.s.ha_ansluten = true; m.klocka = 8 * 3600; m.kor(5); KOLLA(ar(m.s, S::FAST, S::AV, S::AV));
+    Sim u; u.s.ha_ansluten = true; u.kor(60); KOLLA(ar(u.s, S::AV, S::BLINK, S::AV)); u.kor(200); KOLLA(ar(u.s, S::BLINK, S::AV, S::AV));
+    Sim n = m; n.s.service = true; n.steg(); KOLLA(ar(n.s, S::AV, S::FAST, S::AV));
+    n = m; n.s.ha_ansluten = false; n.kor(280); KOLLA(ar(n.s, S::FAST, S::AV, S::AV)); n.kor(30); KOLLA(ar(n.s, S::FAST, S::BLINK, S::AV) && n.s.varning() == "Home Assistant är borta");
+    n = m; n.temp = NAN; n.kor(1000); KOLLA(ar(n.s, S::FAST, S::BLINK, S::AV));
+    n = m; n.stopp_ok = false; n.steg(); KOLLA(ar(n.s, S::AV, S::AV, S::FAST));
+    n = m; n.s.schema_pa = false; n.steg(); KOLLA(ar(n.s, S::AV, S::FAST, S::AV));
+    n = m; n.pos[0] = .5; n.steg(); KOLLA(ar(n.s, S::AV, S::FAST, S::AV) && n.s.lucka[0].halvoppen());
+    n = m; n.klocka = 23 * 3600; n.kor(2); KOLLA(ar(n.s, S::AV, S::AV, S::AV)); n.klocka = 6 * 3600; n.kor(1); KOLLA(ar(n.s, S::FAST, S::AV, S::AV));
+    n.klocka = 2 * 3600; n.kor(1); n.s.nattdampning = false; KOLLA(ar(n.s, S::FAST, S::AV, S::AV));
+    S g; g.schema_pa = g.nodstopp_ok = true; g.ladda(Sparat{}, 0); g.lucka[0].in = {true, true, true}; g.lucka[1].in = {false, true, true};
+    g.tick(100, 1, 1); g.tick(1200, 1, 1); KOLLA(ar(g, S::AV, S::AV, S::BLINK));
+    KOLLA(S::lyser(S::BLINK, 1000) && !S::lyser(S::BLINK, 1500) && S::lyser(S::FAST, 1500) && !S::lyser(S::AV, 0));
+  });
+  test("summer: förvarning tyst på natten, larm hörs alltid", [] {
+    auto hors = [](Sim &m, double s) { bool h = false; for (int i = 0; i < s * 20; i++) { m.steg(); h |= m.s.summer(m.ms); } return h; };
+    Sim d; KOLLA(hors(d, 12)); Sim n; n.klocka = 22 * 3600 - 10; KOLLA(!hors(n, 60) && n.s.lucka[0].ut_oppna());
+    n.stopp_ok = false; KOLLA(hors(n, 11));
+  });
+  test("medeltemperatur över tre timmar", [] {
+    Styrning s; uint32_t ms = 1000; for (int i = 0; i < 180; i++, ms += 60000) s.satt_temperatur(-10, ms);
+    KOLLA(std::fabs(s.medeltemperatur() + 10) < .01); for (int i = 0; i < 90; i++, ms += 60000) s.satt_temperatur(0, ms);
+    KOLLA(std::fabs(s.medeltemperatur() + 5) < .1); for (int i = 0; i < 90; i++, ms += 60000) s.satt_temperatur(0, ms);
+    KOLLA(std::fabs(s.medeltemperatur()) < .01);
+  });
+  test("körtidsvarning och räknare", [] {
+    Sim m; m.kor(1600); auto &l = m.s.lucka[0]; KOLLA(l.oppningar == 1 && l.stangningar == 1 && !l.trog(m.s.c));
+    l.normal_oppna = 125; KOLLA(!l.trog(m.s.c)); l.normal_oppna = 115; KOLLA(l.trog(m.s.c));
+    m.omstart(5); m.kor(1); KOLLA(m.s.lucka[0].oppningar == 1);
   });
   printf("%d kontroller, %d fel\n", antal, fel);
   return fel != 0;

@@ -11,21 +11,23 @@ packages:
   lucka_2: !include
     file: paket/lucka.yaml
     vars: {nr: 2, index: 1, pin_oppna: 2, pin_stang: 3, gpio_oppen: GPIO6, gpio_stangd: GPIO7, gpio_list: GPIO9}
+  rgb: !include paket/rgb.yaml
   # Ett schema per femte grad. Tiderna här är bara startvärden, de ändras i Home Assistant.
-  schema_m25: !include {file: paket/schema.yaml, vars: {id: m25, grader: "-25", tider: ""}}
-  schema_m20: !include {file: paket/schema.yaml, vars: {id: m20, grader: "-20", tider: ""}}
-  schema_m15: !include {file: paket/schema.yaml, vars: {id: m15, grader: "-15", tider: ""}}
-  schema_m10: !include {file: paket/schema.yaml, vars: {id: m10, grader: "-10", tider: ""}}
-  schema_m5: !include {file: paket/schema.yaml, vars: {id: m5, grader: "-5", tider: "07:00, 12:00, 17:00, 22:00"}}
-  schema_0: !include {file: paket/schema.yaml, vars: {id: p0, grader: "0", tider: ""}}
-  schema_5: !include {file: paket/schema.yaml, vars: {id: p5, grader: "5", tider: ""}}
-  schema_10: !include {file: paket/schema.yaml, vars: {id: p10, grader: "10", tider: ""}}
-  schema_15: !include {file: paket/schema.yaml, vars: {id: p15, grader: "15", tider: ""}}
-  schema_20: !include {file: paket/schema.yaml, vars: {id: p20, grader: "20", tider: ""}}
+  schema_m25: !include {file: paket/schema.yaml, vars: {id: m25, namn: "minus 25", grader: "-25", tider: ""}}
+  schema_m20: !include {file: paket/schema.yaml, vars: {id: m20, namn: "minus 20", grader: "-20", tider: ""}}
+  schema_m15: !include {file: paket/schema.yaml, vars: {id: m15, namn: "minus 15", grader: "-15", tider: ""}}
+  schema_m10: !include {file: paket/schema.yaml, vars: {id: m10, namn: "minus 10", grader: "-10", tider: ""}}
+  schema_m5: !include {file: paket/schema.yaml, vars: {id: m5, namn: "minus 5", grader: "-5", tider: "07:00, 12:00, 17:00, 22:00"}}
+  schema_0: !include {file: paket/schema.yaml, vars: {id: p0, namn: "0", grader: "0", tider: ""}}
+  schema_5: !include {file: paket/schema.yaml, vars: {id: p5, namn: "5", grader: "5", tider: ""}}
+  schema_10: !include {file: paket/schema.yaml, vars: {id: p10, namn: "10", grader: "10", tider: ""}}
+  schema_15: !include {file: paket/schema.yaml, vars: {id: p15, namn: "15", grader: "15", tider: ""}}
+  schema_20: !include {file: paket/schema.yaml, vars: {id: p20, namn: "20", grader: "20", tider: ""}}
 
 esphome:
   name: ${namn}
   friendly_name: Foderautomat
+  min_version: 2026.11.0
   includes:
     - foderlogik.h
   on_boot:
@@ -47,6 +49,7 @@ esp32:
     type: esp-idf
 
 logger:
+  level: INFO
   hardware_uart: USB_SERIAL_JTAG
 
 # Schemat sköts av kortet självt. Det ska inte starta om bara för att Home Assistant är borta.
@@ -102,7 +105,7 @@ one_wire:
 globals:
   # Luckornas läge, så att en påbörjad utfodring avslutas efter strömavbrott. Se Sparat i foderlogik.h.
   - id: sparat
-    type: uint32_t[7]
+    type: uint32_t[11]
     restore_value: true
   # Klockan som epoch, eller 0 om den inte är ställd.
   - id: epoch
@@ -118,7 +121,29 @@ sensor:
     on_raw_value:
       - lambda: foder::styrning().satt_temperatur(x, millis());
 
+  - platform: template
+    name: "Medeltemperatur 3 timmar"
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: return foder::styrning().medeltemperatur();
+
 binary_sensor:
+  # Knapp på skåpet. Kort tryck: påfyllningsläge av/på. Håll in 3 sekunder: kvittera larm.
+  - platform: gpio
+    id: knapp
+    internal: true
+    pin: {number: GPIO11, inverted: true, mode: {input: true, pullup: true}}
+    filters: [delayed_on_off: 30ms]
+    on_multi_click:
+      - timing: [ON for at least 3s]
+        then:
+          - lambda: foder::styrning().kvittera();
+      - timing: [ON for at most 1s, OFF for at least 100ms]
+        then:
+          - switch.toggle: service
   # ON = drift OK. OFF = nödstopp eller kabelbrott. Utan fördröjning vid OFF.
   - platform: gpio
     id: nodstopp_ok
@@ -144,7 +169,33 @@ binary_sensor:
     entity_category: diagnostic
     lambda: return foder::styrning().temp_fel(millis());
 
+  # Rörelser som går trögt och liknande syns per lucka. Det här är fel som ger degraderad drift.
+  - platform: template
+    name: "Varning"
+    device_class: problem
+    lambda: return !foder::styrning().varning().empty();
+
 switch:
+  - platform: template
+    id: service
+    name: "Påfyllningsläge"
+    icon: mdi:barley
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - lambda: foder::styrning().service = true;
+    turn_off_action:
+      - lambda: foder::styrning().service = false;
+  - platform: template
+    name: "Nattdämpning"
+    icon: mdi:weather-night
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    turn_on_action:
+      - lambda: foder::styrning().nattdampning = true;
+    turn_off_action:
+      - lambda: foder::styrning().nattdampning = false;
   - platform: template
     id: schema_pa
     name: "Schema aktivt"
@@ -175,7 +226,7 @@ button:
     on_press:
       - lambda: |-
           auto &s = foder::styrning();
-          if (s.startad) s.mata_nu(millis(), id(epoch)());
+          s.mata_nu(millis(), id(epoch)());
   - platform: template
     name: "Stoppa allt"
     icon: mdi:stop-circle
@@ -187,7 +238,83 @@ button:
     on_press:
       - lambda: foder::styrning().kvittera();
 
+  # Tryck när luckorna är provkörda. Maxtiden sätts 15 % över den längsta körtiden.
+  - platform: template
+    name: "Spara uppmätta körtider"
+    icon: mdi:content-save
+    entity_category: config
+    on_press:
+      - lambda: |-
+          auto spara = [](number::Number *n, float v) {
+            if (std::isnan(v) || v < 1) return;
+            auto c = n->make_call(); c.set_value(v); c.perform();
+          };
+          auto max = [](float a, float b) {
+            float v = std::ceil(std::fmax(a, b) * 1.15f / 5) * 5;
+            return std::isnan(v) ? v : clamp(v, 30.0f, 300.0f);
+          };
+          auto &a = foder::styrning().lucka[0];
+          auto &b = foder::styrning().lucka[1];
+          spara(id(normal_oppna_1), a.tid_oppna);
+          spara(id(normal_stang_1), a.tid_stang);
+          spara(id(maxtid_1), max(a.tid_oppna, a.tid_stang));
+          spara(id(normal_oppna_2), b.tid_oppna);
+          spara(id(normal_stang_2), b.tid_stang);
+          spara(id(maxtid_2), max(b.tid_oppna, b.tid_stang));
+
+datetime:
+  - platform: template
+    id: natt_fran
+    name: "Natt från"
+    type: time
+    time_id: klocka
+    optimistic: true
+    restore_value: true
+    initial_value: "22:00:00"
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().natt_fran = x.hour * 60 + x.minute;
+  - platform: template
+    id: natt_till
+    name: "Natt till"
+    type: time
+    time_id: klocka
+    optimistic: true
+    restore_value: true
+    initial_value: "06:00:00"
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().natt_till = x.hour * 60 + x.minute;
+
 number:
+  - platform: template
+    name: "Fastfrusen efter"
+    icon: mdi:snowflake-alert
+    optimistic: true
+    restore_value: true
+    initial_value: 12
+    min_value: 5
+    max_value: 60
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().c.fast_s = (uint32_t) x;
+  - platform: template
+    name: "Gräns för trög lucka"
+    icon: mdi:percent
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+    min_value: 3
+    max_value: 50
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().c.trog_procent = x;
   - platform: template
     name: "Reservtemperatur"
     icon: mdi:thermometer-alert
@@ -204,6 +331,25 @@ number:
       - lambda: foder::styrning().reservtemperatur = x;
 
 text_sensor:
+  - platform: template
+    id: driftlage
+    name: "Driftläge"
+    icon: mdi:state-machine
+    update_interval: 1s
+    lambda: |-
+      std::string t = foder::styrning().ljus().lage;
+      if (t == id(driftlage).state) return {};
+      return t;
+  - platform: template
+    id: varningstext
+    name: "Varningstext"
+    icon: mdi:alert-outline
+    update_interval: 5s
+    lambda: |-
+      std::string t = foder::styrning().varning();
+      if (t.empty()) t = "Ingen";
+      if (t == id(varningstext).state) return {};
+      return t;
   - platform: template
     id: aktivt_schema
     name: "Aktivt schema"
@@ -268,6 +414,7 @@ interval:
             memcpy(&gammalt, id(sparat), sizeof(gammalt));
             s.ladda(gammalt, ms);
           }
+          s.ha_ansluten = api::global_api_server->is_connected(true);
           s.tick(ms, ep, nu.is_valid() ? nu.hour * 60 + nu.minute : -1);
           foder::Sparat nytt{};
           if (s.spara(nytt, ms)) memcpy(id(sparat), &nytt, sizeof(nytt));
@@ -279,7 +426,8 @@ interval:
           satt(id(rela_stang_1), s.lucka[0].ut_stang());
           satt(id(rela_oppna_2), s.lucka[1].ut_oppna());
           satt(id(rela_stang_2), s.lucka[1].ut_stang());
-          satt(id(lampa_rod), s.rod());
-          satt(id(lampa_gul), s.gul());
-          satt(id(lampa_gron), s.gron());
+          const auto l = s.ljus();
+          satt(id(lampa_rod), s.lyser(l.rod, ms));
+          satt(id(lampa_gul), s.lyser(l.gul, ms));
+          satt(id(lampa_gron), s.lyser(l.gron, ms));
           satt(id(summer), s.summer(ms) && id(summer_pa).state);

@@ -1,0 +1,26 @@
+# Kortets inbyggda RGB-lysdiod visar läget inne i skåpet.
+# Grön = nätverk och Home Assistant OK. Blå = nätverk OK men Home Assistant borta. Röd = larm eller inget nätverk.
+light:
+  - platform: esp32_rmt_led_strip
+    id: rgb
+    internal: true
+    pin: GPIO38
+    num_leds: 1
+    chipset: WS2812
+    channel_colors: RGB
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          static int visad = -1;
+          auto &s = foder::styrning();
+          int f = s.larm() || !network::is_connected() ? 0 : s.ha_ansluten ? 1 : 2;
+          if (f == visad) return;
+          visad = f;
+          auto c = id(rgb).turn_on();
+          c.set_rgb(f == 0, f == 1, f == 2);
+          c.set_brightness(0.2f);
+          c.perform();

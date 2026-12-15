@@ -50,6 +50,16 @@ binary_sensor:
     device_class: problem
     lambda: return !id(list_${nr}).state;
 
+  - platform: template
+    name: "Lucka ${nr} halvöppen"
+    device_class: problem
+    lambda: return foder::styrning().startad && foder::styrning().lucka[${index}].halvoppen();
+    filters: [delayed_on: 60s]
+  - platform: template
+    name: "Lucka ${nr} går trögt"
+    device_class: problem
+    lambda: return foder::styrning().lucka[${index}].trog(foder::styrning().c);
+
 cover:
   - platform: template
     id: lucka_${nr}
@@ -71,18 +81,50 @@ cover:
     open_action:
       - lambda: |-
           auto &s = foder::styrning();
-          if (s.startad) s.lucka[${index}].manuell_oppna(millis(), id(epoch)(), s.c, s.nodstopp_ok);
+          s.oppna(${index}, millis(), id(epoch)());
     close_action:
       - lambda: |-
           auto &s = foder::styrning();
-          if (s.startad) s.lucka[${index}].manuell_stang(millis(), id(epoch)(), s.c, s.nodstopp_ok);
+          s.stang(${index}, millis(), id(epoch)());
     stop_action:
       - lambda: |-
           auto &s = foder::styrning();
           s.lucka[${index}].stopp(millis(), id(epoch)(), s.c);
 
 number:
+  # Normaltiderna fylls i med knappen Spara uppmätta körtider. 0 = ingen varning.
   - platform: template
+    id: normal_oppna_${nr}
+    name: "Lucka ${nr} normal öppningstid"
+    icon: mdi:timer-check
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 300
+    step: 0.1
+    unit_of_measurement: s
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().lucka[${index}].normal_oppna = x;
+  - platform: template
+    id: normal_stang_${nr}
+    name: "Lucka ${nr} normal stängningstid"
+    icon: mdi:timer-check
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 300
+    step: 0.1
+    unit_of_measurement: s
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().lucka[${index}].normal_stang = x;
+  - platform: template
+    id: maxtid_${nr}
     name: "Lucka ${nr} maximal körtid"
     icon: mdi:timer-alert
     optimistic: true
@@ -102,6 +144,7 @@ sensor:
     name: "Lucka ${nr} uppmätt öppningstid"
     unit_of_measurement: s
     accuracy_decimals: 1
+    state_class: measurement
     entity_category: diagnostic
     update_interval: 5s
     lambda: return foder::styrning().lucka[${index}].tid_oppna;
@@ -110,10 +153,34 @@ sensor:
     name: "Lucka ${nr} uppmätt stängningstid"
     unit_of_measurement: s
     accuracy_decimals: 1
+    state_class: measurement
     entity_category: diagnostic
     update_interval: 5s
     lambda: return foder::styrning().lucka[${index}].tid_stang;
     filters: [filter_out: nan, delta: 0.05]
+
+  - platform: template
+    name: "Lucka ${nr} antal öppningar"
+    icon: mdi:counter
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().lucka[${index}].oppningar;
+    filters: [delta: 0.5]
+  - platform: template
+    name: "Lucka ${nr} antal stängningar"
+    icon: mdi:counter
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().lucka[${index}].stangningar;
+    filters: [delta: 0.5]
 
 text_sensor:
   - platform: template
