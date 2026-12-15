@@ -116,7 +116,7 @@
 <text x="125.0" y="799.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">0 V</text>
 <polyline points="190,785 960,785" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="960" cy="785" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
-<text x="976" y="790" font-size="16" fill="#222" text-anchor="start" font-weight="700">COM</text>
+<text x="976" y="790" font-size="16" fill="#222" text-anchor="start" font-weight="700">DICOM</text>
 <text x="1158" y="790" font-size="13" fill="#222" text-anchor="end" font-weight="400">måste till 0 V</text>
 <text x="560" y="775" font-size="14" fill="#222" text-anchor="middle" font-weight="400">Utan den här ledningen fungerar ingen ingång som den ska</text>
 <polyline points="30,865 64,865" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>

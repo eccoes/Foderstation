@@ -1,75 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-label="4. Signaltorn (RO5–RO8)" font-family="Arial,Helvetica,sans-serif">
-<title>4. Signaltorn (RO5–RO8)</title><desc>Fyra reläkontakter på Waveshare-kortet slår till lamporna och summern.</desc>
-<rect width="1200" height="500" fill="#fff"/>
-<text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">4. Signaltorn (RO5–RO8)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="4. Signaltorn (DO5–DO8)" font-family="Arial,Helvetica,sans-serif">
+<title>4. Signaltorn (DO5–DO8)</title><desc>Utgångarna på Waveshare-kortet sluter lamporna och summern mot 0 V. Tornet har gemensam plus.</desc>
+<rect width="1200" height="540" fill="#fff"/>
+<text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">4. Signaltorn (DO5–DO8)</text>
 <rect x="30" y="75" width="150" height="60" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="2"/>
 <text x="105.0" y="100.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #2</text>
 <text x="105.0" y="119.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">+12 V</text>
-<rect x="1010" y="75" width="150" height="60" rx="6" fill="#eceff1" stroke="#222" stroke-width="2"/>
-<text x="1085.0" y="100.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #1</text>
-<text x="1085.0" y="119.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">0 V</text>
-<rect x="260" y="75" width="330" height="345" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
-<text x="425" y="101" font-size="16" fill="#222" text-anchor="middle" font-weight="700">WAVESHARE</text>
-<rect x="700" y="75" width="200" height="345" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
-<text x="800" y="101" font-size="16" fill="#222" text-anchor="middle" font-weight="700">SIGNALTORN 12 V</text>
-<polyline points="105,135 105,380" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="1085,135 1085,255 900,255" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="105,155 350,155" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="105" cy="155" r="5" fill="#d32f2f"/>
-<polyline points="350,155 380,155 450,129" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="380" cy="155" r="5" fill="#222"/>
-<circle cx="458" cy="155" r="5" fill="#222"/>
-<polyline points="458,155 740,155" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
-<text x="300" y="146" font-size="13" fill="#222" text-anchor="middle" font-weight="400">COM</text>
-<text x="418" y="177" font-size="15" fill="#222" text-anchor="middle" font-weight="700">RO5</text>
-<text x="550" y="146" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NO</text>
-<circle cx="755" cy="155" r="18" fill="#e53935" stroke="#222" stroke-width="2"/>
-<text x="785" y="160" font-size="15" fill="#222" text-anchor="start" font-weight="700">Röd</text>
-<polyline points="850,155 880,155" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="105,230 350,230" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="105" cy="230" r="5" fill="#d32f2f"/>
-<polyline points="350,230 380,230 450,204" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="380" cy="230" r="5" fill="#222"/>
-<circle cx="458" cy="230" r="5" fill="#222"/>
-<polyline points="458,230 740,230" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
-<text x="300" y="221" font-size="13" fill="#222" text-anchor="middle" font-weight="400">COM</text>
-<text x="418" y="252" font-size="15" fill="#222" text-anchor="middle" font-weight="700">RO6</text>
-<text x="550" y="221" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NO</text>
-<circle cx="755" cy="230" r="18" fill="#fdd835" stroke="#222" stroke-width="2"/>
-<text x="785" y="235" font-size="15" fill="#222" text-anchor="start" font-weight="700">Gul</text>
-<polyline points="850,230 880,230" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="105,305 350,305" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="105" cy="305" r="5" fill="#d32f2f"/>
-<polyline points="350,305 380,305 450,279" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="380" cy="305" r="5" fill="#222"/>
-<circle cx="458" cy="305" r="5" fill="#222"/>
-<polyline points="458,305 740,305" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
-<text x="300" y="296" font-size="13" fill="#222" text-anchor="middle" font-weight="400">COM</text>
-<text x="418" y="327" font-size="15" fill="#222" text-anchor="middle" font-weight="700">RO7</text>
-<text x="550" y="296" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NO</text>
-<circle cx="755" cy="305" r="18" fill="#43a047" stroke="#222" stroke-width="2"/>
-<text x="785" y="310" font-size="15" fill="#222" text-anchor="start" font-weight="700">Grön</text>
-<polyline points="850,305 880,305" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="105,380 350,380" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="105" cy="380" r="5" fill="#d32f2f"/>
-<polyline points="350,380 380,380 450,354" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="380" cy="380" r="5" fill="#222"/>
-<circle cx="458" cy="380" r="5" fill="#222"/>
-<polyline points="458,380 740,380" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
-<text x="300" y="371" font-size="13" fill="#222" text-anchor="middle" font-weight="400">COM</text>
-<text x="418" y="402" font-size="15" fill="#222" text-anchor="middle" font-weight="700">RO8</text>
-<text x="550" y="371" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NO</text>
-<circle cx="755" cy="380" r="18" fill="#90a4ae" stroke="#222" stroke-width="2"/>
-<text x="785" y="385" font-size="15" fill="#222" text-anchor="start" font-weight="700">Summer</text>
-<polyline points="850,380 880,380" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="880,155 880,380" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="880,255 900,255" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="880" cy="255" r="5" fill="#222"/>
-<text x="992" y="245" font-size="14" fill="#222" text-anchor="middle" font-weight="400">Gemensam minus</text>
-<polyline points="30,465 64,465" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>
-<text x="72" y="470" font-size="14" fill="#222" text-anchor="start" font-weight="400">+12 V (före nödstoppet)</text>
-<polyline points="271.4,465 305.4,465" fill="none" stroke="#6a1b9a" stroke-width="5" stroke-linejoin="round"/>
-<text x="313.4" y="470" font-size="14" fill="#222" text-anchor="start" font-weight="400">Tänd-signal</text>
-<polyline points="419.2,465 453.2,465" fill="none" stroke="#222" stroke-width="5" stroke-linejoin="round"/>
-<text x="461.2" y="470" font-size="14" fill="#222" text-anchor="start" font-weight="400">0 V</text>
+<rect x="1020" y="75" width="150" height="60" rx="6" fill="#eceff1" stroke="#222" stroke-width="2"/>
+<text x="1095.0" y="100.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #1</text>
+<text x="1095.0" y="119.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">0 V</text>
+<rect x="300" y="75" width="200" height="345" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
+<text x="400" y="101" font-size="16" fill="#222" text-anchor="middle" font-weight="700">SIGNALTORN 12 V</text>
+<rect x="640" y="75" width="320" height="405" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
+<text x="800" y="101" font-size="16" fill="#222" text-anchor="middle" font-weight="700">WAVESHARE</text>
+<polyline points="105,135 105,267 320,267" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="320" cy="267" r="5" fill="#d32f2f"/>
+<polyline points="320,155 320,380" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
+<text x="205" y="257" font-size="14" fill="#222" text-anchor="middle" font-weight="400">Gemensam plus</text>
+<polyline points="320,155 350,155" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="375,155 640,155" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="368" cy="155" r="18" fill="#e53935" stroke="#222" stroke-width="2"/>
+<text x="395" y="146" font-size="15" fill="#222" text-anchor="start" font-weight="700">Röd</text>
+<polyline points="640,155 750,155 820,129" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="750" cy="155" r="5" fill="#222"/>
+<circle cx="828" cy="155" r="5" fill="#222"/>
+<polyline points="828,155 920,155" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="920" cy="155" r="5" fill="#222"/>
+<circle cx="640" cy="155" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="654" y="146" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO5</text>
+<polyline points="320,230 350,230" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="375,230 640,230" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="368" cy="230" r="18" fill="#fdd835" stroke="#222" stroke-width="2"/>
+<text x="395" y="221" font-size="15" fill="#222" text-anchor="start" font-weight="700">Gul</text>
+<polyline points="640,230 750,230 820,204" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="750" cy="230" r="5" fill="#222"/>
+<circle cx="828" cy="230" r="5" fill="#222"/>
+<polyline points="828,230 920,230" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="920" cy="230" r="5" fill="#222"/>
+<circle cx="640" cy="230" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="654" y="221" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO6</text>
+<polyline points="320,305 350,305" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="375,305 640,305" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="368" cy="305" r="18" fill="#43a047" stroke="#222" stroke-width="2"/>
+<text x="395" y="296" font-size="15" fill="#222" text-anchor="start" font-weight="700">Grön</text>
+<polyline points="640,305 750,305 820,279" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="750" cy="305" r="5" fill="#222"/>
+<circle cx="828" cy="305" r="5" fill="#222"/>
+<polyline points="828,305 920,305" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="920" cy="305" r="5" fill="#222"/>
+<circle cx="640" cy="305" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="654" y="296" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO7</text>
+<polyline points="320,380 350,380" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="375,380 640,380" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="368" cy="380" r="18" fill="#90a4ae" stroke="#222" stroke-width="2"/>
+<text x="395" y="371" font-size="15" fill="#222" text-anchor="start" font-weight="700">Summer</text>
+<polyline points="640,380 750,380 820,354" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="750" cy="380" r="5" fill="#222"/>
+<circle cx="828" cy="380" r="5" fill="#222"/>
+<polyline points="828,380 920,380" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="920" cy="380" r="5" fill="#222"/>
+<circle cx="640" cy="380" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="654" y="371" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO8</text>
+<polyline points="920,155 920,380" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="920,267 1095,267 1095,135" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="920" cy="267" r="5" fill="#222"/>
+<circle cx="960" cy="267" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="972" y="257" font-size="14" fill="#222" text-anchor="start" font-weight="700">DGND</text>
+<polyline points="105,267 105,450 640,450" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="105" cy="267" r="5" fill="#d32f2f"/>
+<circle cx="640" cy="450" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="654" y="455" font-size="14" fill="#222" text-anchor="start" font-weight="700">DOCOM</text>
+<text x="370" y="440" font-size="13" fill="#d32f2f" text-anchor="middle" font-weight="400">Inte till +12V_SAFE: då kan nödstoppet matas bakvägen</text>
+<polyline points="30,510 64,510" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>
+<text x="72" y="515" font-size="14" fill="#222" text-anchor="start" font-weight="400">+12 V (före nödstoppet)</text>
+<polyline points="271.4,510 305.4,510" fill="none" stroke="#6a1b9a" stroke-width="5" stroke-linejoin="round"/>
+<text x="313.4" y="515" font-size="14" fill="#222" text-anchor="start" font-weight="400">Utgång, sluter mot 0 V</text>
+<polyline points="505.0,510 539.0,510" fill="none" stroke="#222" stroke-width="5" stroke-linejoin="round"/>
+<text x="547.0" y="515" font-size="14" fill="#222" text-anchor="start" font-weight="400">0 V</text>
 </svg>

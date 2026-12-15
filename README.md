@@ -1,6 +1,6 @@
 # Automatisk foderautomat – kopplingsschema och pinout (ESPHome)
 
-Dokumentation för elskåp, kraftmatning, nödstopp, ställdon, sensorer och GPIO för en foderautomat med två luckor. Styrkortet är ett **Waveshare ESP32-S3-POE-ETH-8DI-8RO-C**.
+Dokumentation för elskåp, kraftmatning, nödstopp, ställdon, sensorer och GPIO för en foderautomat med två luckor. Styrkortet är ett **Waveshare ESP32-S3-POE-ETH-8DI-8DO** (8 ingångar, 8 transistorutgångar, inga reläer).
 
 > [!WARNING]
 > **Nödstoppet bryter reläspolarna, inte själva motorströmmen.** Om en reläkontakt i en motormodul bränner fast kan ställdonet fortsätta gå trots intryckt nödstopp. Ställdonen trycker med upp till 3000 N. Kan luckan klämma en människa eller ett djur bör nödstoppet även bryta matningen till `F1` och `F2`, till exempel med ett säkerhetsrelä och kontaktorer.
@@ -45,41 +45,33 @@ Färgerna betyder samma sak i alla bilder: **röd** = +12 V, **orange** = +12V_S
 
 ### 1.4 Signaltorn
 
-![Koppling av signaltorn till RO5–RO8](docs/images/kopplingsschema-4-signaltorn.svg)
+![Koppling av signaltorn till DO5–DO8](docs/images/kopplingsschema-4-signaltorn.svg)
 
 ---
 
 ## 2. Styrkortet
 
-<img src="docs/images/waveshare-esp32-s3-poe-eth-8di-8ro.jpg" alt="Waveshare ESP32-S3-POE-ETH-8DI-8RO med numrerade delar" width="640">
+| Del | Används här till |
+| :--- | :--- |
+| Digitala ingångar `DI1`–`DI8`, `DICOM`, `DGND` | Sensorer, klämlister och nödstopp |
+| Digitala utgångar `DO1`–`DO8`, `DOCOM`, `DGND` | Relämoduler och signaltorn |
+| DC-matning 7–36 V | 12 V från PSU 1 via 2 A säkring |
+| Nätverksport (RJ45, PoE 802.3af) | Nätverk |
+| USB-C | Första flashningen |
+| Stift/plint `IO1`, 3V3, GND | Temperaturgivare |
+| Batterihållare för RTC (1220, bara laddningsbart 3–3,3 V) | Håller klockan igång vid strömavbrott |
+| CAN och RS485 | Reserv |
 
-| Nr | Del | Används här till |
-| :---: | :--- | :--- |
-| 1 | ESP32-S3 | Kör ESPHome |
-| 2 | Reläer | `RO1`–`RO8` |
-| 3 | Optokopplare för reläer | – |
-| 4 | RESET-knapp | Omstart |
-| 5 | Anslutning för PoE-modul | – |
-| 6 | BOOT-knapp (`GPIO0`) | Håll in vid flashning om kortet inte hittas |
-| 7 | Spänningsomvandlare | – |
-| 8 | Digital isolation | – |
-| 9 | Isolerad matning | – |
-| 10 | Dubbelriktade optokopplare för ingångar | Gör att PNP-givare fungerar |
-| 11 | Batterikontakt för RTC | Håller klockan igång vid strömavbrott |
-| 12 | Summer (`GPIO46`) | Larm i skåpet |
-| **13** | **Digitala ingångar** | **Sensorer och nödstopp, `DI1`–`DI8` + `COM`** |
-| **14** | **28-polig stiftlist (2 × 14)** | **Temperatursensor** |
-| 15 | Statuslysdioder | – |
-| 16 | USB-C | Första flashningen |
-| 17 | RGB-lysdiod WS2812 (`GPIO38`) | Status i skåpet |
-| **18** | **Nätverksport (RJ45, PoE)** | **Nätverk** |
-| 19 | Antennkontakt | Wi-Fi, behövs inte vid kabelanslutning |
-| **20** | **DC-matning 7–36 V** | **12 V från PSU 1 via 2 A säkring** |
-| 21 | CAN på `-C`, RS485 på kortet utan `-C` | Reserv |
-| 22 | Bygel för 120 Ω-motstånd | Används inte |
-| **23** | **Reläplintar** | **Tre skruvar per relä: `NO`, `COM` och `NC`** |
+### Så fungerar utgångarna
 
-Bilden är märkt `ESP32-S3-POE-ETH-8DI-8RO`. `-C`-versionen har CAN i stället för RS485 vid nr 21–22. Följ alltid märkningen på ditt eget kort när du kopplar.
+Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, utan **kopplar mot 0 V** när de är på. Varje utgång klarar 5–40 V och högst 500 mA. Det ger tre regler:
+
+1. Relämodulernas bygel ska stå på **`L`** (low-level trigger).
+2. Signaltornet måste ha **gemensam plus**.
+3. Utgångarnas `DGND` ska till `PTFIX #1`, annars finns ingen returväg.
+
+> [!WARNING]
+> Koppla `DOCOM` till `PTFIX #2`, **aldrig till `+12V_SAFE`**. `DOCOM` är gemensam för skyddsdioderna i alla utgångar. Ligger den på `+12V_SAFE` kan ström från signaltornet mata kretsen bakvägen när nödstoppet är intryckt.
 
 ---
 
@@ -87,10 +79,10 @@ Bilden är märkt `ESP32-S3-POE-ETH-8DI-8RO`. `-C`-versionen har CAN i stället 
 
 | Antal | Komponent | Roll |
 | :--- | :--- | :--- |
-| 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8RO-C` | Styrkort: Ethernet/PoE, 8 ingångar, 8 reläer, CAN |
+| 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar |
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats |
-| 2 | 12 V 2-kanals relämodul med optokopplare (H/L-bygel) | Vänder polariteten till ställdonen |
+| 2 | 12 V 2-kanals relämodul med optokopplare (H/L-bygel på `L`) | Vänder polariteten till ställdonen |
 | 2 | `P6KE18CA` (dubbelriktad TVS-diod, 600 W) | Tillval: dämpar gnistor och störningar, en per ställdon |
 | 2 | `DZ47s-63Z-1P` 10 A DC-automatsäkring (polär) | `F1` och `F2` |
 | 1 | Säkring 2 A med hållare | Waveshare `DC+` |
@@ -98,9 +90,9 @@ Bilden är märkt `ESP32-S3-POE-ETH-8DI-8RO`. `-C`-versionen har CAN i stället 
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten |
 | 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |
 | 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används |
-| 1 | Signaltorn 12 V DC (röd, gul, grön, summer) | Status och förvarning |
-| 1 | `TMP117`, `SHT4x` eller `DS18B20` | Temperatur, välj en |
-| 1 | Motstånd 4,7 kΩ | Behövs bara för `DS18B20` |
+| 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa |
+| 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används |
+| 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` |
 | 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor |
 | 15 | Genomgångsplintar (DIN) | Plint 1–15 |
 | 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil |
@@ -134,6 +126,8 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 | PSU 2 `+V` | Säkring 4 A | `PTFIX #2` | 1,5 mm² |
 | PSU 1 `-V` och PSU 2 `-V` | – | `PTFIX #1` | 2,5 mm² |
 | Waveshare `DC-` | – | `PTFIX #1` | 0,75 mm² |
+| Waveshare `DGND` (utgångar) | – | `PTFIX #1` | 0,75 mm² |
+| `PTFIX #2` | – | Waveshare `DOCOM` | 0,75 mm² |
 
 * **Inställning:** PSU 1 = 12,0 V. PSU 2 = 12,8 V, vilket ger sensorerna marginal när motorn startar. `V ADJ` går från 12 till 14 V.
 * **`F1` och `F2` är polära.** Anslut matningen från nätaggregatet på sidan märkt `+`.
@@ -145,19 +139,19 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 
 ## 5. Nödstopp (`+12V_SAFE`)
 
-Nödstoppets NC-kontakt bryter matningen till motorreläernas spolar, styrsignalerna och statussignalen till styrkortet samtidigt.
+Nödstoppets NC-kontakt bryter matningen till relämodulerna och statussignalen till styrkortet samtidigt. Utan matning kan reläerna inte slå till, oavsett vad styrkortet gör.
 
 | Från | Till | Funktion |
 | :--- | :--- | :--- |
 | `PTFIX #2` (+12 V) | Nödstopp NC, in | Matar nödstoppskretsen |
 | Nödstopp NC, ut | Plint 7–9 (byglade) | Skapar `+12V_SAFE` |
-| Plint 7 | `DC+` på relämodul 1 och 2 | Reläerna släpper vid nödstopp |
-| Plint 8 | `COM` på `RO1`–`RO4` | Styrsignal till relämodulerna |
+| Plint 7 | `DC+` på relämodul 1 | Reläerna släpper vid nödstopp |
+| Plint 8 | `DC+` på relämodul 2 | Reläerna släpper vid nödstopp |
 | Plint 9 | `DI7` (`GPIO10`) | `ON` = drift OK, `OFF` = nödstopp eller kabelbrott |
 
 När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlös och bromsas.
 
-**Bygel på relämodulen:** schemat gäller läge **`H`** (high-level trigger). Väljer du `L` ska `COM` på `RO1`–`RO4` kopplas till `PTFIX #1` (0 V) i stället för plint 8. Blanda inte lägena.
+**Bygel på relämodulen:** ska stå på **`L`**. På `H` fungerar inte styrningen, eftersom kortets utgångar bara kan koppla mot 0 V.
 
 ---
 
@@ -165,10 +159,10 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 
 | Anslutning | Ställdon 1 (lucka 1) | Ställdon 2 (lucka 2) | Area |
 | :--- | :--- | :--- | :--- |
-| Relämodul `DC+` | Plint 7 | Plint 7 | 0,75 mm² |
+| Relämodul `DC+` | Plint 7 | Plint 8 | 0,75 mm² |
 | Relämodul `DC-` | `PTFIX #1` | `PTFIX #1` | 0,75 mm² |
-| Relämodul `IN1` (öppna) | `RO1 NO` | `RO3 NO` | 0,75 mm² |
-| Relämodul `IN2` (stäng) | `RO2 NO` | `RO4 NO` | 0,75 mm² |
+| Relämodul `IN1` (öppna) | `DO1` | `DO3` | 0,75 mm² |
+| Relämodul `IN2` (stäng) | `DO2` | `DO4` | 0,75 mm² |
 | `R1 NO` + `R2 NO` (byglade) | `F1` ut | `F2` ut | 2,5 mm² |
 | `R1 NC` + `R2 NC` (byglade) | `PTFIX #1` | `PTFIX #1` | 2,5 mm² |
 | `R1 COM` → ställdon röd (+) | Plint 3 (`M1+`) | Plint 5 (`M2+`) | 2,5 mm² |
@@ -179,7 +173,7 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 
 ### Så här rör sig ställdonet
 
-| `IN1` | `IN2` | Motorledare + / − | Resultat |
+| `IN1` (`DO1`/`DO3`) | `IN2` (`DO2`/`DO4`) | Motorledare + / − | Resultat |
 | :---: | :---: | :---: | :--- |
 | Av | Av | 0 V / 0 V | Stopp |
 | **På** | Av | +12 V / 0 V | Öppnar |
@@ -192,26 +186,28 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 
 ## 7. Pinout för ESPHome
 
-### Reläer via I2C-expandern `TCA9554` (`0x20`)
+### Utgångar via I2C-expandern `TCA9554` (`0x20`)
 
-Använd komponenten `pca9554`.
+Använd komponenten `pca9554` med `inverted: true` på alla utgångar.
 
-| Relä | Expander-pin | `COM` | `NO` | Funktion |
-| :--- | :---: | :--- | :--- | :--- |
-| `RO1` | 0 | Plint 8 (`+12V_SAFE`) | Relämodul 1 `IN1` | Öppna lucka 1 |
-| `RO2` | 1 | Plint 8 (`+12V_SAFE`) | Relämodul 1 `IN2` | Stäng lucka 1 |
-| `RO3` | 2 | Plint 8 (`+12V_SAFE`) | Relämodul 2 `IN1` | Öppna lucka 2 |
-| `RO4` | 3 | Plint 8 (`+12V_SAFE`) | Relämodul 2 `IN2` | Stäng lucka 2 |
-| `RO5` | 4 | `PTFIX #2` (+12 V) | Signaltorn röd | Larm/nödstopp |
-| `RO6` | 5 | `PTFIX #2` (+12 V) | Signaltorn gul | Lucka i rörelse |
-| `RO7` | 6 | `PTFIX #2` (+12 V) | Signaltorn grön | Drift OK |
-| `RO8` | 7 | `PTFIX #2` (+12 V) | Signaltorn summer | Larm/förvarning |
+| Utgång | Expander-pin | Kopplas till | Funktion |
+| :--- | :---: | :--- | :--- |
+| `DO1` | 0 | Relämodul 1 `IN1` | Öppna lucka 1 |
+| `DO2` | 1 | Relämodul 1 `IN2` | Stäng lucka 1 |
+| `DO3` | 2 | Relämodul 2 `IN1` | Öppna lucka 2 |
+| `DO4` | 3 | Relämodul 2 `IN2` | Stäng lucka 2 |
+| `DO5` | 4 | Signaltorn röd | Larm/nödstopp |
+| `DO6` | 5 | Signaltorn gul | Lucka i rörelse |
+| `DO7` | 6 | Signaltorn grön | Drift OK |
+| `DO8` | 7 | Signaltorn summer | Larm/förvarning |
+| `DOCOM` | – | `PTFIX #2` (+12 V) | Skyddsdioder |
+| `DGND` | – | `PTFIX #1` (0 V) | Returväg |
 
-Signaltornets gemensamma minus går till `PTFIX #1`. Har tornet gemensam plus: koppla dess plus till `PTFIX #2` och `COM` på `RO5`–`RO8` till `PTFIX #1`.
+Signaltornets gemensamma plus går till `PTFIX #2`. Ett torn med gemensam minus kan inte kopplas direkt till kortet. Det behöver en extra 4-kanals relämodul.
 
 ### Digitala ingångar
 
-Kortets `COM` för ingångarna ska till `PTFIX #1` (0 V), eftersom givarna är PNP. Använd `inverted: true` och `mode: {input: true, pullup: true}` på alla ingångar.
+Kortets `DICOM` ska till `PTFIX #1` (0 V), eftersom givarna är PNP. Använd `inverted: true` och `mode: {input: true, pullup: true}` på alla ingångar.
 
 | Ingång | GPIO | Komponent | Plint | `ON` betyder |
 | :--- | :--- | :--- | :---: | :--- |
@@ -231,23 +227,30 @@ Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 ell
 
 | Funktion | GPIO | Kommentar |
 | :--- | :--- | :--- |
-| Ethernet `W5500` | `CLK` 15, `MOSI` 13, `MISO` 14, `CS` 16, `INT` 12 | `type: W5500` |
+| Ethernet `W5500` | `CLK` 15, `MOSI` 13, `MISO` 14, `CS` 16, `INT` 12, `RST` 39 | `type: W5500` |
 | I2C | `SCL` 41, `SDA` 42 | `TCA9554` på `0x20`, RTC `PCF85063` på `0x51` |
-| CAN (`-C`) | `TX` 17, `RX` 18 | Reserv |
+| CAN | `TX` 2, `RX` 3 | Reserv |
+| RS485 | `TX` 17, `RX` 18, `RTS` 21 | Reserv |
+| Temperaturgivare `DS18B20` | 1 (`IO1`) | 1-Wire |
 | RGB-lysdiod | 38 | WS2812 |
 | Summer | 46 | PWM (`ledc`) |
 | BOOT-knapp | 0 | – |
 | TF-kort | 45, 47, 48 | Används inte |
 
-### Temperatursensor på stiftlisten
+### Temperaturgivare
 
-| Alternativ | Signal | Matning | Kommentar |
-| :--- | :--- | :--- | :--- |
-| A: `TMP117` (`0x48`) eller `SHT4x` (`0x44`) | `GPIO41` = SCL (stift 14), `GPIO42` = SDA (stift 16) | 3V3 (stift 18), GND (stift 20) | Delar I2C-buss med reläerna. Håll kabeln under 1 m |
-| B: `DS18B20` | `GPIO21` (stift 22) | 3V3 (stift 18), GND (stift 20) | 4,7 kΩ mellan data och 3V3. Bäst för lång kabel |
+`DS18B20` klarar lång kabel och passar därför utomhus.
+
+| Givare | Kortet |
+| :--- | :--- |
+| Data (oftast gul) | `IO1` (`GPIO1`) |
+| Plus (röd) | 3V3 |
+| Minus (svart) | GND |
+
+Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm vägg.
 
 > [!CAUTION]
-> Stiftnumren är inte bekräftade mot Waveshares ritning. Gå efter texten på kortet och mät 3,3 V mellan `3V3` och `GND` innan sensorn ansluts. Koppla aldrig 12 V till stiftlisten.
+> `IO1` är oisolerad och tål högst 3,3 V. Kortet har en bygel som väljer spänning för den plinten: ställ den på 3,3 V och mät innan givaren ansluts. Koppla aldrig 12 V dit. `GPIO21` kan inte användas, den styr RS485.
 
 ---
 
@@ -261,8 +264,8 @@ Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 ell
 | **4** | `M1-` | Ställdon 1 svart (−) |
 | **5** | `M2+` | Ställdon 2 röd (+) |
 | **6** | `M2-` | Ställdon 2 svart (−) |
-| **7** | `+12V_SAFE` (byglad 7–9) | Relämodul 1 och 2 `DC+` |
-| **8** | `+12V_SAFE` (byglad 7–9) | `RO1`–`RO4` `COM` |
+| **7** | `+12V_SAFE` (byglad 7–9) | Relämodul 1 `DC+` |
+| **8** | `+12V_SAFE` (byglad 7–9) | Relämodul 2 `DC+` |
 | **9** | `+12V_SAFE` (byglad 7–9) | `DI7` |
 | **10** | M18 #1 | `DI1` |
 | **11** | M18 #2 | `DI2` |
@@ -275,12 +278,12 @@ Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 ell
 
 ## 9. Krav på mjukvaran
 
-* **Spärr:** `RO1`/`RO2` och `RO3`/`RO4` får aldrig vara på samtidigt. Använd `interlock` med `interlock_wait_time: 300ms`.
-* **Uppstart:** alla reläer ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
+* **Spärr:** `DO1`/`DO2` och `DO3`/`DO4` får aldrig vara på samtidigt. Använd `interlock` med `interlock_wait_time: 300ms`.
+* **Uppstart:** alla utgångar ska vara av efter omstart (`restore_mode: ALWAYS_OFF`).
 * **Maximal körtid:** ej fastställd, mäts när luckorna är monterade. Stängning väntas ta över 2 minuter. Sätt gränsen cirka 15 % över den uppmätta tiden. Uteblir ändläget: stanna och tänd rött.
 * **Ändlägen:** `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd.
 * **Klämlist:** `DI5` `OFF` stoppar lucka 1 direkt och `DI6` `OFF` stoppar lucka 2 direkt. Luckan får inte stängas så länge listen är påverkad, men den ska gå att öppna så att det som sitter fast kommer loss.
-* **Nödstopp:** när `DI7` blir `OFF` ska `RO1`–`RO4` stängas av, pågående körning avbrytas och rött tändas.
+* **Nödstopp:** när `DI7` blir `OFF` ska `DO1`–`DO4` stängas av, pågående körning avbrytas och rött tändas.
 * **Ingen automatisk återstart:** när nödstoppet återställs ska luckan stå still tills någon ger ett nytt kommando.
 * **Vila:** spärra nya körningar av samma ställdon i 20 minuter efter en öppning eller stängning. Undantag: efter en klämning ska luckan kunna öppnas direkt.
 
@@ -292,7 +295,7 @@ Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 ell
 2. Slå på 230 V. Ställ in PSU 1 på 12,0 V och PSU 2 på 12,8 V.
 3. Mät plint 7 mot `PTFIX #1`: cirka 12,8 V i drift och 0 V med intryckt nödstopp.
 4. Påverka varje sensor (`DI1`–`DI7`) och kontrollera i ESPHome-loggen. Håll metall framför M18-givarna.
-5. Testa `RO1`–`RO8` ett i taget. Kontrollera att motorreläerna släpper direkt vid nödstopp.
+5. Testa `DO1`–`DO8` en i taget. Lyser allt när det ska vara släckt är utgångarna inverterade åt fel håll i ESPHome. Kontrollera att motorreläerna släpper direkt vid nödstopp.
 6. Starta om styrkortet och kontrollera att inget motorrelä slår till.
 7. Återställ nödstoppet och kontrollera att inget motorrelä slår till av sig själv.
 8. Slå på `F1` och provkör ställdon 1, helst utan last. Gör sedan samma sak med `F2` och ställdon 2.
@@ -305,16 +308,17 @@ Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 ell
 
 ## 11. Kontrollera innan inkoppling
 
-- [ ] **Ingångsplinten (nr 13)** har tio skruvar på bilden: `DI1`–`DI8`, `COM` och en till. Läs märkningen på kortet och använd `COM`, inte `DGND`.
-- [ ] **Stiftlistan:** stämmer stift 14, 16, 18, 20 och 22 med texten på kortet?
+- [ ] **Plintarnas märkning:** hitta `DICOM`, `DOCOM` och `DGND` på kortet. Namnen är hämtade från Waveshares systerkort med samma in- och utgångar och kan stå som `COM`.
+- [ ] **Signaltornet** har gemensam plus.
+- [ ] **`IO1`:** bygeln för spänningen står på 3,3 V.
 - [ ] **Klämlisterna** ska reagera längs hela kanten, men inte påverkas av karmen innan givaren för stängd lucka har slagit till.
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
-- [ ] **Relämodulen:** bygeln står på `H` och kontakterna tål minst 10 A vid 30 V DC.
+- [ ] **Relämodulerna:** bygeln står på `L` och kontakterna tål minst 10 A vid 30 V DC.
 
 ## Källor
 
-* [Waveshare Wiki: ESP32-S3-ETH-8DI-8RO-C](https://www.waveshare.com/wiki/ESP32-S3-ETH-8DI-8RO-C)
-* [Waveshare Wiki: ESP32-S3-ETH-8DI-8RO](https://www.waveshare.com/wiki/ESP32-S3-ETH-8DI-8RO) (numrering och GPIO för ingångar)
-* [ESPHome Devices: Waveshare ESP32-S3-ETH-8DI-8RO](https://devices.esphome.io/devices/waveshare-esp32-s3-eth-8di-8ro/)
+* [Waveshare: ESP32-S3-POE-ETH-8DI-8DO](https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO)
+* [Waveshare: Modbus POE ETH IO 8CH](https://docs.waveshare.com/Modbus_POE_ETH_IO_8CH) (systerkort, koppling av `DICOM` och `DOCOM`)
+* [ESPHome Devices: Waveshare ESP32-S3-ETH-8DI-8DO](https://devices.esphome.io/devices/waveshare-esp32-s3-eth-8di-8do/)
 * [Mean Well NDR-120-12](https://www.led-card.com/PDF/NDR-120-12.pdf)
 * [VEVOR ställdon 12 V, 3000 N, 500 mm](https://vevor.ca/linear-actuators-c_11633/vevor-linear-actuator-12v-20-inch-ip65-waterproof-actuator-660lbs-3000n-0-19-s-p_010975272158)

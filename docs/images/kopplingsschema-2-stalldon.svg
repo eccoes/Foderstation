@@ -3,7 +3,7 @@
 <rect width="1200" height="930" fill="#fff"/>
 <text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">2. Ställdon 1 (lucka 1): motor, relämodul och nödstopp</text>
 <rect x="520" y="80" width="340" height="480" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="690" y="106" font-size="16" fill="#222" text-anchor="middle" font-weight="700">RELÄMODUL 1 (bygel på H)</text>
+<text x="690" y="106" font-size="16" fill="#222" text-anchor="middle" font-weight="700">RELÄMODUL 1 (bygel på L)</text>
 <rect x="30" y="120" width="150" height="360" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
 <text x="105.0" y="295.5" font-size="18" fill="#222" text-anchor="middle" font-weight="700">PSU 1</text>
 <text x="105.0" y="314.5" font-size="16" fill="#222" text-anchor="middle" font-weight="400">12,0 V</text>
@@ -93,53 +93,60 @@
 <polyline points="650,566 650,600" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <rect x="618" y="600" width="64" height="24" rx="12" fill="#222"/>
 <text x="650.0" y="617" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">0 V</text>
+<polyline points="510,755 552,755" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
+<text x="558" y="751" font-size="12" fill="#222" text-anchor="start" font-weight="400">Till relämodul 2,</text>
+<text x="558" y="766" font-size="12" fill="#222" text-anchor="start" font-weight="400">DC+</text>
 <rect x="690" y="640" width="190" height="215" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
 <text x="785" y="846" font-size="15" fill="#222" text-anchor="middle" font-weight="700">WAVESHARE</text>
-<polyline points="510,755 810,755" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="730" cy="755" r="5" fill="#e67e00"/>
+<polyline points="730,755 862,755 862,868" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="810" cy="755" r="5" fill="#222"/>
+<rect x="830" y="866" width="64" height="24" rx="12" fill="#222"/>
+<text x="862.0" y="883" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">0 V</text>
+<text x="855" y="775" font-size="12" fill="#222" text-anchor="end" font-weight="700">DGND</text>
 <polyline points="730,755 730,735 714,700" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="730,692 730,566" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="730" cy="692" r="5" fill="#222"/>
-<text x="740" y="725" font-size="14" fill="#222" text-anchor="start" font-weight="700">RO1</text>
+<circle cx="730" cy="640" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="740" y="725" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO1</text>
 <polyline points="810,755 810,735 794,700" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="810,692 810,566" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="810" cy="692" r="5" fill="#222"/>
-<text x="820" y="725" font-size="14" fill="#222" text-anchor="start" font-weight="700">RO2</text>
-<text x="722" y="776" font-size="12" fill="#222" text-anchor="middle" font-weight="400">COM</text>
-<text x="822" y="776" font-size="12" fill="#222" text-anchor="middle" font-weight="400">COM</text>
-<text x="742" y="663" font-size="12" fill="#222" text-anchor="start" font-weight="400">NO</text>
-<text x="822" y="663" font-size="12" fill="#222" text-anchor="start" font-weight="400">NO</text>
+<circle cx="810" cy="640" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="820" y="725" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO2</text>
 <polyline points="510,820 690,820" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="690" cy="820" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="704" y="818" font-size="14" fill="#222" text-anchor="start" font-weight="700">DI7</text>
-<text x="738" y="620" font-size="13" fill="#6a1b9a" text-anchor="start" font-weight="700">Öppna</text>
-<text x="820" y="620" font-size="13" fill="#6a1b9a" text-anchor="start" font-weight="700">Stäng</text>
+<text x="740" y="612" font-size="13" fill="#6a1b9a" text-anchor="start" font-weight="700">Öppna</text>
+<text x="820" y="612" font-size="13" fill="#6a1b9a" text-anchor="start" font-weight="700">Stäng</text>
 <rect x="920" y="500" width="260" height="355" rx="6" fill="#fff" stroke="#455a64" stroke-width="2"/>
 <text x="1050" y="528" font-size="16" fill="#222" text-anchor="middle" font-weight="700">Ställdon 2 (lucka 2)</text>
 <text x="1050" y="549" font-size="14" fill="#222" text-anchor="middle" font-weight="400">Samma koppling, men byt:</text>
-<text x="935" y="582" font-size="14" fill="#222" text-anchor="start" font-weight="400">PSU 1</text>
-<text x="1048" y="582" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1066" y="582" font-size="14" fill="#222" text-anchor="start" font-weight="700">PSU 2</text>
-<text x="935" y="613" font-size="14" fill="#222" text-anchor="start" font-weight="400">F1</text>
-<text x="1048" y="613" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1066" y="613" font-size="14" fill="#222" text-anchor="start" font-weight="700">F2</text>
-<text x="935" y="644" font-size="14" fill="#222" text-anchor="start" font-weight="400">Relämodul 1</text>
-<text x="1048" y="644" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1066" y="644" font-size="14" fill="#222" text-anchor="start" font-weight="700">Relämodul 2</text>
-<text x="935" y="675" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 3 (M1+)</text>
-<text x="1048" y="675" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1066" y="675" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 5 (M2+)</text>
-<text x="935" y="706" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 4 (M1−)</text>
-<text x="1048" y="706" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1066" y="706" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 6 (M2−)</text>
-<text x="935" y="737" font-size="14" fill="#222" text-anchor="start" font-weight="400">RO1 (öppna)</text>
-<text x="1048" y="737" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1066" y="737" font-size="14" fill="#222" text-anchor="start" font-weight="700">RO3 (öppna)</text>
-<text x="935" y="768" font-size="14" fill="#222" text-anchor="start" font-weight="400">RO2 (stäng)</text>
-<text x="1048" y="768" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1066" y="768" font-size="14" fill="#222" text-anchor="start" font-weight="700">RO4 (stäng)</text>
-<text x="1050" y="812" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Plint 7–9, PTFIX #1 och</text>
-<text x="1050" y="830" font-size="13" fill="#222" text-anchor="middle" font-weight="400">nödstoppet är gemensamma.</text>
+<text x="935" y="578" font-size="14" fill="#222" text-anchor="start" font-weight="400">PSU 1</text>
+<text x="1048" y="578" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="578" font-size="14" fill="#222" text-anchor="start" font-weight="700">PSU 2</text>
+<text x="935" y="607" font-size="14" fill="#222" text-anchor="start" font-weight="400">F1</text>
+<text x="1048" y="607" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="607" font-size="14" fill="#222" text-anchor="start" font-weight="700">F2</text>
+<text x="935" y="636" font-size="14" fill="#222" text-anchor="start" font-weight="400">Relämodul 1</text>
+<text x="1048" y="636" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="636" font-size="14" fill="#222" text-anchor="start" font-weight="700">Relämodul 2</text>
+<text x="935" y="665" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 3 (M1+)</text>
+<text x="1048" y="665" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="665" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 5 (M2+)</text>
+<text x="935" y="694" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 4 (M1−)</text>
+<text x="1048" y="694" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="694" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 6 (M2−)</text>
+<text x="935" y="723" font-size="14" fill="#222" text-anchor="start" font-weight="400">DO1 (öppna)</text>
+<text x="1048" y="723" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="723" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO3 (öppna)</text>
+<text x="935" y="752" font-size="14" fill="#222" text-anchor="start" font-weight="400">DO2 (stäng)</text>
+<text x="1048" y="752" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="752" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO4 (stäng)</text>
+<text x="935" y="781" font-size="14" fill="#222" text-anchor="start" font-weight="400">DC+: plint 7</text>
+<text x="1048" y="781" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
+<text x="1066" y="781" font-size="14" fill="#222" text-anchor="start" font-weight="700">DC+: plint 8</text>
+<text x="1050" y="812" font-size="13" fill="#222" text-anchor="middle" font-weight="400">PTFIX #1 och nödstoppet</text>
+<text x="1050" y="830" font-size="13" fill="#222" text-anchor="middle" font-weight="400">är gemensamma.</text>
 <polyline points="30,900 64,900" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>
 <text x="72" y="905" font-size="14" fill="#222" text-anchor="start" font-weight="400">+12 V</text>
 <polyline points="131.0,900 165.0,900" fill="none" stroke="#e67e00" stroke-width="5" stroke-linejoin="round"/>

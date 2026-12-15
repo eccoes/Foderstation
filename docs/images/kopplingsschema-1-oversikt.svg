@@ -58,7 +58,7 @@
 <text x="605.0" y="259.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">2 A</text>
 <rect x="700" y="215" width="470" height="60" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
 <text x="935.0" y="240.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Waveshare-kortet (DC 7–36 V)</text>
-<text x="935.0" y="259.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Styr allt via RO1–RO8 och läser DI1–DI8</text>
+<text x="935.0" y="259.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Styr via utgångarna DO1–DO8 och läser DI1–DI8</text>
 <polyline points="510,485 540,485 540,535 700,535" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
 <rect x="560" y="510" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="605.0" y="530.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Säkring</text>
@@ -77,8 +77,8 @@
 <polyline points="850,645 930,645" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
 <rect x="930" y="600" width="240" height="92" rx="6" fill="#fff3e0" stroke="#e67e00" stroke-width="2"/>
 <text x="1050.0" y="622.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">+12V_SAFE (plint 7–9)</text>
-<text x="1050.0" y="641.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">7: relämodulernas DC+</text>
-<text x="1050.0" y="660.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">8: RO1–RO4 COM</text>
+<text x="1050.0" y="641.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">7: relämodul 1 DC+</text>
+<text x="1050.0" y="660.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">8: relämodul 2 DC+</text>
 <text x="1050.0" y="679.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">9: DI7</text>
 <polyline points="400,230 400,262 365,262 365,645" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="445,500 445,615" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
