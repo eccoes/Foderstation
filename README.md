@@ -20,7 +20,7 @@ Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat v
 Programmet är testat i simulering men ännu inte på riktig hårdvara.
 
 > [!WARNING]
-> **Nödstoppet bryter reläspolarna, inte själva motorströmmen.** Om en reläkontakt i en motormodul bränner fast kan ställdonet fortsätta gå trots intryckt nödstopp. Ställdonen trycker med upp till 3000 N. Kan luckan klämma en människa eller ett djur bör nödstoppet även bryta matningen till `F1` och `F2`, till exempel med ett säkerhetsrelä och kontaktorer.
+> **Ställdonen trycker med upp till 3000 N.** Nödstoppet bryter motorströmmen med ett eget relä, även om styrkortet har hängt sig. Reläkortet är inget certifierat säkerhetsrelä: en kontakt som har bränt fast märks inte av sig själv. Testa därför nödstoppet [varje månad](#testa-nödstoppet-varje-månad).
 
 > [!CAUTION]
 > 230 V-delen ska kopplas spänningslös. Fast anslutning till elnätet ska göras av ett registrerat elinstallationsföretag.
@@ -100,11 +100,12 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats |
 | 2 | 12 V 2-kanals relämodul med optokopplare (H/L-bygel på `L`) | Vänder polariteten till ställdonen |
-| 2 | `P6KE18CA` (dubbelriktad TVS-diod, 600 W) | Tillval: dämpar gnistor och störningar, en per ställdon |
+| 2 | `P6KE18CA` (dubbelriktad TVS-diod, 600 W) | Rekommenderas: skyddar reläkontakterna, en per ställdon |
 | 2 | `DZ47s-63Z-1P` 10 A DC-automatsäkring (polär) | `F1` och `F2` |
 | 1 | Säkring 2 A med hållare | Waveshare `DC+` |
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
-| 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten |
+| 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas |
+| 1 | Reläkort med 12 V DC-spole, 2 NO + 2 NC, 10 A vid 30 V DC | Nödstoppsrelä: bryter motorströmmen till båda ställdonen. NO-kontakterna används |
 | 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |
 | 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används |
 | 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa |
@@ -138,9 +139,9 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 
 | Från | Via | Till | Area |
 | :--- | :--- | :--- | :--- |
-| PSU 1 `+V` | `F1` 10 A | Relämodul 1: `R1 NO` + `R2 NO` | 2,5 mm² |
+| PSU 1 `+V` | `F1` 10 A → nödstoppsrelä pol 1 (`COM` → `NO`) | Relämodul 1: `R1 NO` + `R2 NO` | 2,5 mm² |
 | PSU 1 `+V` | Säkring 2 A | Waveshare `DC+` | 0,75 mm² |
-| PSU 2 `+V` | `F2` 10 A | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
+| PSU 2 `+V` | `F2` 10 A → nödstoppsrelä pol 2 (`COM` → `NO`) | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
 | PSU 2 `+V` | Säkring 4 A | `PTFIX #2` | 1,5 mm² |
 | PSU 1 `-V` och PSU 2 `-V` | – | `PTFIX #1` | 2,5 mm² |
 | Waveshare `DC-` | – | `PTFIX #1` | 0,75 mm² |
@@ -157,15 +158,44 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 
 ## 5. Nödstopp (`+12V_SAFE`)
 
-Nödstoppets NC-kontakt bryter matningen till relämodulerna och statussignalen till styrkortet samtidigt. Utan matning kan reläerna inte slå till, oavsett vad styrkortet gör.
+Nödstoppets NC-kontakt bryter `+12V_SAFE`. Då händer tre saker samtidigt, utan hjälp av styrkortet:
+
+1. **Nödstoppsreläet släpper** och bryter motorströmmen till båda ställdonen.
+2. Relämodulerna förlorar sin matning och släpper.
+3. `DI7` blir `OFF`, så att ESPHome larmar och kräver kvittering.
+
+Motorn stannar alltså även om en kontakt i en relämodul har bränt fast.
 
 | Från | Till | Funktion |
 | :--- | :--- | :--- |
 | `PTFIX #2` (+12 V) | Nödstopp NC, in | Matar nödstoppskretsen |
 | Nödstopp NC, ut | Plint 7–9 (byglade) | Skapar `+12V_SAFE` |
+| Plint 7 | Nödstoppsreläets spole (`DC+`) | Motorströmmen bryts vid nödstopp |
 | Plint 7 | `DC+` på relämodul 1 | Reläerna släpper vid nödstopp |
 | Plint 8 | `DC+` på relämodul 2 | Reläerna släpper vid nödstopp |
 | Plint 9 | `DI7` (`GPIO10`) | `ON` = drift OK, `OFF` = nödstopp eller kabelbrott |
+
+### Nödstoppsreläet
+
+| Anslutning | Pol 1 (ställdon 1) | Pol 2 (ställdon 2) | Area |
+| :--- | :--- | :--- | :--- |
+| `COM` | `F1` ut | `F2` ut | 2,5 mm² |
+| `NO` | Relämodul 1: `R1 NO` + `R2 NO` | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
+| `NC` | Används inte | Används inte | – |
+
+Spolen: `DC+` → plint 7, `DC-` → `PTFIX #1` (0,75 mm²). Har kortet en styringång (`IN`) med H/L-bygel: ställ den på `H` och koppla även `IN` till plint 7.
+
+* **Använd `NO`, aldrig `NC`.** Reläet är draget i normal drift. Går en kabel av eller försvinner matningen blir motorerna strömlösa.
+* **Håll polerna åtskilda.** De matas från var sitt nätaggregat och får inte byglas.
+
+> [!WARNING]
+> Svarar inte styrkortet när du har tryckt in nödstoppet: slå från `F1` och `F2` innan du återställer det. Reläet drar igen så fort nödstoppet släpps, och det är styrkortet som ser till att luckorna står still tills larmet är kvitterat.
+
+### Testa nödstoppet varje månad
+
+Relämodulerna släpper samtidigt som nödstoppsreläet, så det räcker inte att se att luckan stannar. Tryck in nödstoppet och mät mot `PTFIX #1` på relämodulernas `R1 NO`. Det ska vara 0 V på båda. Visar någon 12 V har kontakten bränt fast, och reläkortet måste bytas.
+
+### När reläerna släpper
 
 När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlös och bromsas.
 
@@ -181,13 +211,13 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | Relämodul `DC-` | `PTFIX #1` | `PTFIX #1` | 0,75 mm² |
 | Relämodul `IN1` (öppna) | `DO1` | `DO3` | 0,75 mm² |
 | Relämodul `IN2` (stäng) | `DO2` | `DO4` | 0,75 mm² |
-| `R1 NO` + `R2 NO` (byglade) | `F1` ut | `F2` ut | 2,5 mm² |
+| `R1 NO` + `R2 NO` (byglade) | Nödstoppsrelä pol 1 `NO` | Nödstoppsrelä pol 2 `NO` | 2,5 mm² |
 | `R1 NC` + `R2 NC` (byglade) | `PTFIX #1` | `PTFIX #1` | 2,5 mm² |
 | `R1 COM` → ställdon röd (+) | Plint 3 (`M1+`) | Plint 5 (`M2+`) | 2,5 mm² |
 | `R2 COM` → ställdon svart (−) | Plint 4 (`M1-`) | Plint 6 (`M2-`) | 2,5 mm² |
-| Tillval: `P6KE18CA` (valfri riktning) | Mellan plint 3 och 4 | Mellan plint 5 och 6 | – |
+| `P6KE18CA` (valfri riktning) | Mellan plint 3 och 4 | Mellan plint 5 och 6 | – |
 
-**TVS-dioderna är tillval.** Kopplingen fungerar utan dem, eftersom båda motorledarna läggs på 0 V när reläerna släpper. Medan reläkontakten växlar är motorn ändå bruten några millisekunder. Dioden dämpar spänningsspiken då, vilket sparar kontakterna och minskar störningar i skåpet.
+**TVS-dioderna rekommenderas.** Kopplingen fungerar utan dem, men nödstoppsreläet bryter motorströmmen under gång. Då uppstår en spänningsspik som sliter på kontakterna. Dioden dämpar den och minskar störningar i skåpet.
 
 ### Så här rör sig ställdonet
 
@@ -283,7 +313,7 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 | **4** | `M1-` | Ställdon 1 svart (−) |
 | **5** | `M2+` | Ställdon 2 röd (+) |
 | **6** | `M2-` | Ställdon 2 svart (−) |
-| **7** | `+12V_SAFE` (byglad 7–9) | Relämodul 1 `DC+` |
+| **7** | `+12V_SAFE` (byglad 7–9) | Nödstoppsreläets spole och relämodul 1 `DC+` |
 | **8** | `+12V_SAFE` (byglad 7–9) | Relämodul 2 `DC+` |
 | **9** | `+12V_SAFE` (byglad 7–9) | `DI7` |
 | **10** | M18 #1 | `DI1` |
@@ -307,7 +337,7 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 | Förvarning | Gult blinkar i 5 sekunder före varje rörelse, utom vid öppning efter klämning |
 | Ändlägen | `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd |
 | Klämlist | `DI5`/`DI6` stoppar luckan vid stängning. Den backar i 10 sekunder och försöker igen när listen är fri, andra gången tidigast efter en minut. Tredje gången blir det larm |
-| Nödstopp | `DI7` stänger av `DO1`–`DO4`. Inget rör sig igen förrän larmet är kvitterat |
+| Nödstopp | Motorströmmen bryts av nödstoppsreläet, utan hjälp av programmet. `DI7` stänger också av `DO1`–`DO4`. Inget rör sig igen förrän larmet är kvitterat |
 | Fastfrusen lucka | Har luckan inte lämnat ändläget inom 12 s stannar motorn. Ett nytt försök efter en minut, sedan larm |
 | Maximal körtid | 180 s tills de riktiga tiderna är uppmätta, därefter 15 % över den längsta. Sedan larm |
 | Givarfel | Larm om en lucka är öppen och stängd samtidigt |
@@ -333,23 +363,24 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 
 6. Påverka en givare i taget och kontrollera i Home Assistant att rätt **givare öppen**, **givare stängd** eller **klämlist** ändras. Håll metall framför M18-givarna. Slår båda givarna på samma lucka till samtidigt blir det givarfel, kvittera då larmet.
 7. Testa signaltornet: nödstoppet ger rött och pip, knappen på skåpet ger fast gult. Lyser lamporna tvärtom är utgångarna inverterade åt fel håll i ESPHome.
-8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att reläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 12.
-9. Återställ nödstoppet och kvittera. Inget relä får slå till av sig själv.
-10. Starta om styrkortet. Inget relä får slå till.
+8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att både det och nödstoppsreläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 13.
+9. Återställ nödstoppet och kvittera. Nödstoppsreläet drar, men inget relä på relämodulerna får slå till.
+10. Starta om styrkortet. Inget relä på relämodulerna får slå till.
 
 ### Testa med motor
 
 Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter steg 8.
 
-11. Slå på `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, slå från `F1` och byt plats på ställdonets två ledare på plint 3–4 (plint 5–6 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
-12. Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**.
-13. Tryck på nödstoppet under gång, åt båda hållen.
-14. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska rött tändas.
+11. Slå på `F1` och `F2` utan att köra något. Mät mot `PTFIX #1` på `R1 NO` på båda relämodulerna: cirka 12 V i drift och 0 V med intryckt nödstopp. Slå sedan från båda, återställ nödstoppet och kvittera.
+12. Slå på `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, slå från `F1` och byt plats på ställdonets två ledare på plint 3–4 (plint 5–6 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
+13. Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**.
+14. Tryck på nödstoppet under gång, åt båda hållen.
+15. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska rött tändas.
 
 ### Ta i drift
 
-15. Lägg in [telefonlarmet och notiserna](esphome/README.md#larm-till-telefonen) och prova med nödstoppet.
-16. Fyll i scheman, kontrollera att **Schemakontroll** visar OK och slå på **Schema aktivt**.
+16. Lägg in [telefonlarmet och notiserna](esphome/README.md#larm-till-telefonen) och prova med nödstoppet.
+17. Fyll i scheman, kontrollera att **Schemakontroll** visar OK och slå på **Schema aktivt**.
 
 ---
 
@@ -361,6 +392,7 @@ Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter
 - [ ] **Klämlisterna** ska reagera längs hela kanten, men inte påverkas av karmen innan givaren för stängd lucka har slagit till.
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
 - [ ] **Batteriet** till klockan är laddningsbart, inte CR1220.
+- [ ] **Nödstoppsreläet:** spolen är för 12 V DC, och kortet har två skilda poler med var sin `COM`.
 - [ ] **Relämodulerna:** bygeln står på `L` och kontakterna tål minst 10 A vid 30 V DC.
 
 ## Källor
