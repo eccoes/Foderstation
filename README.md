@@ -105,6 +105,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas |
 | 1 | Reläkort med 12 V DC-spole, 2 NO + 2 NC, 10 A vid 30 V DC | Nödstoppsrelä: bryter motorströmmen till båda ställdonen. NO-kontakterna används |
+| 4 | Diod `1N5408` (3 A, 1000 V) | Skyddsdioder: skyddar reläkontakterna, två per ställdon |
 | 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |
 | 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används |
 | 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa |
@@ -214,6 +215,17 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | `R1 NC` + `R2 NC` (byglade) | `PTFIX #1` | `PTFIX #1` | 2,5 mm² |
 | `R1 COM` → ställdon röd (+) | Plint 3 (`M1+`) | Plint 5 (`M2+`) | 2,5 mm² |
 | `R2 COM` → ställdon svart (−) | Plint 4 (`M1-`) | Plint 6 (`M2-`) | 2,5 mm² |
+| `1N5408`, ringen mot plinten | Plint 3 → `PTFIX #1` | Plint 5 → `PTFIX #1` | – |
+| `1N5408`, ringen mot plinten | Plint 4 → `PTFIX #1` | Plint 6 → `PTFIX #1` | – |
+
+### Skyddsdioder
+
+När motorströmmen bryts under gång uppstår en spänningsspik som sliter på reläkontakterna. Dioderna ger strömmen en väg förbi. Det behövs en per motorledare, eftersom polariteten vänds när luckan byter riktning.
+
+> [!WARNING]
+> **Ringen på dioden ska mot plint 3, 4, 5 eller 6** och det andra benet mot `PTFIX #1` (0 V). Sitter en diod åt fel håll blir det kortslutning så fort luckan körs. Sätt aldrig en `1N5408` direkt mellan plint 3 och 4 eller mellan plint 5 och 6.
+
+Isolera diodernas ben med krympslang. Tar platserna på `PTFIX #1` slut kan två diodben dela en ändhylsa.
 
 ### Så här rör sig ställdonet
 
@@ -305,10 +317,10 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 | :---: | :--- | :--- |
 | **1** | 230 V AC `L` | Avskild med ändplatta |
 | **2** | 230 V AC `N` | Avskild med ändplatta |
-| **3** | `M1+` | Ställdon 1 röd (+) |
-| **4** | `M1-` | Ställdon 1 svart (−) |
-| **5** | `M2+` | Ställdon 2 röd (+) |
-| **6** | `M2-` | Ställdon 2 svart (−) |
+| **3** | `M1+` | Ställdon 1 röd (+), skyddsdiod till 0 V |
+| **4** | `M1-` | Ställdon 1 svart (−), skyddsdiod till 0 V |
+| **5** | `M2+` | Ställdon 2 röd (+), skyddsdiod till 0 V |
+| **6** | `M2-` | Ställdon 2 svart (−), skyddsdiod till 0 V |
 | **7** | `+12V_SAFE` (byglad 7–9) | Nödstoppsreläets spole och relämodul 1 `DC+` |
 | **8** | `+12V_SAFE` (byglad 7–9) | Relämodul 2 `DC+` |
 | **9** | `+12V_SAFE` (byglad 7–9) | `DI7` |
@@ -350,7 +362,7 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 ### Förbered
 
 1. Lägg in programmet via USB-C innan kortet kopplas in i skåpet, se [Kom igång](esphome/README.md#kom-igång). Låt **Schema aktivt** vara avstängt.
-2. Slå **från** `F1` och `F2`.
+2. Slå **från** `F1` och `F2`. Kontrollera att ringen på alla fyra skyddsdioder sitter mot plint 3–6.
 3. Slå på 230 V. Ställ in PSU 1 på 12,0 V och PSU 2 på 12,8 V.
 4. Mät plint 7 mot `PTFIX #1`: cirka 12,8 V i drift och 0 V med intryckt nödstopp.
 5. Anslut nätverket och lägg till automaten och dess [egna sida](esphome/README.md#egen-sida-i-home-assistant) i Home Assistant.
@@ -389,6 +401,7 @@ Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
 - [ ] **Batteriet** till klockan är laddningsbart, inte CR1220.
 - [ ] **Nödstoppsreläet:** spolen är för 12 V DC, och kortet har två skilda poler med var sin `COM`.
+- [ ] **Skyddsdioderna:** ringen mot plint 3–6, andra benet mot `PTFIX #1`.
 - [ ] **Relämodulerna:** bygeln står på `L` och kontakterna tål minst 10 A vid 30 V DC.
 
 ## Källor

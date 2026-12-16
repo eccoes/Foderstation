@@ -73,6 +73,19 @@
 <rect x="920" y="375" width="90" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="965.0" y="395.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint 4</text>
 <text x="965.0" y="414.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">M1−</text>
+<polyline points="965,225 965,375" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="965,300 915,300" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="965" cy="300" r="5" fill="#222"/>
+<rect x="873" y="288" width="44" height="24" rx="12" fill="#222"/>
+<text x="895.0" y="305" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">0 V</text>
+<polygon points="953,272 977,272 965,252" fill="#222"/>
+<polyline points="952,251 978,251" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="953,328 977,328 965,348" fill="#222"/>
+<polyline points="952,349 978,349" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round"/>
+<text x="986" y="267" font-size="13" fill="#222" text-anchor="start" font-weight="700">1N5408</text>
+<text x="986" y="343" font-size="13" fill="#222" text-anchor="start" font-weight="700">1N5408</text>
+<text x="982" y="297" font-size="11" fill="#222" text-anchor="start" font-weight="400">ringen mot</text>
+<text x="982" y="311" font-size="11" fill="#222" text-anchor="start" font-weight="400">plinten</text>
 <circle cx="1110" cy="300" r="45" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/>
 <text x="1110" y="310" font-size="30" fill="#222" text-anchor="middle" font-weight="700">M</text>
 <text x="1120" y="228" font-size="14" fill="#222" text-anchor="start" font-weight="400">Röd (+)</text>
