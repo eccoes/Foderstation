@@ -100,7 +100,6 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats |
 | 2 | 12 V 2-kanals relämodul med optokopplare (H/L-bygel på `L`) | Vänder polariteten till ställdonen |
-| 2 | `P6KE18CA` (dubbelriktad TVS-diod, 600 W) | Rekommenderas: skyddar reläkontakterna, en per ställdon |
 | 2 | `DZ47s-63Z-1P` 10 A DC-automatsäkring (polär) | `F1` och `F2` |
 | 1 | Säkring 2 A med hållare | Waveshare `DC+` |
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
@@ -215,9 +214,6 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | `R1 NC` + `R2 NC` (byglade) | `PTFIX #1` | `PTFIX #1` | 2,5 mm² |
 | `R1 COM` → ställdon röd (+) | Plint 3 (`M1+`) | Plint 5 (`M2+`) | 2,5 mm² |
 | `R2 COM` → ställdon svart (−) | Plint 4 (`M1-`) | Plint 6 (`M2-`) | 2,5 mm² |
-| `P6KE18CA` (valfri riktning) | Mellan plint 3 och 4 | Mellan plint 5 och 6 | – |
-
-**TVS-dioderna rekommenderas.** Kopplingen fungerar utan dem, men nödstoppsreläet bryter motorströmmen under gång. Då uppstår en spänningsspik som sliter på kontakterna. Dioden dämpar den och minskar störningar i skåpet.
 
 ### Så här rör sig ställdonet
 
