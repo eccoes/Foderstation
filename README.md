@@ -105,7 +105,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas |
 | 1 | Reläkort med 12 V DC-spole, 2 NO + 2 NC, 10 A vid 30 V DC | Nödstoppsrelä: bryter motorströmmen till båda ställdonen. NO-kontakterna används |
-| 4 | Diod `1N5408` (3 A, 1000 V) | Skyddsdioder: skyddar reläkontakterna, två per ställdon |
+| 2 | Diod TVS-diod 1.5KE18CA DO-201 18V 1.5kW dubbrlriktad | Skyddsdioder: skyddar reläkontakterna, en per ställdon |
 | 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |
 | 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används |
 | 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa |
