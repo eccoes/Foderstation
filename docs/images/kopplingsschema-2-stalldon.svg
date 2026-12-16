@@ -14,14 +14,14 @@
 <text x="235.0" y="164.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">10 A</text>
 <rect x="290" y="85" width="112" height="150" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="2"/>
 <text x="346" y="104" font-size="12" fill="#222" text-anchor="middle" font-weight="700">NÖDSTOPPS-</text>
-<text x="346" y="119" font-size="12" fill="#222" text-anchor="middle" font-weight="700">RELÄ, pol 1</text>
+<text x="346" y="119" font-size="12" fill="#222" text-anchor="middle" font-weight="700">RELÄ, kanal 1</text>
 <polyline points="270,150 312,150" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="316,150 370,132" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="314" cy="150" r="5" fill="#222"/>
 <circle cx="376" cy="150" r="5" fill="#222"/>
 <text x="314" y="171" font-size="11" fill="#222" text-anchor="middle" font-weight="400">COM</text>
 <text x="378" y="171" font-size="11" fill="#222" text-anchor="middle" font-weight="400">NO</text>
-<text x="346" y="192" font-size="12" fill="#222" text-anchor="middle" font-weight="400">Spole 12 V</text>
+<text x="346" y="192" font-size="12" fill="#222" text-anchor="middle" font-weight="400">DC+, IN    DC−</text>
 <polyline points="320,200 320,243" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="380,200 380,243" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <rect x="272" y="240" width="86" height="24" rx="12" fill="#e67e00"/>
@@ -158,9 +158,9 @@
 <text x="930" y="603" font-size="14" fill="#222" text-anchor="start" font-weight="400">F1</text>
 <text x="1072" y="603" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
 <text x="1086" y="603" font-size="14" fill="#222" text-anchor="start" font-weight="700">F2</text>
-<text x="930" y="630" font-size="14" fill="#222" text-anchor="start" font-weight="400">Nödstoppsrelä pol 1</text>
+<text x="930" y="630" font-size="14" fill="#222" text-anchor="start" font-weight="400">Nödstoppsr. kanal 1</text>
 <text x="1072" y="630" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1086" y="630" font-size="14" fill="#222" text-anchor="start" font-weight="700">pol 2</text>
+<text x="1086" y="630" font-size="14" fill="#222" text-anchor="start" font-weight="700">kanal 2</text>
 <text x="930" y="657" font-size="14" fill="#222" text-anchor="start" font-weight="400">Relämodul 1</text>
 <text x="1072" y="657" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
 <text x="1086" y="657" font-size="14" fill="#222" text-anchor="start" font-weight="700">Relämodul 2</text>

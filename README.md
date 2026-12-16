@@ -20,7 +20,7 @@ Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat v
 Programmet är testat i simulering men ännu inte på riktig hårdvara.
 
 > [!WARNING]
-> **Ställdonen trycker med upp till 3000 N.** Nödstoppet bryter motorströmmen med ett eget relä, även om styrkortet har hängt sig. Reläkortet är inget certifierat säkerhetsrelä: en kontakt som har bränt fast märks inte av sig själv. Testa därför nödstoppet [varje månad](#testa-nödstoppet-varje-månad).
+> **Ställdonen trycker med upp till 3000 N.** Nödstoppet bryter motorströmmen med en egen relämodul, även om styrkortet har hängt sig. Modulen är inget certifierat säkerhetsrelä: en kontakt som har bränt fast märks inte av sig själv. Testa därför nödstoppet [varje månad](#testa-nödstoppet-varje-månad).
 
 > [!CAUTION]
 > 230 V-delen ska kopplas spänningslös. Fast anslutning till elnätet ska göras av ett registrerat elinstallationsföretag.
@@ -91,7 +91,7 @@ Bilderna nedan visar samma koppling, en del i taget.
 
 Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, utan **kopplar mot 0 V** när de är på. Varje utgång klarar 5–40 V och högst 500 mA. Det ger tre regler:
 
-1. Relämodulernas bygel ska stå på **`L`** (low-level trigger).
+1. Bygeln på ställdonens relämoduler ska stå på **`L`** (low-level trigger).
 2. Signaltornet måste ha **gemensam plus**.
 3. Utgångarnas `DGND` ska till `PTFIX #1`, annars finns ingen returväg.
 
@@ -107,12 +107,11 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar |
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats |
-| 2 | 12 V 2-kanals relämodul med optokopplare (H/L-bygel på `L`) | Vänder polariteten till ställdonen |
+| 3 | 12 V 2-kanals relämodul med optokopplare och H/L-bygel, kontakter för 10 A vid 30 V DC (2 NO + 2 NC) | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`) |
 | 2 | `DZ47s-63Z-1P` 10 A DC-automatsäkring (polär) | `F1` och `F2` |
 | 1 | Säkring 2 A med hållare | Waveshare `DC+` |
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas |
-| 1 | Reläkort med 12 V DC-spole, 2 NO + 2 NC, 10 A vid 30 V DC | Nödstoppsrelä: bryter motorströmmen till båda ställdonen. NO-kontakterna används |
 | 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet |
 | 2 | Kopplingsdosa IP65 med kabelförskruvningar | En vid varje ställdon, för skarven och skyddsdioden |
 | 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden |
@@ -149,9 +148,9 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 
 | Från | Via | Till | Area |
 | :--- | :--- | :--- | :--- |
-| PSU 1 `+V` | `F1` 10 A → nödstoppsrelä pol 1 (`COM` → `NO`) | Relämodul 1: `R1 NO` + `R2 NO` | 2,5 mm² |
+| PSU 1 `+V` | `F1` 10 A → nödstoppsrelä kanal 1 (`COM` → `NO`) | Relämodul 1: `R1 NO` + `R2 NO` | 2,5 mm² |
 | PSU 1 `+V` | Säkring 2 A | Waveshare `DC+` | 0,75 mm² |
-| PSU 2 `+V` | `F2` 10 A → nödstoppsrelä pol 2 (`COM` → `NO`) | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
+| PSU 2 `+V` | `F2` 10 A → nödstoppsrelä kanal 2 (`COM` → `NO`) | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
 | PSU 2 `+V` | Säkring 4 A | `PTFIX #2` | 1,5 mm² |
 | PSU 1 `-V` och PSU 2 `-V` | – | `PTFIX #1` | 2,5 mm² |
 | Waveshare `DC-` | – | `PTFIX #1` | 0,75 mm² |
@@ -180,7 +179,7 @@ Motorn stannar alltså även om en kontakt i en relämodul har bränt fast.
 | :--- | :--- | :--- |
 | `PTFIX #2` (+12 V) | Nödstopp NC, in | Matar nödstoppskretsen |
 | Nödstopp NC, ut | Plint 7–9 (byglade) | Skapar `+12V_SAFE` |
-| Plint 7 | Nödstoppsreläets spole (`DC+`) | Motorströmmen bryts vid nödstopp |
+| Plint 7 | `DC+`, `IN1` och `IN2` på nödstoppsreläet | Motorströmmen bryts vid nödstopp |
 | Plint 7 | `1.5KE18CA` → `PTFIX #1` | Skyddar nödstoppets kontakt |
 | Plint 7 | `DC+` på relämodul 1 | Reläerna släpper vid nödstopp |
 | Plint 8 | `DC+` på relämodul 2 | Reläerna släpper vid nödstopp |
@@ -188,16 +187,23 @@ Motorn stannar alltså även om en kontakt i en relämodul har bränt fast.
 
 ### Nödstoppsreläet
 
-| Anslutning | Pol 1 (ställdon 1) | Pol 2 (ställdon 2) | Area |
+Nödstoppsreläet är en likadan relämodul som de två som styr ställdonen. Själva nödstoppsknappen bryter bara den lilla styrströmmen till reläerna. Motorströmmen går genom relämodulens kontakter, så knappen slits inte och bränns inte sönder.
+
+| Kontakter | Kanal 1 (ställdon 1) | Kanal 2 (ställdon 2) | Area |
 | :--- | :--- | :--- | :--- |
 | `COM` | `F1` ut | `F2` ut | 2,5 mm² |
 | `NO` | Relämodul 1: `R1 NO` + `R2 NO` | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
 | `NC` | Används inte | Används inte | – |
 
-Spolen: `DC+` → plint 7, `DC-` → `PTFIX #1` (0,75 mm²). Har kortet en styringång (`IN`) med H/L-bygel: ställ den på `H` och koppla även `IN` till plint 7.
+| Styrsida (0,75 mm²) | Kopplas till |
+| :--- | :--- |
+| `DC+` | Plint 7 |
+| `IN1` och `IN2` (byglade) | Plint 7 |
+| `DC-` | `PTFIX #1` |
+| H/L-bygel | **`H`**, till skillnad från ställdonens moduler som står på `L` |
 
 * **Använd `NO`, aldrig `NC`.** Reläet är draget i normal drift. Går en kabel av eller försvinner matningen blir motorerna strömlösa.
-* **Håll polerna åtskilda.** De matas från var sitt nätaggregat och får inte byglas.
+* **Håll kanalerna åtskilda på kontaktsidan.** De matas från var sitt nätaggregat och får inte byglas.
 
 > [!WARNING]
 > Svarar inte styrkortet när du har tryckt in nödstoppet: slå från `F1` och `F2` innan du återställer det. Reläet drar igen så fort nödstoppet släpps, och det är styrkortet som ser till att luckorna står still tills larmet är kvitterat.
@@ -211,13 +217,13 @@ En `1.5KE18CA` sitter mellan plint 7 och `PTFIX #1`, åt valfritt håll. Den dä
 
 ### Testa nödstoppet varje månad
 
-Relämodulerna släpper samtidigt som nödstoppsreläet, så det räcker inte att se att luckan stannar. Tryck in nödstoppet och mät mot `PTFIX #1` på relämodulernas `R1 NO`. Det ska vara 0 V på båda. Visar någon 12 V har kontakten bränt fast, och reläkortet måste bytas.
+Relämodulerna släpper samtidigt som nödstoppsreläet, så det räcker inte att se att luckan stannar. Tryck in nödstoppet och mät mot `PTFIX #1` på relämodulernas `R1 NO`. Det ska vara 0 V på båda. Visar någon 12 V har kontakten bränt fast, och nödstoppsreläets modul måste bytas.
 
 ### När reläerna släpper
 
 När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlös och bromsas.
 
-**Bygel på relämodulen:** ska stå på **`L`**. På `H` fungerar inte styrningen, eftersom kortets utgångar bara kan koppla mot 0 V.
+**Bygeln på ställdonens relämoduler** ska stå på **`L`**. På `H` fungerar inte styrningen, eftersom kortets utgångar bara kan koppla mot 0 V.
 
 ---
 
@@ -229,7 +235,7 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | Relämodul `DC-` | `PTFIX #1` | `PTFIX #1` | 0,75 mm² |
 | Relämodul `IN1` (öppna) | `DO1` | `DO3` | 0,75 mm² |
 | Relämodul `IN2` (stäng) | `DO2` | `DO4` | 0,75 mm² |
-| `R1 NO` + `R2 NO` (byglade) | Nödstoppsrelä pol 1 `NO` | Nödstoppsrelä pol 2 `NO` | 2,5 mm² |
+| `R1 NO` + `R2 NO` (byglade) | Nödstoppsrelä kanal 1 `NO` | Nödstoppsrelä kanal 2 `NO` | 2,5 mm² |
 | `R1 NC` + `R2 NC` (byglade) | `PTFIX #1` | `PTFIX #1` | 2,5 mm² |
 | `R1 COM` → ställdon röd (+) | Plint 3 (`M1+`) | Plint 5 (`M2+`) | 2,5 mm² |
 | `R2 COM` → ställdon svart (−) | Plint 4 (`M1-`) | Plint 6 (`M2-`) | 2,5 mm² |
@@ -345,7 +351,7 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 | **4** | `M1-` | Ställdon 1 svart (−) |
 | **5** | `M2+` | Ställdon 2 röd (+) |
 | **6** | `M2-` | Ställdon 2 svart (−) |
-| **7** | `+12V_SAFE` (byglad 7–9) | Nödstoppsreläets spole, skyddsdiod till 0 V och relämodul 1 `DC+` |
+| **7** | `+12V_SAFE` (byglad 7–9) | Nödstoppsreläets `DC+`, `IN1` och `IN2`, skyddsdiod till 0 V och relämodul 1 `DC+` |
 | **8** | `+12V_SAFE` (byglad 7–9) | Relämodul 2 `DC+` |
 | **9** | `+12V_SAFE` (byglad 7–9) | `DI7` |
 | **10** | M18 #1 | `DI1` |
@@ -424,9 +430,9 @@ Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter
 - [ ] **Klämlisterna** ska reagera längs hela kanten, men inte påverkas av karmen innan givaren för stängd lucka har slagit till.
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
 - [ ] **Batteriet** till klockan är laddningsbart, inte CR1220.
-- [ ] **Nödstoppsreläet:** spolen är för 12 V DC, och kortet har två skilda poler med var sin `COM`.
+- [ ] **Nödstoppsreläet:** bygeln står på `H`, och både `IN1` och `IN2` är kopplade till plint 7. Båda reläerna ska dra i normal drift.
 - [ ] **Skyddsdioderna:** märkta `1.5KE18CA`, en i varje dosa mellan plus och minus, och en mellan plint 7 och `PTFIX #1`.
-- [ ] **Relämodulerna:** bygeln står på `L` och kontakterna tål minst 10 A vid 30 V DC.
+- [ ] **Ställdonens relämoduler:** bygeln står på `L` och kontakterna tål minst 10 A vid 30 V DC.
 
 ## Källor
 
