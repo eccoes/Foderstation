@@ -48,6 +48,14 @@ Programmet är testat i simulering men ännu inte på riktig hårdvara.
 
 Färgerna betyder samma sak i alla bilder: **röd** = +12 V, **orange** = +12V_SAFE (bryts av nödstoppet), **svart** = 0 V, **lila** = signal eller motorledare, **brun** = 230 V AC. En fylld punkt betyder att ledningarna är ihopkopplade. En båge betyder att de korsar varandra utan kontakt.
 
+### Komplett elschema
+
+Hela kopplingen i en bild. Klicka på bilden för att förstora den, eller skriv ut [PDF:en i A3](docs/elschema-komplett.pdf). Märken med samma namn är ihopkopplade: alla `0 V` går till `PTFIX #1` och alla `+12 V` till `PTFIX #2`.
+
+[![Komplett elschema för foderautomaten](docs/images/elschema-komplett.svg)](docs/images/elschema-komplett.svg)
+
+Bilderna nedan visar samma koppling, en del i taget.
+
 ### 1.1 Översikt
 
 ![Översikt över kraftfördelningen](docs/images/kopplingsschema-1-oversikt.svg)
@@ -105,7 +113,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Säkring 4 A med hållare | `PTFIX #2` |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas |
 | 1 | Reläkort med 12 V DC-spole, 2 NO + 2 NC, 10 A vid 30 V DC | Nödstoppsrelä: bryter motorströmmen till båda ställdonen. NO-kontakterna används |
-| 2 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: skyddar reläkontakterna, en per ställdon |
+| 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet |
 | 2 | Kopplingsdosa IP65 med kabelförskruvningar | En vid varje ställdon, för skarven och skyddsdioden |
 | 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden |
 | 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |
@@ -173,6 +181,7 @@ Motorn stannar alltså även om en kontakt i en relämodul har bränt fast.
 | `PTFIX #2` (+12 V) | Nödstopp NC, in | Matar nödstoppskretsen |
 | Nödstopp NC, ut | Plint 7–9 (byglade) | Skapar `+12V_SAFE` |
 | Plint 7 | Nödstoppsreläets spole (`DC+`) | Motorströmmen bryts vid nödstopp |
+| Plint 7 | `1.5KE18CA` → `PTFIX #1` | Skyddar nödstoppets kontakt |
 | Plint 7 | `DC+` på relämodul 1 | Reläerna släpper vid nödstopp |
 | Plint 8 | `DC+` på relämodul 2 | Reläerna släpper vid nödstopp |
 | Plint 9 | `DI7` (`GPIO10`) | `ON` = drift OK, `OFF` = nödstopp eller kabelbrott |
@@ -192,6 +201,13 @@ Spolen: `DC+` → plint 7, `DC-` → `PTFIX #1` (0,75 mm²). Har kortet en styri
 
 > [!WARNING]
 > Svarar inte styrkortet när du har tryckt in nödstoppet: slå från `F1` och `F2` innan du återställer det. Reläet drar igen så fort nödstoppet släpps, och det är styrkortet som ser till att luckorna står still tills larmet är kvitterat.
+
+### Skyddsdiod för nödstoppet
+
+En `1.5KE18CA` sitter mellan plint 7 och `PTFIX #1`, åt valfritt håll. Den dämpar spänningsspiken från reläspolen när nödstoppet bryter. En räcker även om det finns flera nödstopp.
+
+> [!WARNING]
+> Sätt aldrig dioden över själva nödstoppskontakten. Går den sönder blir den oftast kortsluten, och då bryter nödstoppet inte längre.
 
 ### Testa nödstoppet varje månad
 
@@ -329,7 +345,7 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 | **4** | `M1-` | Ställdon 1 svart (−) |
 | **5** | `M2+` | Ställdon 2 röd (+) |
 | **6** | `M2-` | Ställdon 2 svart (−) |
-| **7** | `+12V_SAFE` (byglad 7–9) | Nödstoppsreläets spole och relämodul 1 `DC+` |
+| **7** | `+12V_SAFE` (byglad 7–9) | Nödstoppsreläets spole, skyddsdiod till 0 V och relämodul 1 `DC+` |
 | **8** | `+12V_SAFE` (byglad 7–9) | Relämodul 2 `DC+` |
 | **9** | `+12V_SAFE` (byglad 7–9) | `DI7` |
 | **10** | M18 #1 | `DI1` |
@@ -409,7 +425,7 @@ Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.
 - [ ] **Batteriet** till klockan är laddningsbart, inte CR1220.
 - [ ] **Nödstoppsreläet:** spolen är för 12 V DC, och kortet har två skilda poler med var sin `COM`.
-- [ ] **Skyddsdioderna:** märkta `1.5KE18CA`, en i varje dosa, mellan plus och minus.
+- [ ] **Skyddsdioderna:** märkta `1.5KE18CA`, en i varje dosa mellan plus och minus, och en mellan plint 7 och `PTFIX #1`.
 - [ ] **Relämodulerna:** bygeln står på `L` och kontakterna tål minst 10 A vid 30 V DC.
 
 ## Källor

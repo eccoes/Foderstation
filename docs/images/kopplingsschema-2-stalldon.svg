@@ -112,6 +112,13 @@
 <text x="465" y="825" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 9</text>
 <text x="465" y="723" font-size="12" fill="#222" text-anchor="middle" font-weight="400">byglade</text>
 <text x="465" y="788" font-size="12" fill="#222" text-anchor="middle" font-weight="400">byglade</text>
+<polyline points="420,684 390,684" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="290,684 262,684" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<rect x="290" y="662" width="100" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="340.0" y="679.5" font-size="14" fill="#222" text-anchor="middle" font-weight="700">TVS-diod</text>
+<text x="340.0" y="698.5" font-size="12" fill="#222" text-anchor="middle" font-weight="400">1.5KE18CA</text>
+<rect x="218" y="672" width="44" height="24" rx="12" fill="#222"/>
+<text x="240.0" y="689" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">0 V</text>
 <polyline points="510,690 570,690 570,566" fill="none" stroke="#e67e00" stroke-width="3" stroke-linejoin="round"/>
 <text x="562" y="625" font-size="13" fill="#e67e00" text-anchor="end" font-weight="700">+12V_SAFE</text>
 <polyline points="650,566 650,600" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
