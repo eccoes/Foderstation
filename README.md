@@ -103,36 +103,50 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 
 ## 3. Komponentlista
 
-| Antal | Komponent | Roll | Länk | Bästa pris | Summa |
-| :--- | :--- | :--- | :--- | :--- | ---: |
-| 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar | https://www.electrokit.com/en/io-module-insulated-8-channel-esp32-s3-poe | 699:- | 699 kr |
-| 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning | https://www.electrokit.com/en/power-supply-12v-10a-120w-din-rail | 379:- | 758 kr |
-| 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Amazon.se](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1) | 500:- | 1000 kr |
-| 3 | 12 V 2-kanals relämodul med optokopplare och H/L-bygel, kontakter för 10 A vid 30 V DC (2 NO + 2 NC) | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`) | https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1 | 240:- (förp.) | 240 kr |
-| 1 | Säkringsbox + flatsäkring 2 A (ATO) | Waveshare `DC+` | https://www.electrokit.com/sakringsbox-6x-midi-flatsakring | 89:- | 89 kr |
-| 1 | Flatsäkring 4 A (ATO) | `PTFIX #2` | Samma som ovan |  | ingår |
-| 1 | Flatsäkring 7,5 A (ATO) | `F1`: ställdon 1 | Samma som ovan |  | ingår |
-| 1 | Flatsäkring 7,5 A (ATO) | `F2`: ställdon 2 | Samma som ovan |  | ingår |
-| 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | https://www.amazon.se/Heschen-skylt-n%C3%B6dstopp-brytare-tryckknappsbrytare/dp/B07LFXB8PF | 165:- | 165 kr |
-| 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet | https://www.electrokit.com/en/1.5ke18ca-do-201-18v-1500w-spanningsskydd | 6:- | 18 kr |
-| 2 | Kopplingsdosa IP65 med kabelförskruvningar | En vid varje ställdon, för skarven och skyddsdioden | Jula, Amazon eller elbutik |  | – |
-| 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden | Jula, Amazon eller elbutik |  | – |
-| 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |  | 130:- st | 520 kr |
-| 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | https://www.amazon.se/gp/product/B0FL26D46R/ref=ewc_pr_img_8?smid=A2L143SDRGNA5W&th=1 | 122:- (förp.) | 122 kr |
-| 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa | https://www.amazon.se/gp/product/B0DFWKT2BX/ref=ewc_pr_img_7?smid=A25T7FJPFAUWB&th=1 | 325:- | 325 kr |
-| 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används | https://www.amazon.se/temperatursensorer-vattent%C3%A4t-kompatibel-Raspberry-mikrokontroller/dp/B0GCK17F5T | 100:- | 100 kr |
-| 1 | Batteri `ML1220` (3 V, laddningsbart) | Håller styrkortets klocka igång vid strömavbrott. Inte `CR1220` | https://www.electrokit.com/en/battery-ml1220-3v-17mah-rechargeable | 49:- | 49 kr |
-| 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | https://www.electrokit.com/motstand-metallfilm-0.6w-14.7kohm-4k7 | 1:- | 1 kr |
-| 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor | https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1 | 126:- | 252 kr |
-| 16 | Genomgångsplintar (DIN) | Plint 1–16 | https://www.amazon.se/gp/product/B0FQ5PZCHJ/ref=ewc_pr_img_16?smid=AP2ADWN0IMM69&psc=1 | 155:- (förp.) | 155 kr |
-| 1 | Gebildet 22mm Rostfritt Stål Momentan Tryckknapp 12V-24V LED 1NO1NC SPDT | Påfyllningsläge och kvittering, på skåpets utsida | https://www.amazon.se/gp/product/B0CKS9X3RK | 109:- | 109 kr |
-| 1 | Wi-Fi-antenn (SMA), vid behov med förlängningskabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall | https://www.amazon.se/gp/product/B0H1QZFXJB/ref=ewc_pr_img_4?smid=A3JCA5SA5BHFK7&psc=1 | 200:- | 200 kr |
-| 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil | https://www.amazon.se/gp/product/B0DWN2F3WC/ref=ewc_pr_img_18?smid=A2VH3FOVFHH3FB&psc=1 | 635:- | 635 kr |
-| | **Totalt** | | | | **5 437 kr** |
+### Amazon
 
-`(förp.)` betyder att priset räknas för hela förpackningen, övriga priser är per styck. Frakt ingår inte.
+| Behov | Produkt | Roll | Länk | Pris | Summa |
+| :---: | :--- | :--- | :--- | ---: | ---: |
+| 1 | Waveshare Industrial ESP32-S3 Control Board, 8-Channel Digital Input & Output (`ESP32-S3-POE-ETH-8DI-8DO`) | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar |  | 659,89 kr | 659,89 kr |
+| 2 | DEWIN DIN-skena strömförsörjning 120 W, DC 12 V 10 A | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + givare/styrning |  | 379,09 kr | 758,18 kr |
+| 2 | VEVOR linjärt ställdon 3000 N, DC 12 V, 500 mm, 5 mm/s, IP65 | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Länk](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1) | 578,99 kr | 1 157,98 kr |
+| 3 | Innfeeltech 6 st DC 12 V relämodul, 2 kanaler, optokopplare, hög/låg nivå | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`). 3 st i reserv | [Länk](https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1) | 239,18 kr (förp.) | 239,18 kr |
+| 1 | Greluma 12 V/24 V 6-vägs säkringsdosa för flatsäkringar | `F1`, `F2`, 2 A och 4 A, se nedan |  | 119,90 kr | 119,90 kr |
+| 1 | Heschen nödstopp med låda, vridupplåsning, 1NO 1NC | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | [Länk](https://www.amazon.se/Heschen-skylt-n%C3%B6dstopp-brytare-tryckknappsbrytare/dp/B07LFXB8PF) | 163,49 kr | 163,49 kr |
+| 4 | Heschen M18 induktiv närhetssensor `LJ18A3-5-Z/BY`, 5 mm, PNP NO, 10–30 V DC | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |  | 128,79 kr | 515,16 kr |
+| 2 | APIELE 2 st `ME-8111` vattentäta ändlägesbrytare, 1NC-1NO | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | [Länk](https://www.amazon.se/gp/product/B0FL26D46R/ref=ewc_pr_img_8?smid=A2L143SDRGNA5W&th=1) | 121,35 kr (förp.) | 121,35 kr |
+| 1 | Signaltorn, industrimaskinsignallampor med roterande bas, 3 nivåer med summer | Status och förvarning. Ska ha **gemensam plus**. Högst 500 mA per lampa | [Länk](https://www.amazon.se/gp/product/B0DFWKT2BX/ref=ewc_pr_img_7?smid=A25T7FJPFAUWB&th=1) | 324,73 kr | 324,73 kr |
+| 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35 BU` distributionsblock | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor. Båda är blå, märk upp dem | [Länk](https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1) | 125,50 kr | 251,00 kr |
+| 16 | Kompakta genomgångsplintar för DIN-skena, 0,08–2,5 mm², 15 st med byglar och skena | Plint 1–16. **Förpackningen har 15 st** | [Länk](https://www.amazon.se/gp/product/B0FQ5PZCHJ/ref=ewc_pr_img_16?smid=AP2ADWN0IMM69&psc=1) | 153,16 kr (förp.) | 153,16 kr |
+| 1 | Gebildet 22 mm rostfri momentan tryckknapp, 12–24 V LED, 1NO1NC | Påfyllningsläge och kvittering, på skåpets utsida | [Länk](https://www.amazon.se/gp/product/B0CKS9X3RK) | 109,99 kr | 109,99 kr |
+| 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall | [Länk](https://www.amazon.se/gp/product/B0H1QZFXJB/ref=ewc_pr_img_4?smid=A3JCA5SA5BHFK7&psc=1) | 199,99 kr | 199,99 kr |
+| 1 | TP Electric elskåp IP65 IK10, 400 × 600 × 200 mm | Kapsling | [Länk](https://www.amazon.se/gp/product/B0DWN2F3WC/ref=ewc_pr_img_18?smid=A2VH3FOVFHH3FB&psc=1) | 636,67 kr | 636,67 kr |
+| 2 | Sourcing karta 2 st DIN-skena 400 mm × 35 mm | Montering i skåpet. Kapas vid behov |  | 199,23 kr (förp.) | 199,23 kr |
+| 1 | Lhbwhiz DIN-skenadapterset för kretskort, 20 st (10 uppsättningar) | Fäster relämodulerna på DIN-skenan |  | 114,61 kr (förp.) | 114,61 kr |
+| 1 | Caianwin kabelgenomföringsset M12/M16/M20/M25, IP68, 42 st | Kabelgenomföringar till skåp och dosor |  | 140,99 kr (förp.) | 140,99 kr |
+| 1 | BAURIX THESEUS crimptång för ändhylsor, sexkant, 2000 hylsor 0,25–6 mm² | Verktyg och ändhylsor |  | 363,36 kr | 363,36 kr |
+| | Frakt: PTFIX 350 kr, elskåp 250 kr | | | | 600,00 kr |
+| | **Summa Amazon** | | | | **6 828,86 kr** |
 
-**Saknar pris och ingår inte i summan:** kopplingsdosor, WAGO-klämmor, kabel och ändhylsor. Säkringar och kabelskor (flatstift 6,3 mm) finns hemma.
+### Övrigt
+
+| Behov | Produkt | Roll | Länk | Pris | Summa |
+| :---: | :--- | :--- | :--- | ---: | ---: |
+| 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet | [Länk](https://www.electrokit.com/en/1.5ke18ca-do-201-18v-1500w-spanningsskydd) | 6,00 kr | 18,00 kr |
+| 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används | [Länk](https://www.amazon.se/temperatursensorer-vattent%C3%A4t-kompatibel-Raspberry-mikrokontroller/dp/B0GCK17F5T) | 100,00 kr | 100,00 kr |
+| 1 | Batteri `ML1220` (3 V, laddningsbart) | Håller styrkortets klocka igång vid strömavbrott. Inte `CR1220` | [Länk](https://www.electrokit.com/en/battery-ml1220-3v-17mah-rechargeable) | 49,00 kr | 49,00 kr |
+| 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | [Länk](https://www.electrokit.com/motstand-metallfilm-0.6w-14.7kohm-4k7) | 1,00 kr | 1,00 kr |
+| 2 | Kopplingsdosa IP65 | En vid varje ställdon, för skarven och skyddsdioden | – | – | – |
+| 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden | – | – | – |
+| 4 | Flatsäkring (ATO): 1 st 2 A, 1 st 4 A, 2 st 7,5 A | 2 A: Waveshare `DC+`. 4 A: `PTFIX #2`. 7,5 A: `F1` (ställdon 1) och `F2` (ställdon 2) | – | finns hemma | – |
+| 8 | Isolerad kabelsko för flatstift 6,3 mm | Säkringsdosan | – | finns hemma | – |
+| | **Summa övrigt** | | | | **168,00 kr** |
+
+**Totalt: 6 996,86 kr**
+
+`(förp.)` betyder att priset gäller hela förpackningen, övriga priser är per styck. Priserna från Amazon är från den 17 december 2026.
+
+**Saknar pris och ingår inte i summan:** kopplingsdosor, WAGO-klämmor och kabel. Frakt för det som inte köps på Amazon tillkommer.
 
 ---
 
@@ -166,12 +180,12 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 | Waveshare `DGND` (utgångar) | – | `PTFIX #1` | 0,75 mm² |
 | `PTFIX #2` | – | Waveshare `DOCOM` | 0,75 mm² |
 
-* **Inställning:** båda nätaggregaten på 12,0 V. `V ADJ` går från 12 till 14 V.
+* **Inställning:** båda nätaggregaten på 12,0 V. Spänningen ställs med skruven på nätaggregatet, ofta märkt `V ADJ`.
 * **Om spänningen sjunker när en motor startar** (styrkortet startar om, givare blinkar till eller nödstoppslarm utan att någon tryckt): mät på `PTFIX #2` och Waveshare `DC+` under start. Skruva upp det nätaggregat det gäller till högst 13 V. Räcker det inte, använd ett eget nätaggregat till styrkort och givare enligt nedan.
 * **Säkringsboxen:** alla fyra säkringarna sitter i samma box, men varje säkring har egna anslutningar. Bygla inte ihop matningarna: `F1` och 2 A matas från PSU 1, `F2` och 4 A från PSU 2. Använd isolerade kabelskor för flatstift 6,3 mm.
 * **Placera säkringsboxen nära nätaggregaten** och använd 2,5 mm² fram till boxen, så att den tunnare kabeln är skyddad i hela sin längd.
 * **Byt aldrig till en större säkring än den som står här.** Löser en säkring ut igen finns det ett fel.
-* **Överlast:** Nätaggregatet begränsar strömmen till cirka 10,5–13 A. Vid kortslutning kan det därför ta en stund innan `F1` eller `F2` löser ut.
+* **Överlast:** Nätaggregatet begränsar strömmen vid kortslutning. Det kan därför ta en stund innan `F1` eller `F2` löser ut.
 * **Mata kortet på ett sätt.** Schemat använder `DC+`/`DC-`. Anslut då nätverket till en port utan PoE.
 
 ### Eget nätaggregat till styrkort och givare (tillval)
@@ -518,5 +532,4 @@ Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter
 * [Waveshare: ESP32-S3-POE-ETH-8DI-8DO](https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO)
 * [Waveshare: Modbus POE ETH IO 8CH](https://docs.waveshare.com/Modbus_POE_ETH_IO_8CH) (systerkort, koppling av `DICOM` och `DOCOM`)
 * [ESPHome Devices: Waveshare ESP32-S3-ETH-8DI-8DO](https://devices.esphome.io/devices/waveshare-esp32-s3-eth-8di-8do/)
-* [Mean Well NDR-120-12](https://www.led-card.com/PDF/NDR-120-12.pdf)
 * [VEVOR ställdon 12 V, 3000 N, 500 mm](https://vevor.ca/linear-actuators-c_11633/vevor-linear-actuator-12v-20-inch-ip65-waterproof-actuator-660lbs-3000n-0-19-s-p_010975272158)
