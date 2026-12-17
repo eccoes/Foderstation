@@ -4,7 +4,15 @@ Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat v
 
 ## Målbild
 
-[![Målbild: foderstation 1500 × 1500 mm med snedtak, två skjutluckor på insidan av väggarna och inlastningslucka](docs/images/malbild-foderstation.png)](docs/images/malbild-foderstation.png)
+| Framsida och inlastning | Inlastning och baksida |
+| :---: | :---: |
+| [![Framsidan med hög skjutlucka](docs/images/malbild-framsida.jpg)](docs/images/malbild-framsida.jpg) | [![Baksidan med elskåp, signaltorn och nödstopp](docs/images/malbild-baksida.jpg)](docs/images/malbild-baksida.jpg) |
+
+Bilderna visar utseendet. **Måtten finns i ritningen:**
+
+[![Skalenlig ritning av foderstationen från fem håll](docs/images/ritning-foderstation.svg)](docs/images/ritning-foderstation.svg)
+
+Ritningen är gjord för en rundbal på 1200 mm och hästar med 165 cm i mankhöjd.
 
 ## Så fungerar den
 
@@ -19,7 +27,7 @@ Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat v
 | :--- | :--- |
 | [`esphome/`](esphome/README.md) | Programmet och bruksanvisningen: scheman, lampor, knapp, larm |
 | [`homeassistant/`](homeassistant) | Egen sida, larm och notiser till telefonen |
-| [`docs/images/`](docs/images) | Målbild och kopplingsscheman |
+| [`docs/images/`](docs/images) | Målbild, ritning och kopplingsscheman |
 
 Programmet är testat i simulering men ännu inte på riktig hårdvara.
 

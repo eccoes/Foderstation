@@ -1,0 +1,372 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2080 1850" width="2080" height="1850" font-family="Arial,Helvetica,sans-serif"><rect width="2080" height="1850" fill="#fff"/><text x="40" y="46" font-size="28" fill="#222" text-anchor="start" font-weight="700">Foderstation: skalenlig ritning</text>
+<text x="40" y="72" font-size="15" fill="#444" text-anchor="start" font-weight="400">Alla vyer visar stationen sedd utifrån, med luckorna halvöppna. Mått i mm, samma skala i alla vyer. Grön linje = mark.</text>
+<polygon points="130.0,850.0 130.0,344.0 570.0,344.0 570.0,850.0" fill="#f1dcb4" stroke="#333" stroke-width="1.6"/>
+<line x1="130.0" y1="817.0" x2="570.0" y2="817.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="784.0" x2="570.0" y2="784.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="751.0" x2="570.0" y2="751.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="718.0" x2="570.0" y2="718.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="685.0" x2="570.0" y2="685.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="652.0" x2="570.0" y2="652.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="619.0" x2="570.0" y2="619.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="586.0" x2="570.0" y2="586.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="553.0" x2="570.0" y2="553.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="520.0" x2="570.0" y2="520.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="487.0" x2="570.0" y2="487.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="454.0" x2="570.0" y2="454.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="421.0" x2="570.0" y2="421.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="388.0" x2="570.0" y2="388.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="355.0" x2="570.0" y2="355.0" stroke="#d8bd88" stroke-width="1"/>
+<polygon points="130.0,850.0 130.0,344.0 152.0,344.0 152.0,850.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<polygon points="548.0,850.0 548.0,344.0 570.0,344.0 570.0,850.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="152.0" y="828.0" width="396.0" height="22.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="121.2" y="850.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<rect x="539.2" y="850.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<line x1="103.6" y1="872.0" x2="596.4" y2="872.0" stroke="#6b7d4f" stroke-width="3"/>
+<polygon points="86.0,344.0 614.0,344.0 614.0,324.2 86.0,324.2" fill="#8d6e45" stroke="#333" stroke-width="1.6"/>
+<rect x="416.0" y="410.0" width="110.0" height="330.0" fill="#5b5348" stroke="#333" stroke-width="1.6"/>
+<rect x="416.0" y="410.0" width="55.0" height="330.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<line x1="427.0" y1="740.0" x2="427.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="438.0" y1="740.0" x2="438.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="449.0" y1="740.0" x2="449.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="460.0" y1="740.0" x2="460.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<rect x="350.0" y="410.0" width="66.0" height="330.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" stroke-dasharray="7 5"/>
+<rect x="464.4" y="410.0" width="6.6" height="330.0" fill="#d32f2f" stroke="#d32f2f" stroke-width="1.6"/>
+<rect x="411.2" y="410.0" width="4.8" height="330.0" fill="#111" stroke="#111" stroke-width="1.6"/>
+<rect x="306.0" y="385.8" width="198.0" height="11.0" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M429.2,553.0 h-46.2 m12,-7 l-12,7 l12,7" fill="none" stroke="#222" stroke-width="2"/>
+<line x1="130.0" y1="894.0" x2="416.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="130.0" y1="888.0" x2="130.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="416.0" y1="888.0" x2="416.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="273.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">1300</text>
+<line x1="416.0" y1="894.0" x2="526.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="416.0" y1="888.0" x2="416.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="526.0" y1="888.0" x2="526.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="471.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">500</text>
+<line x1="526.0" y1="894.0" x2="570.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="526.0" y1="888.0" x2="526.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="570.0" y1="888.0" x2="570.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="548.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">200</text>
+<line x1="130.0" y1="932.0" x2="570.0" y2="932.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="130.0" y1="926.0" x2="130.0" y2="938.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="570.0" y1="926.0" x2="570.0" y2="938.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="350.0" y="951" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">2000</text>
+<line x1="68.0" y1="850.0" x2="68.0" y2="344.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="62.0" y1="850.0" x2="74.0" y2="850.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="62.0" y1="344.0" x2="74.0" y2="344.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="60.0" y="597.0" font-size="13" fill="#37618e" text-anchor="middle" transform="rotate(-90 60.0 597.0)">2300</text>
+<line x1="102.0" y1="872.0" x2="102.0" y2="740.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="96.0" y1="872.0" x2="108.0" y2="872.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="96.0" y1="740.0" x2="108.0" y2="740.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="94.0" y="806.0" font-size="13" fill="#37618e" text-anchor="middle" transform="rotate(-90 94.0 806.0)">600</text>
+<line x1="102.0" y1="740.0" x2="102.0" y2="410.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="96.0" y1="740.0" x2="108.0" y2="740.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="96.0" y1="410.0" x2="108.0" y2="410.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="94.0" y="575.0" font-size="13" fill="#37618e" text-anchor="middle" transform="rotate(-90 94.0 575.0)">1500</text>
+<line x1="467.7" y1="443.0" x2="615.0" y2="410.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="467.7" cy="443.0" r="3" fill="#222"/>
+<circle cx="615.0" cy="410.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="615.0" y="415.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">1</text>
+<line x1="413.6" y1="630.0" x2="383.0" y2="762.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="413.6" cy="630.0" r="3" fill="#222"/>
+<circle cx="383.0" cy="762.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="383.0" y="767.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">2</text>
+<line x1="350.0" y1="391.3" x2="284.0" y2="443.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="350.0" cy="391.3" r="3" fill="#222"/>
+<circle cx="284.0" cy="443.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="284.0" y="448.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">3</text>
+<line x1="499.6" y1="608.0" x2="615.0" y2="608.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="499.6" cy="608.0" r="3" fill="#222"/>
+<circle cx="615.0" cy="608.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="615.0" y="613.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">4</text>
+<text x="350.0" y="122" font-size="19" fill="#222" text-anchor="middle" font-weight="700">A. FRAMSIDA</text>
+<text x="350.0" y="142" font-size="13" fill="#555" text-anchor="middle" font-weight="400">låg sida, öppning till höger</text>
+<polygon points="755.0,850.0 755.0,234.0 1305.0,344.0 1305.0,850.0" fill="#f1dcb4" stroke="#333" stroke-width="1.6"/>
+<line x1="755.0" y1="817.0" x2="1305.0" y2="817.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="784.0" x2="1305.0" y2="784.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="751.0" x2="1305.0" y2="751.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="718.0" x2="1305.0" y2="718.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="685.0" x2="1305.0" y2="685.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="652.0" x2="1305.0" y2="652.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="619.0" x2="1305.0" y2="619.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="586.0" x2="1305.0" y2="586.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="553.0" x2="1305.0" y2="553.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="520.0" x2="1305.0" y2="520.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="487.0" x2="1305.0" y2="487.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="454.0" x2="1305.0" y2="454.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="421.0" x2="1305.0" y2="421.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="388.0" x2="1305.0" y2="388.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="355.0" x2="1305.0" y2="355.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="322.0" x2="1195.0" y2="322.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="289.0" x2="1030.0" y2="289.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="755.0" y1="256.0" x2="865.0" y2="256.0" stroke="#d8bd88" stroke-width="1"/>
+<polygon points="755.0,850.0 755.0,234.0 777.0,238.4 777.0,850.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<polygon points="1283.0,850.0 1283.0,339.6 1305.0,344.0 1305.0,850.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="777.0" y="828.0" width="506.0" height="22.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="746.2" y="850.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<rect x="1274.2" y="850.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<line x1="728.6" y1="872.0" x2="1331.4" y2="872.0" stroke="#6b7d4f" stroke-width="3"/>
+<polygon points="711.0,225.2 1349.0,352.8 1349.0,333.0 711.0,205.4" fill="#8d6e45" stroke="#333" stroke-width="1.6"/>
+<rect x="1151.0" y="410.0" width="110.0" height="330.0" fill="#5b5348" stroke="#333" stroke-width="1.6"/>
+<rect x="1151.0" y="410.0" width="55.0" height="330.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<line x1="1162.0" y1="740.0" x2="1162.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1173.0" y1="740.0" x2="1173.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1184.0" y1="740.0" x2="1184.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1195.0" y1="740.0" x2="1195.0" y2="410.0" stroke="#b08a4f" stroke-width="1"/>
+<rect x="1085.0" y="410.0" width="66.0" height="330.0" fill="none" stroke="#7a5a2a" stroke-width="1.6" stroke-dasharray="7 5"/>
+<rect x="1199.4" y="410.0" width="6.6" height="330.0" fill="#d32f2f" stroke="#d32f2f" stroke-width="1.6"/>
+<rect x="1146.2" y="410.0" width="4.8" height="330.0" fill="#111" stroke="#111" stroke-width="1.6"/>
+<rect x="1041.0" y="385.8" width="198.0" height="11.0" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M1164.2,553.0 h-46.2 m12,-7 l-12,7 l12,7" fill="none" stroke="#222" stroke-width="2"/>
+<line x1="755.0" y1="894.0" x2="1151.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="755.0" y1="888.0" x2="755.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1151.0" y1="888.0" x2="1151.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="953.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">1800</text>
+<line x1="1151.0" y1="894.0" x2="1261.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1151.0" y1="888.0" x2="1151.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1261.0" y1="888.0" x2="1261.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1206.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">500</text>
+<line x1="1261.0" y1="894.0" x2="1305.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1261.0" y1="888.0" x2="1261.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1305.0" y1="888.0" x2="1305.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1283.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">200</text>
+<line x1="755.0" y1="932.0" x2="1305.0" y2="932.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="755.0" y1="926.0" x2="755.0" y2="938.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1305.0" y1="926.0" x2="1305.0" y2="938.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1030.0" y="951" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">2500</text>
+<line x1="705.0" y1="850.0" x2="705.0" y2="234.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="699.0" y1="850.0" x2="711.0" y2="850.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="699.0" y1="234.0" x2="711.0" y2="234.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="697.0" y="542.0" font-size="13" fill="#37618e" text-anchor="middle" transform="rotate(-90 697.0 542.0)">2800</text>
+<text x="755.0" y="970" font-size="13" fill="#555" text-anchor="middle" font-weight="700">BAK</text>
+<text x="1305.0" y="970" font-size="13" fill="#555" text-anchor="middle" font-weight="700">FRAM</text>
+<line x1="1202.7" y1="443.0" x2="1350.0" y2="410.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="1202.7" cy="443.0" r="3" fill="#222"/>
+<circle cx="1350.0" cy="410.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1350.0" y="415.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">1</text>
+<line x1="1148.6" y1="630.0" x2="1118.0" y2="762.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="1148.6" cy="630.0" r="3" fill="#222"/>
+<circle cx="1118.0" cy="762.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1118.0" y="767.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">2</text>
+<line x1="1085.0" y1="391.3" x2="1019.0" y2="443.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="1085.0" cy="391.3" r="3" fill="#222"/>
+<circle cx="1019.0" cy="443.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1019.0" y="448.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">3</text>
+<line x1="1234.6" y1="608.0" x2="1350.0" y2="608.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="1234.6" cy="608.0" r="3" fill="#222"/>
+<circle cx="1350.0" cy="608.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1350.0" y="613.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">4</text>
+<text x="1030.0" y="122" font-size="19" fill="#222" text-anchor="middle" font-weight="700">B. VÄNSTER SIDA</text>
+<text x="1030.0" y="142" font-size="13" fill="#555" text-anchor="middle" font-weight="400">öppning vid den låga framkanten</text>
+<polygon points="1415.0,850.0 1415.0,344.0 1965.0,234.0 1965.0,850.0" fill="#f1dcb4" stroke="#333" stroke-width="1.6"/>
+<line x1="1415.0" y1="817.0" x2="1965.0" y2="817.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="784.0" x2="1965.0" y2="784.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="751.0" x2="1965.0" y2="751.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="718.0" x2="1965.0" y2="718.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="685.0" x2="1965.0" y2="685.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="652.0" x2="1965.0" y2="652.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="619.0" x2="1965.0" y2="619.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="586.0" x2="1965.0" y2="586.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="553.0" x2="1965.0" y2="553.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="520.0" x2="1965.0" y2="520.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="487.0" x2="1965.0" y2="487.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="454.0" x2="1965.0" y2="454.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="421.0" x2="1965.0" y2="421.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="388.0" x2="1965.0" y2="388.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1415.0" y1="355.0" x2="1965.0" y2="355.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1525.0" y1="322.0" x2="1965.0" y2="322.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1690.0" y1="289.0" x2="1965.0" y2="289.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="1855.0" y1="256.0" x2="1965.0" y2="256.0" stroke="#d8bd88" stroke-width="1"/>
+<polygon points="1415.0,850.0 1415.0,344.0 1437.0,339.6 1437.0,850.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<polygon points="1943.0,850.0 1943.0,238.4 1965.0,234.0 1965.0,850.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="1437.0" y="828.0" width="506.0" height="22.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="1406.2" y="850.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<rect x="1934.2" y="850.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<line x1="1388.6" y1="872.0" x2="1991.4" y2="872.0" stroke="#6b7d4f" stroke-width="3"/>
+<polygon points="1371.0,352.8 2009.0,225.2 2009.0,205.4 1371.0,333.0" fill="#8d6e45" stroke="#333" stroke-width="1.6"/>
+<rect x="1569.0" y="366.0" width="374.0" height="374.0" fill="#e3c48f" stroke="#333" stroke-width="2.5"/>
+<line x1="1602.0" y1="740.0" x2="1602.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1635.0" y1="740.0" x2="1635.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1668.0" y1="740.0" x2="1668.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1701.0" y1="740.0" x2="1701.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1734.0" y1="740.0" x2="1734.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1767.0" y1="740.0" x2="1767.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1800.0" y1="740.0" x2="1800.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1833.0" y1="740.0" x2="1833.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1866.0" y1="740.0" x2="1866.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1899.0" y1="740.0" x2="1899.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<line x1="1932.0" y1="740.0" x2="1932.0" y2="366.0" stroke="#b08a4f" stroke-width="1"/>
+<rect x="1564.6" y="664.1" width="72.6" height="9.9" fill="#777" stroke="#333" stroke-width="1.6"/>
+<rect x="1564.6" y="433.1" width="72.6" height="9.9" fill="#777" stroke="#333" stroke-width="1.6"/>
+<rect x="1914.4" y="550.8" width="33.0" height="13.2" fill="#555" stroke="#333" stroke-width="1.6"/>
+<line x1="1415.0" y1="894.0" x2="1569.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1415.0" y1="888.0" x2="1415.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1569.0" y1="888.0" x2="1569.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1492.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">700</text>
+<line x1="1569.0" y1="894.0" x2="1943.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1569.0" y1="888.0" x2="1569.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1943.0" y1="888.0" x2="1943.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1756.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">1700</text>
+<line x1="1943.0" y1="894.0" x2="1965.0" y2="894.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1943.0" y1="888.0" x2="1943.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1965.0" y1="888.0" x2="1965.0" y2="900.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1954.0" y="913" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">100</text>
+<line x1="1415.0" y1="932.0" x2="1965.0" y2="932.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1415.0" y1="926.0" x2="1415.0" y2="938.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1965.0" y1="926.0" x2="1965.0" y2="938.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1690.0" y="951" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">2500</text>
+<line x1="1529.4" y1="740.0" x2="1529.4" y2="366.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1523.4" y1="740.0" x2="1535.4" y2="740.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1523.4" y1="366.0" x2="1535.4" y2="366.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1521.4" y="553.0" font-size="13" fill="#37618e" text-anchor="middle" transform="rotate(-90 1521.4 553.0)">1700</text>
+<line x1="1529.4" y1="872.0" x2="1529.4" y2="740.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1523.4" y1="872.0" x2="1535.4" y2="872.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="1523.4" y1="740.0" x2="1535.4" y2="740.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="1521.4" y="806.0" font-size="13" fill="#37618e" text-anchor="middle" transform="rotate(-90 1521.4 806.0)">600</text>
+<text x="1415.0" y="970" font-size="13" fill="#555" text-anchor="middle" font-weight="700">FRAM</text>
+<text x="1965.0" y="970" font-size="13" fill="#555" text-anchor="middle" font-weight="700">BAK</text>
+<line x1="1756.0" y1="564.0" x2="1756.0" y2="674.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="1756.0" cy="564.0" r="3" fill="#222"/>
+<circle cx="1756.0" cy="674.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1756.0" y="679.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">5</text>
+<text x="1690.0" y="122" font-size="19" fill="#222" text-anchor="middle" font-weight="700">C. HÖGER SIDA</text>
+<text x="1690.0" y="142" font-size="13" fill="#555" text-anchor="middle" font-weight="400">inlastning, gångjärn mot framkanten</text>
+<polygon points="130.0,1735.0 130.0,1119.0 570.0,1119.0 570.0,1735.0" fill="#f1dcb4" stroke="#333" stroke-width="1.6"/>
+<line x1="130.0" y1="1702.0" x2="570.0" y2="1702.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1669.0" x2="570.0" y2="1669.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1636.0" x2="570.0" y2="1636.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1603.0" x2="570.0" y2="1603.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1570.0" x2="570.0" y2="1570.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1537.0" x2="570.0" y2="1537.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1504.0" x2="570.0" y2="1504.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1471.0" x2="570.0" y2="1471.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1438.0" x2="570.0" y2="1438.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1405.0" x2="570.0" y2="1405.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1372.0" x2="570.0" y2="1372.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1339.0" x2="570.0" y2="1339.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1306.0" x2="570.0" y2="1306.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1273.0" x2="570.0" y2="1273.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1240.0" x2="570.0" y2="1240.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1207.0" x2="570.0" y2="1207.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1174.0" x2="570.0" y2="1174.0" stroke="#d8bd88" stroke-width="1"/>
+<line x1="130.0" y1="1141.0" x2="570.0" y2="1141.0" stroke="#d8bd88" stroke-width="1"/>
+<polygon points="130.0,1735.0 130.0,1119.0 152.0,1119.0 152.0,1735.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<polygon points="548.0,1735.0 548.0,1119.0 570.0,1119.0 570.0,1735.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="152.0" y="1713.0" width="396.0" height="22.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="121.2" y="1735.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<rect x="539.2" y="1735.0" width="39.6" height="22.0" fill="#b8bec2" stroke="#333" stroke-width="1.6"/>
+<line x1="103.6" y1="1757.0" x2="596.4" y2="1757.0" stroke="#6b7d4f" stroke-width="3"/>
+<polygon points="86.0,1119.0 614.0,1119.0 614.0,1099.2 86.0,1099.2" fill="#8d6e45" stroke="#333" stroke-width="1.6"/>
+<rect x="185.0" y="1383.0" width="88.0" height="132.0" fill="#eceff1" stroke="#333" stroke-width="2"/>
+<circle cx="229.0" cy="1482.0" r="6" fill="#2e7d32" stroke="#222"/>
+<rect x="299.4" y="1475.4" width="28.6" height="28.6" fill="#fdd835" stroke="#333" stroke-width="1.6"/>
+<circle cx="313.7" cy="1489.7" r="9" fill="#d32f2f" stroke="#222"/>
+<rect x="306.0" y="1411.6" width="15.4" height="15.4" fill="#43a047" stroke="#333" stroke-width="1.6"/>
+<rect x="306.0" y="1396.2" width="15.4" height="15.4" fill="#fdd835" stroke="#333" stroke-width="1.6"/>
+<rect x="306.0" y="1380.8" width="15.4" height="15.4" fill="#e53935" stroke="#333" stroke-width="1.6"/>
+<line x1="207.0" y1="1416.0" x2="207.0" y2="1317.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="207.0" cy="1416.0" r="3" fill="#222"/>
+<circle cx="207.0" cy="1317.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="207.0" y="1322.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">6</text>
+<line x1="229.0" y1="1482.0" x2="229.0" y2="1581.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="229.0" cy="1482.0" r="3" fill="#222"/>
+<circle cx="229.0" cy="1581.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="229.0" y="1586.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">7</text>
+<line x1="315.9" y1="1489.7" x2="383.0" y2="1515.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="315.9" cy="1489.7" r="3" fill="#222"/>
+<circle cx="383.0" cy="1515.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="383.0" y="1520.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">8</text>
+<line x1="313.7" y1="1405.0" x2="383.0" y2="1383.0" stroke="#222" stroke-width="1.3"/>
+<circle cx="313.7" cy="1405.0" r="3" fill="#222"/>
+<circle cx="383.0" cy="1383.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="383.0" y="1388.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">9</text>
+<line x1="130.0" y1="1779.0" x2="570.0" y2="1779.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="130.0" y1="1773.0" x2="130.0" y2="1785.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="570.0" y1="1773.0" x2="570.0" y2="1785.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="350.0" y="1798" font-size="13" fill="#37618e" text-anchor="middle" font-weight="400">2000</text>
+<line x1="80.0" y1="1735.0" x2="80.0" y2="1119.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="74.0" y1="1735.0" x2="86.0" y2="1735.0" stroke="#37618e" stroke-width="1.4"/>
+<line x1="74.0" y1="1119.0" x2="86.0" y2="1119.0" stroke="#37618e" stroke-width="1.4"/>
+<text x="72.0" y="1427.0" font-size="13" fill="#37618e" text-anchor="middle" transform="rotate(-90 72.0 1427.0)">2800</text>
+<text x="130.0" y="1819" font-size="13" fill="#555" text-anchor="start" font-weight="700">INLASTNINGSSIDAN</text>
+<text x="350.0" y="1030" font-size="19" fill="#222" text-anchor="middle" font-weight="700">D. BAKSIDA</text>
+<text x="350.0" y="1050" font-size="13" fill="#555" text-anchor="middle" font-weight="400">hög, täckt sida</text>
+<rect x="790.0" y="1125.0" width="440.0" height="550.0" fill="#faf5ea" stroke="#333" stroke-width="1"/>
+<rect x="790.0" y="1125.0" width="440.0" height="13.2" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="790.0" y="1661.8" width="286.0" height="13.2" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="1186.0" y="1661.8" width="44.0" height="13.2" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="790.0" y="1631.0" width="13.2" height="44.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="790.0" y="1125.0" width="13.2" height="396.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="1216.8" y="1521.0" width="13.2" height="154.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="1216.8" y="1125.0" width="13.2" height="22.0" fill="#e3c48f" stroke="#333" stroke-width="1.6"/>
+<rect x="790.0" y="1653.0" width="22.0" height="22.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="1208.0" y="1653.0" width="22.0" height="22.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="790.0" y="1125.0" width="22.0" height="22.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="1208.0" y="1125.0" width="22.0" height="22.0" fill="#c99f62" stroke="#333" stroke-width="1.6"/>
+<rect x="1010.0" y="1649.7" width="121.0" height="9.9" fill="#a9803f" stroke="#333" stroke-width="1.6"/>
+<rect x="1124.4" y="1649.7" width="6.6" height="9.9" fill="#d32f2f" stroke="#d32f2f" stroke-width="1.6"/>
+<rect x="944.0" y="1633.2" width="187.0" height="12.1" fill="#bbdefb" stroke="#1565c0" stroke-width="1.6"/>
+<rect x="805.4" y="1455.0" width="9.9" height="121.0" fill="#a9803f" stroke="#333" stroke-width="1.6"/>
+<rect x="805.4" y="1569.4" width="9.9" height="6.6" fill="#d32f2f" stroke="#d32f2f" stroke-width="1.6"/>
+<rect x="819.7" y="1389.0" width="12.1" height="187.0" fill="#bbdefb" stroke="#1565c0" stroke-width="1.6"/>
+<rect x="1071.6" y="1661.8" width="4.4" height="11.0" fill="#111" stroke="#333" stroke-width="1.6"/>
+<rect x="792.2" y="1516.6" width="11.0" height="4.4" fill="#111" stroke="#333" stroke-width="1.6"/>
+<rect x="1087.0" y="1081.0" width="88.0" height="44.0" fill="#eceff1" stroke="#333" stroke-width="1.6"/>
+<text x="1131.0" y="1108.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">6</text>
+<line x1="1230.0" y1="1521.0" x2="1604.0" y2="1521.0" stroke="#7a5a2a" stroke-width="5"/>
+<path d="M1604.0,1521.0 A374.0,374.0 0 0 0 1230.0,1147.0" fill="none" stroke="#999" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="1417.0" y="1550.6" font-size="13" fill="#555" text-anchor="middle" font-weight="400">inlastningslucka, öppen</text>
+<circle cx="1001.2" cy="1422.0" r="132.0" fill="#ecd79a" stroke="#b08a4f" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="1001.2" y="1427.0" font-size="16" fill="#7a5a2a" text-anchor="middle" font-weight="700">Rundbal Ø 1200</text>
+<text x="1010.0" y="1701.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">FRAM (A)</text>
+<text x="922.0" y="1113.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">BAK (D)</text>
+<text x="776.0" y="1345.0" font-size="14" font-weight="700" text-anchor="middle" transform="rotate(-90 776.0 1345.0)">VÄNSTER (B)</text>
+<text x="1131.0" y="1701.0" font-size="13" fill="#555" text-anchor="middle" font-weight="400">häst</text>
+<text x="758.0" y="1581.0" font-size="13" fill="#555" text-anchor="middle" font-weight="400">häst</text>
+<circle cx="1168.4" cy="1600.2" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1168.4" y="1605.2" font-size="14" fill="#222" text-anchor="middle" font-weight="700">1</text>
+<line x1="1164.0" y1="1611.2" x2="1128.8" y2="1654.1" stroke="#333" stroke-width="1.2"/>
+<circle cx="869.2" cy="1591.4" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="869.2" y="1596.4" font-size="14" fill="#222" text-anchor="middle" font-weight="700">1</text>
+<line x1="857.1" y1="1589.2" x2="810.9" y2="1573.4" stroke="#333" stroke-width="1.2"/>
+<circle cx="1001.2" cy="1600.2" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1001.2" y="1605.2" font-size="14" fill="#222" text-anchor="middle" font-weight="700">3</text>
+<line x1="1001.2" y1="1612.3" x2="1001.2" y2="1639.8" stroke="#333" stroke-width="1.2"/>
+<circle cx="849.4" cy="1323.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="849.4" y="1328.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">3</text>
+<line x1="846.1" y1="1335.1" x2="826.3" y2="1395.6" stroke="#333" stroke-width="1.2"/>
+<text x="1010.0" y="1030" font-size="19" fill="#222" text-anchor="middle" font-weight="700">E. SEDD UPPIFRÅN</text>
+<text x="1010.0" y="1050" font-size="13" fill="#555" text-anchor="middle" font-weight="400"></text>
+<rect x="1705.0" y="1097.0" width="345.0" height="470.0" fill="#fff" stroke="#90a4ae" stroke-width="1.6"/>
+<text x="1725" y="1125" font-size="19" fill="#222" text-anchor="start" font-weight="700">Delar</text>
+<circle cx="1733.0" cy="1159.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1164" font-size="14" fill="#222" text-anchor="middle" font-weight="700">1</text>
+<text x="1757" y="1164" font-size="14" fill="#222" text-anchor="start" font-weight="400">Klämlist (röd), på luckans framkant</text>
+<circle cx="1733.0" cy="1199.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1204" font-size="14" fill="#222" text-anchor="middle" font-weight="700">2</text>
+<text x="1757" y="1198" font-size="14" fill="#222" text-anchor="start" font-weight="400">Borstlist (svart), på den fasta</text>
+<text x="1757" y="1215" font-size="14" fill="#222" text-anchor="start" font-weight="400">väggens kant mot öppningen</text>
+<circle cx="1733.0" cy="1245.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1250" font-size="14" fill="#222" text-anchor="middle" font-weight="700">3</text>
+<text x="1757" y="1244" font-size="14" fill="#222" text-anchor="start" font-weight="400">Ställdon och skena (blå),</text>
+<text x="1757" y="1261" font-size="14" fill="#222" text-anchor="start" font-weight="400">på insidan ovanför luckan</text>
+<circle cx="1733.0" cy="1291.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1296" font-size="14" fill="#222" text-anchor="middle" font-weight="700">4</text>
+<text x="1757" y="1290" font-size="14" fill="#222" text-anchor="start" font-weight="400">Öppning 500 bred × 1500 hög,</text>
+<text x="1757" y="1307" font-size="14" fill="#222" text-anchor="start" font-weight="400">börjar 600 över marken</text>
+<circle cx="1733.0" cy="1337.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1342" font-size="14" fill="#222" text-anchor="middle" font-weight="700">5</text>
+<text x="1757" y="1342" font-size="14" fill="#222" text-anchor="start" font-weight="400">Inlastningslucka 1700 × 1700</text>
+<circle cx="1733.0" cy="1377.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1382" font-size="14" fill="#222" text-anchor="middle" font-weight="700">6</text>
+<text x="1757" y="1382" font-size="14" fill="#222" text-anchor="start" font-weight="400">Elskåp 400 × 600 × 200</text>
+<circle cx="1733.0" cy="1417.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1422" font-size="14" fill="#222" text-anchor="middle" font-weight="700">7</text>
+<text x="1757" y="1422" font-size="14" fill="#222" text-anchor="start" font-weight="400">Knapp (grön), på skåpet</text>
+<circle cx="1733.0" cy="1457.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1462" font-size="14" fill="#222" text-anchor="middle" font-weight="700">8</text>
+<text x="1757" y="1462" font-size="14" fill="#222" text-anchor="start" font-weight="400">Nödstopp, på väggen</text>
+<circle cx="1733.0" cy="1497.0" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<text x="1733" y="1502" font-size="14" fill="#222" text-anchor="middle" font-weight="700">9</text>
+<text x="1757" y="1502" font-size="14" fill="#222" text-anchor="start" font-weight="400">Signaltorn, på väggen</text>
+<text x="1725" y="1545" font-size="12" fill="#555" text-anchor="start" font-weight="400">Vägghöjder räknas från sockeln, som</text>
+<text x="1725" y="1561" font-size="12" fill="#555" text-anchor="start" font-weight="400">ligger 100 över marken.</text></svg>
