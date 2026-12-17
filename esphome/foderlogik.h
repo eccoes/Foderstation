@@ -12,7 +12,7 @@
 
 namespace foder {
 
-enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL, SITTER_FAST, AVBRUTEN };
+enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL, SITTER_FAST, AVBRUTEN, GIVARE_TAPPAD, FEL_ORDNING };
 enum Fas : uint8_t { VILANDE = 0, SKA_OPPNA, OPPEN, SKA_STANGA };  // var i en utfodring luckan är
 enum Rorelse : uint8_t { STILLA = 0, FORVARNAR, KOR };
 
@@ -45,6 +45,9 @@ struct Installning {
   uint32_t fast_s = 12;            // har luckan inte lämnat sitt ändläge efter så lång tid sitter den fast
   uint32_t fastpaus_ms = 60000;    // väntan före det enda nya försöket
   uint32_t service_efter_ms = 30000;  // så länge står luckorna still efter påfyllningsläget
+  uint32_t tappad_ms = 60000;      // så länge får ett känt ändläge saknas innan givaren räknas som tappad
+  uint32_t orimlig_ms = 1000;      // så länge ska en orimlig kombination bestå
+  float kortast_s = 20;            // snabbare från ändläge till ändläge är orimligt när normaltiden inte är känd
   float trog_procent = 10;         // körtid över normalt som ger varning
   uint32_t mellanrum_min = 120;    // minsta tid mellan två utfodringar
 };
@@ -76,7 +79,7 @@ class Lucka {
     fas = (s.fas & 15) <= SKA_STANGA ? static_cast<Fas>(s.fas & 15) : VILANDE;
     klam_antal_ = fas == SKA_STANGA ? (s.fas >> 4) & 7 : 0;
     bool paborjad = s.fas & PABORJAD;
-    larm = s.larm <= AVBRUTEN ? static_cast<Larm>(s.larm) : INGET;
+    larm = s.larm <= FEL_ORDNING ? static_cast<Larm>(s.larm) : INGET;
     stang_vid_ = s.stang_vid;
     vila_till_ = s.vila_till;
     attid_s_ = s.attid_s;
@@ -228,6 +231,7 @@ class Lucka {
     } else {
       fel_ = false;
     }
+    vakta_stillastaende_(ms, epoch, c, paus);
     if (paus) {  // påfyllningsläge: stå still, men kom ihåg vad som pågick
       if (i_rorelse()) {
         bool mitt_i = rorelse_ == KOR && fas != VILANDE;
@@ -242,8 +246,48 @@ class Lucka {
       utfodring_(ms, epoch, c);
   }
 
+  // Givaren för det läge luckan borde stå i: +1 öppen, -1 stängd, 0 inget fel.
+  int tappad_givare() const { return tappad_; }
+
  protected:
   static constexpr uint8_t PABORJAD = 0x80;
+  int vantat_ = 0, tappad_ = 0;      // ändläge luckan senast stod i, och givare som har tappats
+  uint32_t lage_ms_ = 0, fel_hall_ms_ = 0;
+  bool lamnat_ = false;
+
+  // Står luckan still i ett känt ändläge ska givaren där vara på, och den andra av.
+  void vakta_stillastaende_(uint32_t ms, uint32_t epoch, const Installning &c, bool paus) {
+    if (i_rorelse() || paus || larm != INGET || (in.oppen && in.stangd)) {
+      vantat_ = 0;
+      lage_ms_ = ms;
+      if (i_rorelse() && riktning_ > 0)
+        tappad_ = 0;
+      return;
+    }
+    int nu = in.oppen ? 1 : in.stangd ? -1 : 0;
+    if (nu != 0 && (vantat_ == 0 || nu == vantat_)) {
+      vantat_ = nu;
+      lage_ms_ = ms;
+      if (tappad_ == nu)
+        tappad_ = 0;
+      if (tappad_ != 0 && fas == VILANDE)  // stängningen efter en tappad givare är klar
+        satt_larm(GIVARE_TAPPAD, ms, epoch, c);
+    } else if (nu != 0) {  // hoppade till andra ändläget utan att motorn gått
+      if (ms - lage_ms_ >= c.orimlig_ms)
+        satt_larm(FEL_ORDNING, ms, epoch, c);
+    } else if (vantat_ != 0 && ms - lage_ms_ >= c.tappad_ms) {
+      tappad_ = vantat_;
+      vantat_ = 0;
+      // Under utfodring får luckan stängas först, annars blir den stående öppen.
+      if (fas == VILANDE)
+        satt_larm(GIVARE_TAPPAD, ms, epoch, c);
+    }
+  }
+  float kortast_rimliga_(const Installning &c) const {
+    float normal = riktning_ > 0 ? normal_oppna : normal_stang;
+    return normal > 0 ? normal / 2 : c.kortast_s;
+  }
+
   Rorelse rorelse_ = STILLA;
   int riktning_ = 0;
   uint32_t start_ms_ = 0, paus_ms_ = 0;
@@ -330,18 +374,33 @@ class Lucka {
         efter_klamning_ = false;
       start_ms_ = ms;
       fran_andlage_ = riktning_ > 0 ? in.stangd : in.oppen;
+      lamnat_ = !fran_andlage_;
+      fel_hall_ms_ = ms;
     }
     if (rorelse_ != KOR)
       return;
     float tid = (ms - start_ms_) / 1000.0f;
+    // Givaren vid startläget får inte komma tillbaka när luckan väl har lämnat den.
+    bool startgivare = riktning_ > 0 ? in.stangd : in.oppen;
+    if (!startgivare) {
+      lamnat_ = true;
+      fel_hall_ms_ = ms;
+    } else if (lamnat_ && ms - fel_hall_ms_ >= c.orimlig_ms) {
+      satt_larm(FEL_ORDNING, ms, epoch, c);
+      return;
+    }
     if (riktning_ > 0 ? in.oppen : in.stangd) {
+      if (fran_andlage_ && !backar_ && tid < kortast_rimliga_(c)) {  // andra ändläget kom för tidigt
+        satt_larm(FEL_ORDNING, ms, epoch, c);
+        return;
+      }
       if (fran_andlage_ && !backar_)
         (riktning_ > 0 ? tid_oppna : tid_stang) = tid;
       if (!backar_)
         (riktning_ > 0 ? oppningar : stangningar)++;
       fast_antal_ = 0;
       avsluta_(ms, epoch, c, false);
-    } else if (fran_andlage_ && !backar_ && (riktning_ > 0 ? in.stangd : in.oppen)) {
+    } else if (!lamnat_ && !backar_) {
       if (riktning_ < 0 && !in.list_fri)
         klamd_(ms, epoch, c);
       else if (tid >= c.fast_s)
@@ -643,6 +702,9 @@ class Styrning {
     if (temp_fel(ms_)) lagg_till("temperaturgivaren svarar inte");
     if (ms_ - ha_ms_ > 5 * 60000) lagg_till("Home Assistant är borta");
     if (minut_ < 0) lagg_till("klockan är inte ställd");
+    for (int i = 0; i < 2; i++)
+      if (lucka[i].tappad_givare() != 0)
+        lagg_till((givare_(i, lucka[i].tappad_givare()) + " har tappat signalen").c_str());
     return r;
   }
 
@@ -665,7 +727,7 @@ class Styrning {
     if (larm()) {
       bool bara_givare = true;
       for (auto &l : lucka)
-        bara_givare &= l.larm == INGET || l.larm == GIVARFEL;
+        bara_givare &= l.larm == INGET || l.larm == GIVARFEL || l.larm == GIVARE_TAPPAD || l.larm == FEL_ORDNING;
       u.rod = bara_givare ? BLINK : FAST;
       u.gul = ror ? BLINK : AV;  // den andra luckan kan fortfarande röra sig
       u.lage = bara_givare ? "Sensorfel" : "Larm";
@@ -679,7 +741,7 @@ class Styrning {
       u.gul = FAST;
       u.lage = schema_pa ? "Manuellt läge" : "Schemat är avstängt";
     } else {
-      bool oppen = lucka[0].in.oppen || lucka[1].in.oppen;
+      bool oppen = lucka[0].in.oppen || lucka[1].in.oppen || lucka[0].fas == OPPEN || lucka[1].fas == OPPEN;
       bool varnar = !varning().empty();
       u.gul = varnar ? BLINK : AV;
       u.gron = oppen ? BLINK : (natt() && !varnar) ? AV : FAST;
@@ -701,6 +763,9 @@ class Styrning {
     return ror && ms - pip_ms_ < 500 && !natt();
   }
 
+  static std::string givare_(int i, int lage) {
+    return std::string("givaren för ") + (lage > 0 ? "öppen" : "stängd") + " (DI" + std::to_string(i * 2 + (lage > 0 ? 1 : 2)) + ")";
+  }
   std::string status(int i) const {
     const Lucka &l = lucka[i];
     if (l.backar())
@@ -710,11 +775,14 @@ class Styrning {
       case KLAMNING:
         if (l.i_rorelse()) return "Öppnas efter klämning";
         return "Larm: något är i vägen för luckan";
-      case MAXTID_OPPNA: return "Larm: öppnades inte i tid";
-      case MAXTID_STANG: return "Larm: stängdes inte i tid";
+      case MAXTID_OPPNA: return "Larm: öppnades inte i tid, " + givare_(i, 1) + " slog inte till";
+      case MAXTID_STANG: return "Larm: stängdes inte i tid, " + givare_(i, -1) + " slog inte till";
       case AVBRUTEN: return "Larm: rörelsen avbröts av strömavbrott eller omstart";
-      case SITTER_FAST: return "Larm: luckan sitter fast";
-      case GIVARFEL: return "Larm: givarfel, öppen och stängd samtidigt";
+      case SITTER_FAST: return "Larm: luckan sitter fast, eller så har givaren vid startläget hängt sig";
+      case GIVARFEL: return "Larm: " + givare_(i, 1) + " och " + givare_(i, -1) + " är på samtidigt";
+      case GIVARE_TAPPAD:
+        return l.tappad_givare() ? "Larm: " + givare_(i, l.tappad_givare()) + " har tappat signalen" : "Larm: en givare har tappat signalen";
+      case FEL_ORDNING: return "Larm: givarna slog till i fel ordning";
       default: break;
     }
     if (l.ut_oppna()) return "Öppnas";
@@ -730,6 +798,7 @@ class Styrning {
     if (l.fas == SKA_STANGA) return "Väntar på vila före stängning";
     if (l.in.oppen) return l.fas == OPPEN ? "Öppen, utfodring pågår" : "Öppen";
     if (l.in.stangd) return "Stängd";
+    if (l.fas == OPPEN) return "Utfodring pågår, " + givare_(i, 1) + " saknas";
     return "Delvis öppen";
   }
 

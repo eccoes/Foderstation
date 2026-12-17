@@ -20,6 +20,7 @@ struct Sim {
   // Vändpaus: tid sedan motorn senast gick, och åt vilket håll
   int senast_hall[2] = {0, 0};
   uint32_t senast_ms[2] = {0, 0};
+  int tvinga[2][2] = {{-1, -1}, {-1, -1}};  // [lucka][öppen, stängd]: -1 = riktig givare, 0/1 = tvingad
   Sparat flash{};
   Sim() {
     s.schema_pa = s.ha_ansluten = true;
@@ -32,7 +33,11 @@ struct Sim {
   void las() {
     s.nodstopp_ok = stopp_ok;
     for (int i = 0; i < 2; i++)
+    {
       s.lucka[i].in = {pos[i] >= 0.999, pos[i] <= 0.001, fri[i]};
+      if (tvinga[i][0] >= 0) s.lucka[i].in.oppen = tvinga[i][0];
+      if (tvinga[i][1] >= 0) s.lucka[i].in.stangd = tvinga[i][1];
+    }
   }
   uint32_t ep() { return tid_ok ? (uint32_t) epoch : 0; }
   void steg() {
@@ -207,6 +212,35 @@ int main() {
     m.omstart(120); KOLLA(!m.s.larm()); m.kor(900); KOLLA(m.pos[0] < .001 && !m.s.larm());
     Sim o; o.kor(600); o.tid_ok = false; o.omstart(60); o.kor(1200 + 1200 + 200); KOLLA(o.pos[0] < .001);  // klockan borta
   });
+  test("rimlighet 1: båda givarna på samtidigt", [] {
+    Sim m; m.klocka = 8 * 3600; m.kor(5); m.tvinga[0][0] = 1; m.kor(.9); KOLLA(!m.s.larm()); m.kor(.3);
+    KOLLA(m.s.lucka[0].larm == GIVARFEL && m.s.ljus().rod == Styrning::BLINK);
+    Sim g; g.kor(60); g.tvinga[0][0] = g.tvinga[0][1] = 1; g.kor(1.2); KOLLA(g.s.lucka[0].larm != INGET && !g.s.lucka[0].i_rorelse() && g.s.lucka[1].ut_oppna());
+  });
+  test("rimlighet 2: känt ändläge försvinner när luckan ska stå still", [] {
+    Sim m; m.klocka = 8 * 3600; m.kor(5); m.tvinga[0][1] = 0; m.kor(55); KOLLA(!m.s.larm()); m.kor(8);
+    KOLLA(m.s.lucka[0].larm == GIVARE_TAPPAD && m.s.status(0) == "Larm: givaren för stängd (DI2) har tappat signalen");
+    KOLLA(m.s.kvittera()); m.kor(600); KOLLA(!m.s.larm() && m.s.ljus().gul == Styrning::FAST && m.starter[0] == 0);
+    Sim b; b.klocka = 8 * 3600; b.kor(5); b.tvinga[0][1] = 0; b.kor(30); b.tvinga[0][1] = -1; b.kor(40); b.tvinga[0][1] = 0; b.kor(50); KOLLA(!b.s.larm());  // kort bortfall
+    // Öppen givare försvinner under utfodring: varning, luckan stängs ändå, sedan larm.
+    Sim u; u.kor(400); u.tvinga[0][0] = 0; u.kor(70); KOLLA(!u.s.larm() && u.s.varning() == "givaren för öppen (DI1) har tappat signalen" && u.s.ljus().gul == Styrning::BLINK);
+    u.kor(1100); KOLLA(u.pos[0] < .001 && u.s.lucka[0].larm == GIVARE_TAPPAD && u.s.lucka[1].larm == INGET);
+    // Stoppad för hand halvvägs och påfyllningsläge är inte givarfel.
+    Sim h; h.s.schema_pa = false; h.kor(1); h.s.oppna(0, h.ms, h.ep()); h.kor(40); h.s.lucka[0].stopp(h.ms, h.ep(), h.s.c); h.kor(600); KOLLA(!h.s.larm());
+    Sim p; p.klocka = 8 * 3600; p.kor(5); p.s.service = true; p.tvinga[0][1] = 0; p.kor(600); KOLLA(!p.s.larm());
+  });
+  test("rimlighet 3: givare som aldrig ändras under en förflyttning", [] {
+    Sim m; m.tvinga[0][0] = 0; m.kor(400); KOLLA(m.s.lucka[0].larm == MAXTID_OPPNA && m.s.status(0) == "Larm: öppnades inte i tid, givaren för öppen (DI1) slog inte till");
+    Sim n; n.tvinga[0][1] = 1; n.kor(200); KOLLA(n.s.lucka[0].larm == SITTER_FAST && n.starter[0] == 2);
+  });
+  test("rimlighet 4: fel ordning", [] {
+    Sim m; m.kor(22); KOLLA(m.s.lucka[0].ut_oppna()); m.tvinga[0][0] = 1; m.steg(); KOLLA(m.s.lucka[0].larm == FEL_ORDNING && !m.s.lucka[0].i_rorelse());  // öppen för tidigt
+    Sim n; n.s.lucka[0].normal_oppna = 130; n.kor(15 + 50); n.tvinga[0][0] = 1; n.steg(); KOLLA(n.s.lucka[0].larm == FEL_ORDNING);  // under halva normaltiden
+    Sim o; o.kor(60); o.tvinga[0][1] = 1; o.kor(.5); KOLLA(!o.s.larm()); o.kor(.8); KOLLA(o.s.lucka[0].larm == FEL_ORDNING);  // startgivaren kom tillbaka
+    Sim h; h.klocka = 8 * 3600; h.kor(5); h.tvinga[0][1] = 0; h.tvinga[0][0] = 1; h.kor(1.3); KOLLA(h.s.lucka[0].larm == FEL_ORDNING && h.starter[0] == 0);  // hopp i vila
+    // Omkastad polaritet från halvöppet läge: stängd slår till när luckan ska öppnas.
+    Sim v; v.klocka = 8 * 3600; v.pos[0] = .5; v.kor(2); v.s.oppna(0, v.ms, v.ep()); v.kor(8); KOLLA(v.s.lucka[0].ut_oppna()); v.tvinga[0][1] = 1; v.kor(1.2); KOLLA(v.s.lucka[0].larm == FEL_ORDNING);
+  });
   test("strömavbrott när stängningen börjat men givaren för öppen fortfarande är på", [] {
     auto star_still = [](Sim m, Sparat flash) {
       KOLLA(m.pos[0] > .999 && m.pos[1] > .999); m.flash = flash; m.omstart(30); int n = m.starter[0];
@@ -235,7 +269,7 @@ int main() {
     KOLLA(m.s.lucka[0].larm == NODSTOPP && std::fabs(m.pos[0] - p) < 1e-3);
   });
   test("kvittering startar aldrig en rörelse, oavsett larm och läge", [] {
-    for (int l = NODSTOPP; l <= AVBRUTEN; l++) for (double p : {0.0, .4, 1.0}) {
+    for (int l = NODSTOPP; l <= FEL_ORDNING; l++) for (double p : {0.0, .4, 1.0}) {
       Sim m; m.klocka = 8 * 3600; m.pos[0] = m.pos[1] = p; m.kor(2);
       for (auto &x : m.s.lucka) x.satt_larm((Larm) l, m.ms, m.ep(), m.s.c);
       m.kor(1300); KOLLA(m.s.kvittera()); m.kor(3 * 3600); KOLLA(m.starter[0] == 0 && m.starter[1] == 0 && !m.s.larm());

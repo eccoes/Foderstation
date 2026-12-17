@@ -59,6 +59,8 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | Luckan lämnar inte ändläget inom 12 s (fastfrusen) | Motorn stannar. Ett nytt försök efter en minut, sedan larm. Kör du öppningen för hand blir det larm direkt |
 | Ändläget nås inte i tid | Luckan stannar och larmar |
 | Båda givarna på en lucka är på samtidigt | Luckan stannar, larm om givarfel |
+| En givare tappar signalen i 1 minut när luckan står still | Larm. Under utfodring: varning, luckan stängs som vanligt, sedan larm |
+| Givarna slår till i fel ordning | Luckan stannar, larm. Kontrollera metallskräp, givarnas avstånd och att motorns ledare inte är omkastade |
 | Luckan står halvöppen utan att en utfodring pågår | Fast gult och notis. Den rör sig inte av sig själv |
 | Strömavbrott mitt i en rörelse, även om luckan inte hunnit lämna öppet läge | Luckan står kvar med rött larm. Kvittera och kör den för hand |
 | Strömavbrott med öppen lucka | Luckan stängs när ättiden är slut |
@@ -76,9 +78,9 @@ Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga ny
 | Utfodring pågår, lucka öppen | Blinkar | – | – | – |
 | Lucka i rörelse, eller väntar på nytt försök | – | Blinkar | – | Ett pip före start, tyst på natten |
 | Påfyllningsläge, manuellt läge, schemat avstängt eller halvöppen lucka | – | Fast | – | – |
-| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte eller klockan är inte ställd | Fast (blinkar vid utfodring) | Blinkar | – | – |
+| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen eller klockan är inte ställd | Fast (blinkar vid utfodring) | Blinkar | – | – |
 | Larm: nödstopp, klämning, fastfrusen lucka, för lång körtid | – | – | Fast | Kort pip var 10:e sekund i 2 minuter |
-| Givarfel: öppen och stängd samtidigt | – | – | Blinkar | Som ovan |
+| Givarfel: båda på samtidigt, tappad signal eller fel ordning | – | – | Blinkar | Som ovan |
 
 Larmar den ena luckan medan den andra rör sig blinkar gult samtidigt med rött. Förvarningen är 5 sekunder före varje rörelse, utom vid öppning efter klämning.
 
@@ -116,6 +118,8 @@ Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar o
 ## Körtider
 
 Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**. Då sparas normaltiderna, och **maximal körtid** sätts 15 % över den längsta. Fram till dess gäller 180 s.
+
+Innan normaltiderna är sparade räknas en hel körning under 20 s som orimligt snabb. Därefter gäller halva normaltiden.
 
 Tar en körning mer än 10 % längre än normalt slås **går trögt** på. Kyla gör ställdonet långsammare, så justera **Gräns för trög lucka** första vintern om det varnar i onödan.
 

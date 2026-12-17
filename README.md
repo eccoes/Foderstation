@@ -416,7 +416,10 @@ De här fungerar även om styrkortet har hängt sig.
 | Nödstopp | Motorströmmen bryts av nödstoppsreläet, utan hjälp av programmet. `DI7` stänger också av `DO1`–`DO4`. Inget rör sig igen förrän larmet är kvitterat |
 | Fastfrusen lucka | Har luckan inte lämnat ändläget inom 12 s stannar motorn. Ett nytt försök efter en minut, sedan larm |
 | Maximal körtid | 180 s tills de riktiga tiderna är uppmätta, därefter 15 % över den längsta. Sedan larm |
-| Givarfel | Luckan stannar och larmar om den är öppen och stängd samtidigt |
+| Båda givarna på samtidigt | Luckan stannar och larmar efter 1 s |
+| Givare tappar signalen när luckan står still | Larm efter 1 minut. Händer det under utfodring varnar automaten, stänger luckan som vanligt och larmar sedan |
+| Givare ändras aldrig under en rörelse | Startlägets givare: motorn stannar efter 12 s, ett nytt försök, sedan larm. Slutlägets givare: larm vid maximal körtid |
+| Givare i fel ordning | Luckan stannar och larmar om den når andra ändläget orimligt snabbt, om startlägets givare kommer tillbaka under rörelsen eller om luckan byter ändläge utan att motorn har gått |
 | Kabelbrott | Klämlister och nödstopp är kopplade så att ett kabelbrott räknas som påverkad klämlist respektive nödstopp |
 | Vila | 20 minuter efter varje öppning eller stängning. Nya försök efter klämning, fastfrysning eller påfyllning fortsätter samma rörelse och väntar inte |
 | Påfyllningsläge | Alla rörelser stoppas. Luckorna väntar 30 sekunder efter att läget har slagits av |
@@ -452,7 +455,7 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 
 * **Klämlisten går via styrkortet.** Har kortet hängt sig stoppar den inte luckan. Då är det nödstoppet som gäller.
 * **Klämlisten gäller bara vid stängning.** Den känner inte av något som kläms när luckan öppnas eller backar.
-* **Kabelbrott till en M18-givare** märks inte förrän luckan körs och ändläget uteblir.
+* **Kabelbrott till en M18-givare** märks bara direkt om givaren är på när kabeln går av. Annars märks det när luckan körs och ändläget uteblir.
 * **En kontakt som har bränt fast i nödstoppsreläet** märks bara vid [månadstestet](#testa-nödstoppet-varje-månad).
 * **Telefonlarmet** kräver att Home Assistant och internet fungerar.
 * Inget här är certifierat som personskydd.
