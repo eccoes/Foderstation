@@ -105,7 +105,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 
 | Antal | Komponent | Roll | Länk | Bästa pris
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar | https://www.electrokit.com/en/io-module-insulated-8-channel-esp32-s3-poe | 699 :-|
+| 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar | https://www.electrokit.com/en/io-module-insulated-8-channel-esp32-s3-poe | 699:-|
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning | https://www.electrokit.com/en/power-supply-12v-10a-120w-din-rail |379:-|
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Amazon.se](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1)|250:-|
 | 3 | 12 V 2-kanals relämodul med optokopplare och H/L-bygel, kontakter för 10 A vid 30 V DC (2 NO + 2 NC) | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`) | https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1 |240:-|
