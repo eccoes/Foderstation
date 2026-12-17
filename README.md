@@ -379,7 +379,8 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 
 | Skydd | Så fungerar det |
 | :--- | :--- |
-| Spärr | `DO1`/`DO2` och `DO3`/`DO4` kan aldrig vara på samtidigt |
+| Spärr | `DO1`/`DO2` och `DO3`/`DO4` kan aldrig vara på samtidigt. Spärren finns både i styrlogiken och i ESPHome |
+| Vändpaus | Motorn är strömlös i minst 1 sekund innan den får gå åt andra hållet, även när den backar efter klämning |
 | Uppstart | Alla utgångar är av. En påbörjad utfodring avslutas, annars rör sig ingen lucka |
 | Förvarning | Gult blinkar i 5 sekunder före varje rörelse, utom vid öppning efter klämning |
 | Ändlägen | `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd |

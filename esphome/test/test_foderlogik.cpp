@@ -3,7 +3,8 @@
 #include <cstdio>
 #include <functional>
 using namespace foder;
-static int fel = 0, antal = 0;
+static int fel = 0, antal = 0, vandningar = 0;
+static uint32_t kortast = 0xffffffff;
 #define KOLLA(x) do { antal++; if (!(x)) { fel++; printf("  FEL rad %d: %s\n", __LINE__, #x); } } while (0)
 
 // Simulerar två ställdon (130 s full väg), givare, klämlist och nödstopp i steg om 50 ms.
@@ -16,6 +17,9 @@ struct Sim {
   bool tid_ok = true, stopp_ok = true, fri[2] = {true, true}, fast[2] = {false, false};
   int starter[2] = {0, 0};
   bool var_pa[2] = {false, false};
+  // Vändpaus: tid sedan motorn senast gick, och åt vilket håll
+  int senast_hall[2] = {0, 0};
+  uint32_t senast_ms[2] = {0, 0};
   Sparat flash{};
   Sim() {
     s.schema_pa = s.ha_ansluten = true;
@@ -42,6 +46,16 @@ struct Sim {
       KOLLA_TYST(!(l.ut_oppna() && l.ut_stang()));
       KOLLA_TYST(stopp_ok || (!l.ut_oppna() && !l.ut_stang()));
       bool pa = l.ut_oppna() || l.ut_stang();
+      if (pa) {
+        int hall = l.ut_oppna() ? 1 : -1;
+        if (senast_hall[i] && senast_hall[i] != hall) {
+          vandningar++;
+          kortast = std::min(kortast, ms - senast_ms[i]);
+          KOLLA_TYST(ms - senast_ms[i] >= 1000);
+        }
+        senast_hall[i] = hall;
+        senast_ms[i] = ms;
+      }
       if (pa && !var_pa[i]) starter[i]++;
       var_pa[i] = pa;
       if (!fast[i]) pos[i] = std::min(1.0, std::max(0.0, pos[i] + (l.ut_oppna() - l.ut_stang()) * .05 / 130));
@@ -52,6 +66,7 @@ struct Sim {
   float temp = -5;
   void omstart(double avbrott) {
     for (bool &v : var_pa) v = false;
+    senast_hall[0] = senast_hall[1] = 0;  // omstarten tar minst fem sekunder
     epoch += avbrott; klocka = std::fmod(klocka + avbrott, 86400);
     Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; s = ny;
     ms = 3000; s.satt_temperatur(temp, ms); las(); s.ladda(flash, ms);
@@ -245,6 +260,33 @@ int main() {
     l.normal_oppna = 125; KOLLA(!l.trog(m.s.c)); l.normal_oppna = 115; KOLLA(l.trog(m.s.c));
     m.omstart(5); m.kor(1); KOLLA(m.s.lucka[0].oppningar == 1);
   });
+  test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
+    unsigned x = 12345;
+    auto slump = [&](unsigned n) { x = x * 1103515245u + 12345u; return (x >> 16) % n; };
+    for (int k = 0; k < 200; k++) {
+      Sim m;
+      m.pos[0] = slump(11) / 10.0; m.pos[1] = slump(11) / 10.0;
+      m.s.c.vila_s = slump(2) ? 1200 : 1;  // kort vila ger många fler vändningar
+      for (int j = 0; j < 600; j++) {
+        int i = slump(2);
+        switch (slump(10)) {
+          case 0: m.s.oppna(i, m.ms, m.ep()); break;
+          case 1: m.s.stang(i, m.ms, m.ep()); break;
+          case 2: m.s.lucka[i].stopp(m.ms, m.ep(), m.s.c); break;
+          case 3: m.fri[i] = !m.fri[i]; break;
+          case 4: m.stopp_ok = slump(4) != 0; break;
+          case 5: m.s.kvittera(); break;
+          case 6: m.s.service = slump(4) == 0; break;
+          case 7: m.s.mata_nu(m.ms, m.ep()); break;
+          case 8: m.fast[i] = slump(5) == 0; break;
+          default: break;
+        }
+        m.kor(slump(3) ? slump(40) / 20.0 : slump(30));
+      }
+    }
+    KOLLA(vandningar > 1000);
+  });
+  printf("%d vändningar, kortaste paus %u ms\n", vandningar, kortast);
   printf("%d kontroller, %d fel\n", antal, fel);
   return fel != 0;
 }
