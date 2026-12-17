@@ -103,30 +103,38 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 
 ## 3. Komponentlista
 
-### Amazon
+### Amazon (beställt den 17 december 2026)
 
 | Behov | Produkt | Roll | Länk | Pris | Summa |
 | :---: | :--- | :--- | :--- | ---: | ---: |
-| 1 | Waveshare Industrial ESP32-S3 Control Board, 8-Channel Digital Input & Output (`ESP32-S3-POE-ETH-8DI-8DO`) | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar |  | 659,89 kr | 659,89 kr |
-| 2 | DEWIN DIN-skena strömförsörjning 120 W, DC 12 V 10 A | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + givare/styrning |  | 379,09 kr | 758,18 kr |
-| 2 | VEVOR linjärt ställdon 3000 N, DC 12 V, 500 mm, 5 mm/s, IP65 | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Länk](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1) | 578,99 kr | 1 157,98 kr |
-| 3 | Innfeeltech 6 st DC 12 V relämodul, 2 kanaler, optokopplare, hög/låg nivå | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`). 3 st i reserv | [Länk](https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1) | 239,18 kr (förp.) | 239,18 kr |
-| 1 | Greluma 12 V/24 V 6-vägs säkringsdosa för flatsäkringar | `F1`, `F2`, 2 A och 4 A, se nedan |  | 119,90 kr | 119,90 kr |
-| 1 | Heschen nödstopp med låda, vridupplåsning, 1NO 1NC | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | [Länk](https://www.amazon.se/Heschen-skylt-n%C3%B6dstopp-brytare-tryckknappsbrytare/dp/B07LFXB8PF) | 163,49 kr | 163,49 kr |
-| 4 | Heschen M18 induktiv närhetssensor `LJ18A3-5-Z/BY`, 5 mm, PNP NO, 10–30 V DC | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall |  | 128,79 kr | 515,16 kr |
-| 2 | APIELE 2 st `ME-8111` vattentäta ändlägesbrytare, 1NC-1NO | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | [Länk](https://www.amazon.se/gp/product/B0FL26D46R/ref=ewc_pr_img_8?smid=A2L143SDRGNA5W&th=1) | 121,35 kr (förp.) | 121,35 kr |
-| 1 | Signaltorn, industrimaskinsignallampor med roterande bas, 3 nivåer med summer | Status och förvarning. Ska ha **gemensam plus**. Högst 500 mA per lampa | [Länk](https://www.amazon.se/gp/product/B0DFWKT2BX/ref=ewc_pr_img_7?smid=A25T7FJPFAUWB&th=1) | 324,73 kr | 324,73 kr |
-| 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35 BU` distributionsblock | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor. Båda är blå, märk upp dem | [Länk](https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1) | 125,50 kr | 251,00 kr |
-| 16 | Kompakta genomgångsplintar för DIN-skena, 0,08–2,5 mm², 15 st med byglar och skena | Plint 1–16. **Förpackningen har 15 st** | [Länk](https://www.amazon.se/gp/product/B0FQ5PZCHJ/ref=ewc_pr_img_16?smid=AP2ADWN0IMM69&psc=1) | 153,16 kr (förp.) | 153,16 kr |
-| 1 | Gebildet 22 mm rostfri momentan tryckknapp, 12–24 V LED, 1NO1NC | Påfyllningsläge och kvittering, på skåpets utsida | [Länk](https://www.amazon.se/gp/product/B0CKS9X3RK) | 109,99 kr | 109,99 kr |
-| 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall | [Länk](https://www.amazon.se/gp/product/B0H1QZFXJB/ref=ewc_pr_img_4?smid=A3JCA5SA5BHFK7&psc=1) | 199,99 kr | 199,99 kr |
-| 1 | TP Electric elskåp IP65 IK10, 400 × 600 × 200 mm | Kapsling | [Länk](https://www.amazon.se/gp/product/B0DWN2F3WC/ref=ewc_pr_img_18?smid=A2VH3FOVFHH3FB&psc=1) | 636,67 kr | 636,67 kr |
-| 2 | Sourcing karta 2 st DIN-skena 400 mm × 35 mm | Montering i skåpet. Kapas vid behov |  | 199,23 kr (förp.) | 199,23 kr |
-| 1 | Lhbwhiz DIN-skenadapterset för kretskort, 20 st (10 uppsättningar) | Fäster relämodulerna på DIN-skenan |  | 114,61 kr (förp.) | 114,61 kr |
-| 1 | Caianwin kabelgenomföringsset M12/M16/M20/M25, IP68, 42 st | Kabelgenomföringar till skåp och dosor |  | 140,99 kr (förp.) | 140,99 kr |
-| 1 | BAURIX THESEUS crimptång för ändhylsor, sexkant, 2000 hylsor 0,25–6 mm² | Verktyg och ändhylsor |  | 363,36 kr | 363,36 kr |
-| | Frakt: PTFIX 350 kr, elskåp 250 kr | | | | 600,00 kr |
-| | **Summa Amazon** | | | | **6 828,86 kr** |
+| 1 | Waveshare Industrial ESP32-S3 Control Board, 8-Channel Digital Input & Output (`ESP32-S3-POE-ETH-8DI-8DO`) | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar | [Länk](https://www.amazon.se/dp/B0FLY1R1CB) | 659,89 kr | 659,89 kr |
+| 2 | DEWIN DIN-skena strömförsörjning 120 W, DC 12 V 10 A | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + givare/styrning | [Länk](https://www.amazon.se/dp/B0GK8C7G7S) | 379,09 kr | 758,18 kr |
+| 2 | VEVOR linjärt ställdon 3000 N, DC 12 V, 500 mm, 5 mm/s, IP65 | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Länk](https://www.amazon.se/dp/B0DJVZ829D) | 578,99 kr | 1 157,98 kr |
+| 3 | Innfeeltech 6 st DC 12 V relämodul, 2 kanaler, optokopplare, hög/låg nivå | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`). 3 st i reserv | [Länk](https://www.amazon.se/dp/B0D8NRRHK5) | 239,18 kr (förp.) | 239,18 kr |
+| 1 | Greluma 12 V/24 V 6-vägs säkringsdosa för flatsäkringar | `F1`, `F2`, 2 A och 4 A, se nedan | [Länk](https://www.amazon.se/dp/B0BZR81NHT) | 119,90 kr | 119,90 kr |
+| 1 | Heschen nödstopp med låda, vridupplåsning, 1NO 1NC | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | [Länk](https://www.amazon.se/dp/B07LFXB8PF) | 163,49 kr | 163,49 kr |
+| 4 | Heschen M18 induktiv närhetssensor `LJ18A3-5-Z/BY`, 5 mm, PNP NO, 10–30 V DC | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall | [Länk](https://www.amazon.se/dp/B071JFK2L8) | 128,79 kr | 515,16 kr |
+| 2 | APIELE 2 st `ME-8111` vattentäta ändlägesbrytare, 1NC-1NO | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | [Länk](https://www.amazon.se/dp/B0FL26D46R) | 121,35 kr (förp.) | 121,35 kr |
+| 1 | Signaltorn, industriellt LED-signalljus, 3 nivåer, DC 12 V/24 V, fast och blinkande | Status och förvarning. Ska ha **gemensam plus** och summer, kontrollera vid leverans. Högst 500 mA per lampa | [Länk](https://www.amazon.se/dp/B0C7PHPVZZ) | – | se nedan |
+| 34 | SQLJYU 60 st plintar `PCT-211` för DIN-skena, 0,08–4 mm² | Plint 1–16 (16 st), `PTFIX #1` = 0 V (10 st) och `PTFIX #2` = +12 V (8 st), se nedan. 26 st i reserv | [Länk](https://www.amazon.se/dp/B0DJ2T3LDX) | 278,19 kr (förp.) | 278,19 kr |
+| 1 | Gebildet 22 mm rostfri momentan tryckknapp, 12–24 V LED, 1NO1NC, svart med grön LED | Påfyllningsläge och kvittering, på skåpets utsida | [Länk](https://www.amazon.se/dp/B0CKS9X3RK) | 109,99 kr | 109,99 kr |
+| 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Reservnätverk | [Länk](https://www.amazon.se/dp/B0H1QZFXJB) | 199,99 kr | 199,99 kr |
+| 1 | BOXEXPERT fördelningsskåp för utomhusbruk, IP65, med regntak, 600 × 400 × 200 mm, grått | Kapsling | [Länk](https://www.amazon.se/dp/B0DN1QXWMR) | – | se nedan |
+| 3 | Greluma 3 st DIN-skena 30 cm, aluminium, 35 × 7,5 mm | Montering i skåpet. Kapas vid behov | [Länk](https://www.amazon.se/dp/B0C3HCN1BS) | 81,90 kr (förp.) | 81,90 kr |
+| 1 | Lhbwhiz DIN-skenadapterset för kretskort, 20 st (10 uppsättningar) | Fäster relämodulerna på DIN-skenan | [Länk](https://www.amazon.se/dp/B0D52LKT74) | 114,61 kr (förp.) | 114,61 kr |
+| 1 | Caianwin kabelgenomföringsset M12/M16/M20/M25, IP68, 42 st | Kabelgenomföringar till skåp och dosor | [Länk](https://www.amazon.se/dp/B0CYLPM7T7) | 140,99 kr (förp.) | 140,99 kr |
+| 1 | BAURIX THESEUS crimptång för ändhylsor, sexkant, 2000 hylsor 0,25–6 mm² | Verktyg och ändhylsor | [Länk](https://www.amazon.se/dp/B08NF8ZPG9) | 363,36 kr | 363,36 kr |
+| | Skåp och signaltorn tillsammans, inklusive eventuell frakt | | | | 1 267,37 kr |
+| | **Summa Amazon** | | | | **6 291,53 kr** |
+
+> [!NOTE]
+> **`PTFIX #1` och `PTFIX #2` är numera två grupper av plintar**, inte egna block. Namnen finns kvar i scheman och tabeller:
+>
+> * **`PTFIX #1` (0 V):** 10 plintar med en hel kopplingsskena. Ger 20 anslutningar, 15 behövs.
+> * **`PTFIX #2` (+12 V):** 8 plintar med en kopplingsskena kapad till 8 hål. Ger 16 anslutningar, 11 behövs.
+> * **Plint 7–9 (`+12V_SAFE`):** en bit kopplingsskena med 3 hål.
+>
+> Sätt ett ändstöd mellan grupperna och fila av kapade skenor, så att de inte kan nudda varandra. Placera nätaggregatens `-V` i mitten av 0 V-gruppen med relämodulernas 2,5 mm²-kablar intill.
 
 ### Övrigt
 
@@ -142,9 +150,9 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 8 | Isolerad kabelsko för flatstift 6,3 mm | Säkringsdosan | – | finns hemma | – |
 | | **Summa övrigt** | | | | **168,00 kr** |
 
-**Totalt: 6 996,86 kr**
+**Totalt: 6 459,53 kr**
 
-`(förp.)` betyder att priset gäller hela förpackningen, övriga priser är per styck. Priserna från Amazon är från den 17 december 2026.
+`(förp.)` betyder att priset gäller hela förpackningen, övriga priser är per styck. Summa Amazon är vad beställningen kostade. Skåpets och signaltornets pris är totalsumman minus övriga varor.
 
 **Saknar pris och ingår inte i summan:** kopplingsdosor, WAGO-klämmor och kabel. Frakt för det som inte köps på Amazon tillkommer.
 
