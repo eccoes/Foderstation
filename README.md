@@ -109,9 +109,10 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning | https://www.electrokit.com/en/power-supply-12v-10a-120w-din-rail |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Amazon.se](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1)|
 | 3 | 12 V 2-kanals relämodul med optokopplare och H/L-bygel, kontakter för 10 A vid 30 V DC (2 NO + 2 NC) | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`) | https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1 |
-| 1 | Heschen Miniature DC-brytare HSB6C-DC, 2-polig 10 A DC-automatsäkring | `F1` och `F2` | https://www.amazon.se/Heschen-HSB6C-DC-fotovoltaisk-solkraftsystem-solpanelsn%C3%A4tsystem/dp/B0BFKHQ6R9/ |
 | 1 | Säkring 2 A med hållare | Waveshare `DC+` | |
 | 1 | Säkring 4 A med hållare | `PTFIX #2` | |
+| 1 | Säkring 8 A med hållare | `Ställdon 1` | |
+| 1 | Säkring 8 A med hållare | `Ställdon 2` | |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | https://www.amazon.se/Heschen-skylt-n%C3%B6dstopp-brytare-tryckknappsbrytare/dp/B07LFXB8PF |
 | 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet | https://www.electrokit.com/en/1.5ke18ca-do-201-18v-1500w-spanningsskydd |
 | 2 | Kopplingsdosa IP65 med kabelförskruvningar | En vid varje ställdon, för skarven och skyddsdioden | Jula, Amazon eller elbutik|
