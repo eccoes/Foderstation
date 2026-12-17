@@ -1,0 +1,41 @@
+# Nätverkskabel i första hand, Wi-Fi som reserv. Kortet byter själv när kabeln tappar kontakten
+# och går tillbaka när den fungerar igen.
+network:
+  priority:
+    - ethernet
+    - wifi
+
+ethernet:
+  type: W5500
+  clk_pin: GPIO15
+  mosi_pin: GPIO13
+  miso_pin: GPIO14
+  cs_pin: GPIO16
+  interrupt_pin: GPIO12
+  reset_pin: GPIO39
+
+wifi:
+  ssid: !secret foder_wifi_namn
+  password: !secret foder_wifi_losenord
+  # Kortet får aldrig starta om bara för att Wi-Fi saknas. Schemat går utan nätverk.
+  reboot_timeout: 0s
+
+sensor:
+  - platform: wifi_signal
+    name: "Wi-Fi signalstyrka"
+    entity_category: diagnostic
+    update_interval: 60s
+
+text_sensor:
+  - platform: template
+    id: natverk_via
+    name: "Nätverk"
+    icon: mdi:lan
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      const bool kabel = ethernet::global_eth_component->is_connected();
+      const bool wifi = wifi::global_wifi_component->is_connected();
+      std::string t = kabel ? (wifi ? "Kabel, Wi-Fi i reserv" : "Kabel, ingen reserv") : wifi ? "Wi-Fi, kabeln saknas" : "Inget";
+      if (t == id(natverk_via).state) return {};
+      return t;

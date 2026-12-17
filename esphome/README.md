@@ -5,6 +5,7 @@
 | `foderautomat.yaml` | Huvudfil: kortet, givare, knappar och signaltorn |
 | `paket/lucka.yaml` | En lucka, används två gånger |
 | `paket/schema.yaml` | Ett temperaturschema, används tio gånger (−25 till 20 °C) |
+| `paket/natverk.yaml` | Nätverkskabel och Wi-Fi |
 | `paket/rgb.yaml` | Lysdioden inne i skåpet |
 | `foderlogik.h` | All styrlogik |
 | `test/` | Simulerade tester av logiken |
@@ -13,7 +14,7 @@
 
 Kräver ESPHome 2026.11 eller senare.
 
-1. Kopiera `secrets.yaml.exempel` till `secrets.yaml` och lägg in en egen nyckel (`openssl rand -base64 32`).
+1. Kopiera `secrets.yaml.exempel` till `secrets.yaml`. Lägg in en egen nyckel (`openssl rand -base64 32`) samt namn och lösenord till ditt Wi-Fi.
 2. Kör `esphome run foderautomat.yaml` med USB-C första gången. Därefter går det via nätverket.
 3. Lägg till enheten i Home Assistant.
 4. Följ **Driftsättning** i [huvuddokumentet](../README.md#10-driftsättning). **Schema aktivt** är avstängt tills du slår på det.
@@ -82,6 +83,14 @@ Larmar den ena luckan medan den andra rör sig blinkar gult samtidigt med rött.
 
 Natten är 22–06 och går att ändra. Bara den fasta gröna lampan och förvarningspipet påverkas.
 
+## Nätverk
+
+Kabeln används i första hand och Wi-Fi är reserv. Kortet byter själv när kabeln tappar kontakten och går tillbaka när den fungerar igen. **Nätverk** i Home Assistant visar vad som används, och du får en notis om kabeln har varit borta i 5 minuter.
+
+* Kabel och Wi-Fi får var sin IP-adress. Låt båda ligga i samma nät, och lägg till automaten i Home Assistant som `foderautomat.local` i stället för med IP-adress. Annars hittar Home Assistant den inte efter ett byte.
+* Antennen måste vara ansluten och sitta utanför skåpet om det är av metall.
+* Är allt nätverk borta fortsätter schemat som vanligt. Kortet startar inte om.
+
 ## Lysdioden inne i skåpet
 
 Grön = nätverk och Home Assistant fungerar. Blå = nätverket fungerar men Home Assistant är borta. Röd = larm eller inget nätverk.
@@ -101,7 +110,7 @@ Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar o
 
 ### Vanliga notiser
 
-[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om glömt påfyllningsläge, trasig temperaturgivare, trög lucka och halvöppen lucka.
+[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om glömt påfyllningsläge, trasig nätverkskabel, trasig temperaturgivare, trög lucka och halvöppen lucka.
 
 ## Körtider
 

@@ -25,6 +25,8 @@ views:
             name: Medel 3 timmar
           - entity: sensor.foderautomat_varningstext
             name: Varning
+          - entity: sensor.foderautomat_natverk
+            name: Nätverk
       - type: entities
         title: Styrning
         entities:

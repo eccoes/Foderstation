@@ -81,7 +81,8 @@ Bilderna nedan visar samma koppling, en del i taget.
 | Digitala ingångar `DI1`–`DI8`, `DICOM`, `DGND` | Sensorer, klämlister, nödstopp och knapp |
 | Digitala utgångar `DO1`–`DO8`, `DOCOM`, `DGND` | Relämoduler och signaltorn |
 | DC-matning 7–36 V | 12 V från PSU 1 via 2 A säkring |
-| Nätverksport (RJ45, PoE 802.3af) | Nätverk |
+| Nätverksport (RJ45, PoE 802.3af) | Nätverk i första hand |
+| Antennkontakt (SMA) | Wi-Fi som reserv. Antennen måste sitta på |
 | USB-C | Första flashningen |
 | Stift/plint `IO1`, 3V3, GND | Temperaturgivare |
 | Batterihållare för RTC | Håller klockan igång vid strömavbrott. Bara laddningsbara 1220-celler (3–3,3 V), **inte CR1220** |
@@ -123,6 +124,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor |
 | 16 | Genomgångsplintar (DIN) | Plint 1–16 |
 | 1 | Återfjädrande tryckknapp (NO), väderskyddad | Påfyllningsläge och kvittering, på skåpets utsida |
+| 1 | Wi-Fi-antenn (SMA), vid behov med förlängningskabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall |
 | 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil |
 
 ---
@@ -403,7 +405,7 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 7. Testa signaltornet: nödstoppet ger rött och pip, knappen på skåpet ger fast gult. Lyser lamporna tvärtom är utgångarna inverterade åt fel håll i ESPHome.
 8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att både det och nödstoppsreläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 13.
 9. Återställ nödstoppet och kvittera. Nödstoppsreläet drar, men inget relä på relämodulerna får slå till.
-10. Starta om styrkortet. Inget relä på relämodulerna får slå till.
+10. Starta om styrkortet. Inget relä på relämodulerna får slå till. Dra sedan ur nätverkskabeln: inom några minuter ska automaten vara tillbaka i Home Assistant via Wi-Fi.
 
 ### Testa med motor
 
