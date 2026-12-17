@@ -21,7 +21,7 @@ struct SparadLucka {
   uint32_t stang_vid;   // klockslag (epoch) då luckan senast ska börja stängas
   uint32_t vila_till;   // klockslag då ställdonet har vilat klart
   uint16_t attid_s;     // hur länge luckan ska stå öppen
-  uint8_t fas;          // låga fyra bitar: fas, höga: antal klämningar
+  uint8_t fas;          // bit 0-3: fas, bit 4-6: antal klämningar, bit 7: rörelsen är påbörjad
   uint8_t larm;
 };
 struct Sparat {
@@ -74,7 +74,8 @@ class Lucka {
 
   void ladda(const SparadLucka &s, uint32_t ms) {
     fas = (s.fas & 15) <= SKA_STANGA ? static_cast<Fas>(s.fas & 15) : VILANDE;
-    klam_antal_ = fas == SKA_STANGA ? s.fas >> 4 : 0;
+    klam_antal_ = fas == SKA_STANGA ? (s.fas >> 4) & 7 : 0;
+    bool paborjad = s.fas & PABORJAD;
     larm = s.larm <= AVBRUTEN ? static_cast<Larm>(s.larm) : INGET;
     stang_vid_ = s.stang_vid;
     vila_till_ = s.vila_till;
@@ -84,12 +85,20 @@ class Lucka {
     // som är sparat. En öppning som inte hunnit börja hoppas över. En öppen lucka stängs när ättiden är slut.
     if (larm == INGET && !in.oppen && !in.stangd)
       larm = AVBRUTEN;
+    // Gränsfall: stängningen hade börjat men luckan hann inte lämna givaren för öppen.
+    if (larm == INGET && fas == SKA_STANGA && in.oppen && paborjad)
+      larm = AVBRUTEN;
     if (larm != INGET || (fas == SKA_OPPNA && !in.oppen))
       fas = VILANDE;
     if (fas == VILANDE)
       klam_antal_ = 0;
   }
-  SparadLucka spara() const { return {stang_vid_, vila_till_, attid_s_, static_cast<uint8_t>(fas | klam_antal_ << 4), larm}; }
+  SparadLucka spara() const {
+    // Räknas som påbörjad redan under förvarningen. Då är det sparat i flash innan motorn startar.
+    bool paborjad = i_rorelse() || klam_antal_ > 0 || fast_antal_ > 0 || fortsatt_;
+    return {stang_vid_, vila_till_, attid_s_,
+            static_cast<uint8_t>(fas | klam_antal_ << 4 | (paborjad ? PABORJAD : 0)), larm};
+  }
 
   uint32_t vila_kvar(uint32_t ms, uint32_t epoch, const Installning &c) const {
     if (har_kort_) {
@@ -234,6 +243,7 @@ class Lucka {
   }
 
  protected:
+  static constexpr uint8_t PABORJAD = 0x80;
   Rorelse rorelse_ = STILLA;
   int riktning_ = 0;
   uint32_t start_ms_ = 0, paus_ms_ = 0;
@@ -479,7 +489,7 @@ class Styrning {
     return summa / temp_antal_;
   }
   bool temp_fel(uint32_t ms) const { return std::isnan(temp_) || ms - temp_ms_ > 15 * 60 * 1000UL; }
-  // Senast kända värde gäller i sex timmar, därefter reservtemperaturen.
+  // Vid bortfall gäller senast beräknade tretimmarsmedel i sex timmar, därefter reservtemperaturen.
   float styrtemperatur(uint32_t ms) const {
     return std::isnan(temp_) || ms - temp_ms_ > 6 * 3600 * 1000UL ? reservtemperatur : medeltemperatur();
   }

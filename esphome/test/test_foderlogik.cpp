@@ -207,6 +207,29 @@ int main() {
     m.omstart(120); KOLLA(!m.s.larm()); m.kor(900); KOLLA(m.pos[0] < .001 && !m.s.larm());
     Sim o; o.kor(600); o.tid_ok = false; o.omstart(60); o.kor(1200 + 1200 + 200); KOLLA(o.pos[0] < .001);  // klockan borta
   });
+  test("strömavbrott när stängningen börjat men givaren för öppen fortfarande är på", [] {
+    auto star_still = [](Sim m, Sparat flash) {
+      KOLLA(m.pos[0] > .999 && m.pos[1] > .999); m.flash = flash; m.omstart(30); int n = m.starter[0];
+      m.kor(2 * 3600); KOLLA(m.s.lucka[0].larm == AVBRUTEN && m.starter[0] == n && m.pos[0] > .999);
+      KOLLA(m.s.kvittera()); m.kor(1800); KOLLA(m.starter[0] == n && m.pos[0] > .999);
+      m.s.stang(0, m.ms, m.ep()); m.kor(160); KOLLA(m.pos[0] < .001);
+    };
+    Sim m; m.fast[0] = m.fast[1] = false; m.kor(200); m.fast[0] = m.fast[1] = true;
+    while (m.s.lucka[0].fas != SKA_STANGA || !m.s.lucka[0].i_rorelse()) m.kor(.05);
+    m.kor(2.3); Sparat tidig = m.flash;             // det som hunnit skrivas till flash under förvarningen
+    while (!m.s.lucka[0].ut_stang()) m.kor(.05);
+    m.kor(1); Sim a = m; a.fast[0] = a.fast[1] = false;
+    star_still(a, m.flash); star_still(a, tidig);   // även om bara den tidiga skrivningen hann med
+    m.kor(14); Sim b = m; KOLLA(b.s.lucka[0].vantar_fastfrusen()); b.fast[0] = b.fast[1] = false; star_still(b, b.flash);
+    // Handstängning går samma väg.
+    Sim h; h.s.schema_pa = false; h.pos[0] = h.pos[1] = 1; h.kor(1); h.s.stang(0, h.ms, h.ep()); h.s.stang(1, h.ms, h.ep()); h.fast[0] = h.fast[1] = true; h.kor(8);
+    KOLLA(h.s.lucka[0].ut_stang()); h.fast[0] = h.fast[1] = false; star_still(h, h.flash);
+  });
+  test("strömavbrott under sista sekunden: färdig rörelse ger inget larm", [] {
+    Sim m; m.kor(100); Sparat f = m.flash; m.kor(60); KOLLA(m.pos[0] > .999); m.flash = f; m.omstart(5); m.kor(5); KOLLA(!m.s.larm());
+    m.kor(1400); KOLLA(m.pos[0] < .001);
+    Sim n; n.kor(1400); f = n.flash; KOLLA(n.s.lucka[0].ut_stang()); n.kor(120); KOLLA(n.pos[0] < .001); n.flash = f; n.omstart(5); n.kor(60); KOLLA(!n.s.larm());
+  });
   test("12 V blinkar till men kortet lever: nödstoppslarm, ingen rörelse", [] {
     Sim m; m.kor(60); m.stopp_ok = false; m.steg(); m.stopp_ok = true; double p = m.pos[0]; m.kor(3600);
     KOLLA(m.s.lucka[0].larm == NODSTOPP && std::fabs(m.pos[0] - p) < 1e-3);
@@ -229,6 +252,10 @@ int main() {
     Styrning s; s.reservtemperatur = -10; KOLLA(s.styrtemperatur(0) == -10); s.satt_temperatur(3, 1000);
     s.satt_temperatur(NAN, 2000); s.satt_temperatur(85, 2000); KOLLA(s.styrtemperatur(3600000) == 3 && s.temp_fel(3600000));
     KOLLA(s.styrtemperatur(7 * 3600000) == -10);
+  });
+  test("givarbortfall: tretimmarsmedel gäller i sex timmar, inte sista värdet", [] {
+    Styrning s; s.reservtemperatur = -20; uint32_t ms = 1000; for (int i = 0; i < 180; i++, ms += 60000) s.satt_temperatur(i < 90 ? -10 : 0, ms);
+    ms -= 60000; KOLLA(std::fabs(s.styrtemperatur(ms + 5 * 3600000u) + 5) < .1 && s.styrtemperatur(ms + 6 * 3600000u + 1000) == -20);
   });
   test("avstängt schema, avstängd lucka, givarfel", [] {
     Sim m; m.s.schema_pa = false; m.kor(100); KOLLA(m.starter[0] == 0);

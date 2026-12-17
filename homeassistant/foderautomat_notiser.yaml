@@ -14,7 +14,7 @@ triggers:
     entity_id: binary_sensor.foderautomat_fel_pa_temperaturgivare
     to: "on"
     for: "00:05:00"
-    id: Temperaturgivaren svarar inte. Schemat väljs efter senaste värdet eller reservtemperaturen.
+    id: Temperaturgivaren svarar inte. Schemat väljs efter senaste medeltemperaturen i upp till sex timmar, därefter reservtemperaturen.
   - trigger: state
     entity_id: binary_sensor.foderautomat_lucka_1_gar_trogt
     to: "on"

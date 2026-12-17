@@ -31,7 +31,7 @@ Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna a
 * Klockslaget är när luckan **börjar** öppnas.
 * Det krävs minst 2 timmar mellan två utfodringar, även när temperaturen byter schema mitt på dagen. Kortare avstånd i ett schema visas som fel i **Schemakontroll**, och schemat används inte.
 * Schemana sparas i kortet och fungerar utan Home Assistant, så länge klockan är ställd.
-* Slutar temperaturgivaren svara används senaste värdet i 6 timmar, därefter **Reservtemperatur**.
+* Vid bortfall av temperaturgivaren används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används **Reservtemperatur**. Startar kortet om medan givaren är borta används reservtemperaturen direkt.
 
 ### Egen sida i Home Assistant
 
@@ -60,7 +60,7 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | Ändläget nås inte i tid | Luckan stannar och larmar |
 | Båda givarna på en lucka är på samtidigt | Luckan stannar, larm om givarfel |
 | Luckan står halvöppen utan att en utfodring pågår | Fast gult och notis. Den rör sig inte av sig själv |
-| Strömavbrott mitt i en rörelse | Luckan står kvar med rött larm. Kvittera och kör den för hand |
+| Strömavbrott mitt i en rörelse, även om luckan inte hunnit lämna öppet läge | Luckan står kvar med rött larm. Kvittera och kör den för hand |
 | Strömavbrott med öppen lucka | Luckan stängs när ättiden är slut |
 | Strömavbrott vid utfodringstid | Den utfodringen hoppas över |
 

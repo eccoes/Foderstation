@@ -422,7 +422,7 @@ De här fungerar även om styrkortet har hängt sig.
 | Påfyllningsläge | Alla rörelser stoppas. Luckorna väntar 30 sekunder efter att läget har slagits av |
 | Uppdatering och omstart | Motorerna stängs av innan kortet uppdateras eller startar om |
 | Utan nätverk | Schemat fortsätter. Kortet startar inte om för att nätverket eller Home Assistant saknas |
-| Trasig temperaturgivare | Senaste värdet används i 6 timmar, därefter reservtemperaturen |
+| Trasig temperaturgivare | Vid bortfall används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används reservtemperaturen |
 | Dubbel utfodring | Minst 2 timmar mellan två utfodringar |
 
 ### Strömavbrott
@@ -431,12 +431,13 @@ Försvinner 12 V stannar motorerna direkt. Det här händer när strömmen komme
 
 | Luckan när strömmen försvann | När strömmen är tillbaka |
 | :--- | :--- |
-| Öppnades, stängdes eller backade | Står kvar där den är. Rött larm. Någon måste kvittera och sedan köra luckan för hand |
-| Skulle just börja öppnas | Förblir stängd. Utfodringen hoppas över |
-| Helt öppen under utfodring | Stängs när ättiden är slut, efter 5 sekunders förvarning. Har tiden redan gått ut stängs den direkt efter förvarningen |
+| Öppnades, stängdes eller backade, och står mellan ändlägena | Står kvar där den är. Rött larm. Någon måste kvittera och sedan köra luckan för hand |
+| Hade börjat stängas men inte hunnit lämna öppet läge (gäller från förvarningen) | Som ovan: står kvar, rött larm |
+| Skulle just börja öppnas, eller hade inte hunnit lämna stängt läge | Förblir stängd. Utfodringen hoppas över |
+| Helt öppen under utfodring, stängningen hade inte börjat | Stängs när ättiden är slut, efter 5 sekunders förvarning. Har tiden redan gått ut stängs den direkt efter förvarningen |
 | Stängd | Inget händer. Nästa utfodring går enligt schemat |
 
-Läget avgörs av givarna när kortet startar, inte av vad som är sparat. Samma sak gäller om kortet startar om av någon annan orsak.
+Läget avgörs av givarna när kortet startar. Dessutom sparas att en stängning har börjat redan under förvarningen, alltså innan motorn startar. Samma sak gäller om kortet startar om av någon annan orsak.
 
 | Det som försvinner | Vad som händer |
 | :--- | :--- |
