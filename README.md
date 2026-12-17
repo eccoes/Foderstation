@@ -2,6 +2,10 @@
 
 Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat väljs efter utetemperaturen. Styrkortet är ett **Waveshare ESP32-S3-POE-ETH-8DI-8DO** med ESPHome. Det sköter allt självt, även när Home Assistant eller nätverket är borta.
 
+## Målbild
+
+[![Målbild: foderstation 1500 × 1500 mm med snedtak och två skjutluckor på insidan av väggarna](docs/images/malbild-foderstation.png)](docs/images/malbild-foderstation.png)
+
 ## Så fungerar den
 
 * **Scheman:** ett per femte grad, från −25 till 20 °C, med egna tider och ättid. Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna används. Båda luckorna följer samma tider.
@@ -15,7 +19,7 @@ Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat v
 | :--- | :--- |
 | [`esphome/`](esphome/README.md) | Programmet och bruksanvisningen: scheman, lampor, knapp, larm |
 | [`homeassistant/`](homeassistant) | Egen sida, larm och notiser till telefonen |
-| [`docs/images/`](docs/images) | Kopplingsscheman |
+| [`docs/images/`](docs/images) | Målbild och kopplingsscheman |
 
 Programmet är testat i simulering men ännu inte på riktig hårdvara.
 
