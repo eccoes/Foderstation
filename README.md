@@ -68,9 +68,9 @@ Bilderna nedan visar samma koppling, en del i taget.
 
 ![Koppling av sensorer till DI1–DI8](docs/images/kopplingsschema-3-ingangar.svg)
 
-### 1.4 Signaltorn
+### 1.4 Signaltorn och summer
 
-![Koppling av signaltorn till DO5–DO8](docs/images/kopplingsschema-4-signaltorn.svg)
+![Koppling av signaltorn och summer till DO5–DO8](docs/images/kopplingsschema-4-signaltorn.svg)
 
 ---
 
@@ -79,7 +79,7 @@ Bilderna nedan visar samma koppling, en del i taget.
 | Del | Används här till |
 | :--- | :--- |
 | Digitala ingångar `DI1`–`DI8`, `DICOM`, `DGND` | Sensorer, klämlister, nödstopp och knapp |
-| Digitala utgångar `DO1`–`DO8`, `DOCOM`, `DGND` | Relämoduler och signaltorn |
+| Digitala utgångar `DO1`–`DO8`, `DOCOM`, `DGND` | Relämoduler, signaltorn och summer |
 | DC-matning 7–36 V | 12 V från PSU 1 via 2 A säkring |
 | Nätverksport (RJ45, PoE 802.3af) | Nätverk i första hand |
 | Antennkontakt (SMA) | Wi-Fi som reserv. Antennen måste sitta på |
@@ -115,23 +115,23 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Heschen nödstopp med låda, vridupplåsning, 1NO 1NC | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | [Länk](https://www.amazon.se/dp/B07LFXB8PF) | 163,49 kr | 163,49 kr |
 | 4 | Heschen M18 induktiv närhetssensor `LJ18A3-5-Z/BY`, 5 mm, PNP NO, 10–30 V DC | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall | [Länk](https://www.amazon.se/dp/B071JFK2L8) | 128,79 kr | 515,16 kr |
 | 2 | APIELE 2 st `ME-8111` vattentäta ändlägesbrytare, 1NC-1NO | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | [Länk](https://www.amazon.se/dp/B0FL26D46R) | 121,35 kr (förp.) | 121,35 kr |
-| 1 | Signaltorn, industriellt LED-signalljus, 3 nivåer, DC 12 V/24 V, fast och blinkande | Status och förvarning. Ska ha **gemensam plus** och summer, kontrollera vid leverans. Högst 500 mA per lampa | [Länk](https://www.amazon.se/dp/B0C7PHPVZZ) | – | se nedan |
+| 1 | Signaltorn, industriellt LED-signalljus, 3 nivåer, DC 12 V/24 V, fast och blinkande | Status och förvarning. Ska ha **gemensam plus**, kontrollera vid leverans. Högst 500 mA per lampa. Summern är separat | [Länk](https://www.amazon.se/dp/B0C7PHPVZZ) | 386,22 kr | 386,22 kr |
 | 34 | SQLJYU 60 st plintar `PCT-211` för DIN-skena, 0,08–4 mm² | Plint 1–16 (16 st), `PTFIX #1` = 0 V (10 st) och `PTFIX #2` = +12 V (8 st), se nedan. 26 st i reserv | [Länk](https://www.amazon.se/dp/B0DJ2T3LDX) | 278,19 kr (förp.) | 278,19 kr |
 | 1 | Gebildet 22 mm rostfri momentan tryckknapp, 12–24 V LED, 1NO1NC, svart med grön LED | Påfyllningsläge och kvittering, på skåpets utsida | [Länk](https://www.amazon.se/dp/B0CKS9X3RK) | 109,99 kr | 109,99 kr |
 | 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Reservnätverk | [Länk](https://www.amazon.se/dp/B0H1QZFXJB) | 199,99 kr | 199,99 kr |
-| 1 | BOXEXPERT fördelningsskåp för utomhusbruk, IP65, med regntak, 600 × 400 × 200 mm, grått | Kapsling | [Länk](https://www.amazon.se/dp/B0DN1QXWMR) | – | se nedan |
+| 1 | BOXEXPERT fördelningsskåp för utomhusbruk, IP65, med regntak, 600 × 400 × 200 mm, grått | Kapsling | [Länk](https://www.amazon.se/dp/B0DN1QXWMR) | 952,95 kr | 952,95 kr |
 | 3 | Greluma 3 st DIN-skena 30 cm, aluminium, 35 × 7,5 mm | Montering i skåpet. Kapas vid behov | [Länk](https://www.amazon.se/dp/B0C3HCN1BS) | 81,90 kr (förp.) | 81,90 kr |
 | 1 | Lhbwhiz DIN-skenadapterset för kretskort, 20 st (10 uppsättningar) | Fäster relämodulerna på DIN-skenan | [Länk](https://www.amazon.se/dp/B0D52LKT74) | 114,61 kr (förp.) | 114,61 kr |
 | 1 | Caianwin kabelgenomföringsset M12/M16/M20/M25, IP68, 42 st | Kabelgenomföringar till skåp och dosor | [Länk](https://www.amazon.se/dp/B0CYLPM7T7) | 140,99 kr (förp.) | 140,99 kr |
 | 1 | BAURIX THESEUS crimptång för ändhylsor, sexkant, 2000 hylsor 0,25–6 mm² | Verktyg och ändhylsor | [Länk](https://www.amazon.se/dp/B08NF8ZPG9) | 363,36 kr | 363,36 kr |
-| | Skåp och signaltorn tillsammans, inklusive eventuell frakt | | | | 1 267,37 kr |
+| | Skillnad mot beställningens totalsumma (rabatt) | | | | −71,80 kr |
 | | **Summa Amazon** | | | | **6 291,53 kr** |
 
 > [!NOTE]
 > **`PTFIX #1` och `PTFIX #2` är numera två grupper av plintar**, inte egna block. Namnen finns kvar i scheman och tabeller:
 >
 > * **`PTFIX #1` (0 V):** 10 plintar med en hel kopplingsskena. Ger 20 anslutningar, 15 behövs.
-> * **`PTFIX #2` (+12 V):** 8 plintar med en kopplingsskena kapad till 8 hål. Ger 16 anslutningar, 11 behövs.
+> * **`PTFIX #2` (+12 V):** 8 plintar med en kopplingsskena kapad till 8 hål. Ger 16 anslutningar, 12 behövs.
 > * **Plint 7–9 (`+12V_SAFE`):** en bit kopplingsskena med 3 hål.
 >
 > Sätt ett ändstöd mellan grupperna och fila av kapade skenor, så att de inte kan nudda varandra. Placera nätaggregatens `-V` i mitten av 0 V-gruppen med relämodulernas 2,5 mm²-kablar intill.
@@ -144,6 +144,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används | [Länk](https://www.amazon.se/temperatursensorer-vattent%C3%A4t-kompatibel-Raspberry-mikrokontroller/dp/B0GCK17F5T) | 100,00 kr | 100,00 kr |
 | 1 | Batteri `ML1220` (3 V, laddningsbart) | Håller styrkortets klocka igång vid strömavbrott. Inte `CR1220` | [Länk](https://www.electrokit.com/en/battery-ml1220-3v-17mah-rechargeable) | 49,00 kr | 49,00 kr |
 | 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | [Länk](https://www.electrokit.com/motstand-metallfilm-0.6w-14.7kohm-4k7) | 1,00 kr | 1,00 kr |
+| 1 | Aktiv summer 12 V DC (piezo med egen ton), högst 500 mA | Förvarning och larm, kopplas till `DO8`. Utanpå skåpet krävs IP65, inuti blir ljudet svagare | – | – | – |
 | 2 | Kopplingsdosa IP65 | En vid varje ställdon, för skarven och skyddsdioden | – | – | – |
 | 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden | – | – | – |
 | 4 | Flatsäkring (ATO): 1 st 2 A, 1 st 4 A, 2 st 7,5 A | 2 A: Waveshare `DC+`. 4 A: `PTFIX #2`. 7,5 A: `F1` (ställdon 1) och `F2` (ställdon 2) | – | finns hemma | – |
@@ -152,9 +153,9 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 
 **Totalt: 6 459,53 kr**
 
-`(förp.)` betyder att priset gäller hela förpackningen, övriga priser är per styck. Summa Amazon är vad beställningen kostade. Skåpets och signaltornets pris är totalsumman minus övriga varor.
+`(förp.)` betyder att priset gäller hela förpackningen, övriga priser är per styck. Summa Amazon är vad beställningen kostade.
 
-**Saknar pris och ingår inte i summan:** kopplingsdosor, WAGO-klämmor och kabel. Frakt för det som inte köps på Amazon tillkommer.
+**Saknar pris och ingår inte i summan:** summer, kopplingsdosor, WAGO-klämmor och kabel. Frakt för det som inte köps på Amazon tillkommer.
 
 ---
 
@@ -169,7 +170,9 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | :--- | :--- |
 | `L` (brun/svart) | Plint 1 → `L` på PSU 1 och PSU 2 |
 | `N` (blå) | Plint 2 → `N` på PSU 1 och PSU 2 |
-| `PE` (gul/grön) | Skyddsjordskruv i skåp och dörr, samt `PE` på PSU 1 och PSU 2 |
+| `PE` (gul/grön) | Monteringsplåten i skåpet, samt `PE` på PSU 1 och PSU 2 |
+
+Skåpet är av plast och ska inte jordas, men **monteringsplåten ska ha skyddsjord**. Använd en egen skruv med ringkabelsko och tandbricka, och mät att plåten och DIN-skenorna har kontakt med `PE`.
 
 Jordfelsbrytare och säkring för 230 V sitter utanför skåpet och ingår inte i det här projektet.
 
@@ -329,11 +332,13 @@ Använd komponenten `pca9554` med `inverted: true` på alla utgångar.
 | `DO5` | 4 | Signaltorn röd | Larm, nödstopp, givarfel |
 | `DO6` | 5 | Signaltorn gul | Rörelse, påfyllningsläge, varning |
 | `DO7` | 6 | Signaltorn grön | Redo, utfodring pågår |
-| `DO8` | 7 | Signaltorn summer | Larm/förvarning |
+| `DO8` | 7 | Separat summer, minus | Larm/förvarning |
 | `DOCOM` | – | `PTFIX #2` (+12 V) | Skyddsdioder |
 | `DGND` | – | `PTFIX #1` (0 V) | Returväg |
 
 Signaltornets gemensamma plus går till `PTFIX #2`. Ett torn med gemensam minus kan inte kopplas direkt till kortet. Det behöver en extra 4-kanals relämodul.
+
+**Summern** sitter inte i signaltornet. Koppla dess plus (röd) till `PTFIX #2` och minus (svart) till `DO8`. Den måste vara **aktiv**, alltså ljuda så fort den får 12 V. En passiv summer ger bara ett klick.
 
 ### Digitala ingångar
 
@@ -364,7 +369,7 @@ Knappen: ena polen → `PTFIX #2`, den andra → plint 16.
 | RS485 | `TX` 17, `RX` 18, `RTS` 21 | Reserv |
 | Temperaturgivare `DS18B20` | 1 (`IO1`) | 1-Wire |
 | RGB-lysdiod | 38 | WS2812, visar nätverk och larm inne i skåpet |
-| Kortets egen summer | 46 | Används inte, signaltornets summer används |
+| Kortets egen summer | 46 | Används inte, den separata summern på `DO8` används |
 | BOOT-knapp | 0 | – |
 | TF-kort | 45, 47, 48 | Används inte |
 
@@ -423,7 +428,7 @@ De här fungerar även om styrkortet har hängt sig.
 | Ingen kortslutning vid relähaveri | Slår båda reläerna på en relämodul till får båda motorledarna +12 V, och motorn stannar |
 | Säkringar | Egen säkring för varje ställdon, styrkortet och `PTFIX #2` |
 | Skyddsdioder | Skyddar reläkontakterna och nödstoppets kontakt mot spänningsspikar |
-| Skyddsjord | Skåp, dörr och båda nätaggregaten |
+| Skyddsjord | Monteringsplåten och båda nätaggregaten |
 
 ### Skydd i programmet
 
@@ -527,6 +532,8 @@ Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter
 
 - [ ] **Plintarnas märkning:** hitta `DICOM`, `DOCOM` och `DGND` på kortet. Namnen är hämtade från Waveshares systerkort med samma in- och utgångar och kan stå som `COM`.
 - [ ] **Signaltornet** har gemensam plus.
+- [ ] **Summern** är aktiv och för 12 V DC, med plus till `PTFIX #2` och minus till `DO8`.
+- [ ] **Skyddsjord:** monteringsplåten och DIN-skenorna har kontakt med `PE`.
 - [ ] **`IO1`:** bygeln för spänningen står på 3,3 V.
 - [ ] **Klämlisterna** ska reagera längs hela kanten, men inte påverkas av karmen innan givaren för stängd lucka har slagit till.
 - [ ] **M18-givarna** ska slå till innan ställdonets inbyggda ändstopp bryter. Annars larmar maxtiden varje gång.

@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="4. Signaltorn (DO5–DO8)" font-family="Arial,Helvetica,sans-serif">
-<title>4. Signaltorn (DO5–DO8)</title><desc>Utgångarna på Waveshare-kortet sluter lamporna och summern mot 0 V. Tornet har gemensam plus.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="4. Signaltorn och summer (DO5–DO8)" font-family="Arial,Helvetica,sans-serif">
+<title>4. Signaltorn och summer (DO5–DO8)</title><desc>Utgångarna på Waveshare-kortet sluter lamporna och den separata summern mot 0 V. Tornet har gemensam plus.</desc>
 <rect width="1200" height="540" fill="#fff"/>
-<text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">4. Signaltorn (DO5–DO8)</text>
+<text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">4. Signaltorn och summer (DO5–DO8)</text>
 <rect x="30" y="75" width="150" height="60" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="2"/>
 <text x="105.0" y="100.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #2</text>
 <text x="105.0" y="119.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">+12 V</text>
 <rect x="1020" y="75" width="150" height="60" rx="6" fill="#eceff1" stroke="#222" stroke-width="2"/>
 <text x="1095.0" y="100.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">PTFIX #1</text>
 <text x="1095.0" y="119.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">0 V</text>
-<rect x="300" y="75" width="200" height="345" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
+<rect x="300" y="75" width="200" height="262" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
+<rect x="300" y="348" width="200" height="64" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
 <text x="400" y="101" font-size="16" fill="#222" text-anchor="middle" font-weight="700">SIGNALTORN 12 V</text>
 <rect x="640" y="75" width="320" height="405" rx="6" fill="#ede7f6" stroke="#6a1b9a" stroke-width="2"/>
 <text x="800" y="101" font-size="16" fill="#222" text-anchor="middle" font-weight="700">WAVESHARE</text>
@@ -52,7 +53,9 @@
 <polyline points="320,380 350,380" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="375,380 640,380" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="368" cy="380" r="18" fill="#90a4ae" stroke="#222" stroke-width="2"/>
-<text x="395" y="371" font-size="15" fill="#222" text-anchor="start" font-weight="700">Summer</text>
+<text x="395" y="371" font-size="15" fill="#222" text-anchor="start" font-weight="700">Summer 12 V</text>
+<text x="345" y="370" font-size="16" fill="#d32f2f" text-anchor="middle" font-weight="700">+</text>
+<text x="395" y="401" font-size="16" fill="#222" text-anchor="middle" font-weight="700">−</text>
 <polyline points="640,380 750,380 820,354" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="750" cy="380" r="5" fill="#222"/>
 <circle cx="828" cy="380" r="5" fill="#222"/>

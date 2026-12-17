@@ -6,7 +6,7 @@
 <text x="155.0" y="271.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">230 V AC in</text>
 <text x="155.0" y="290.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">L → plint 1</text>
 <text x="155.0" y="309.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">N → plint 2</text>
-<text x="155.0" y="328.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">PE → skyddsjordskruv</text>
+<text x="155.0" y="328.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">PE → monteringsplåten</text>
 <polyline points="250,295 350,295 350,150 380,150" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="350,295 350,430" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
 <path d="M350,430 H357 a8,8 0 0 1 16,0 H380" fill="none" stroke="#795548" stroke-width="3"/>

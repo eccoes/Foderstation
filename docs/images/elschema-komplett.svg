@@ -7,12 +7,14 @@
 <rect x="15" y="715" width="1870" height="245" rx="10" fill="#fcfcfd" stroke="#cfd8dc" stroke-width="2"/>
 <text x="32" y="742" font-size="19" fill="#222" text-anchor="start" font-weight="700">B. Nödstoppskrets</text>
 <rect x="15" y="975" width="1870" height="640" rx="10" fill="#fcfcfd" stroke="#cfd8dc" stroke-width="2"/>
-<text x="32" y="1002" font-size="19" fill="#222" text-anchor="start" font-weight="700">C. Styrkort, givare och signaltorn</text>
+<text x="32" y="1002" font-size="19" fill="#222" text-anchor="start" font-weight="700">C. Styrkort, givare, signaltorn och summer</text>
 <rect x="32" y="310" width="128" height="140" rx="6" fill="#fff3e0" stroke="#795548" stroke-width="2"/>
 <text x="96" y="333" font-size="17" fill="#222" text-anchor="middle" font-weight="700">230 V AC</text>
 <text x="150" y="365" font-size="14" fill="#222" text-anchor="end" font-weight="400">Plint 1: L</text>
 <text x="150" y="397" font-size="14" fill="#222" text-anchor="end" font-weight="400">Plint 2: N</text>
 <text x="150" y="429" font-size="14" fill="#222" text-anchor="end" font-weight="400">Jord: PE</text>
+<text x="96" y="472" font-size="13" fill="#222" text-anchor="middle" font-weight="400">PE även till</text>
+<text x="96" y="489" font-size="13" fill="#222" text-anchor="middle" font-weight="400">monteringsplåten</text>
 <polyline points="160,360 176,360" fill="none" stroke="#795548" stroke-width="3" stroke-linejoin="round"/>
 <path d="M160,392 H170 a6,6 0 0 1 12,0 H192" fill="none" stroke="#1565c0" stroke-width="3"/>
 <path d="M160,424 H170 a6,6 0 0 1 12,0 H186 a6,6 0 0 1 12,0 H208" fill="none" stroke="#2e7d32" stroke-width="3"/>
@@ -431,7 +433,11 @@
 <polyline points="1130,1190 1290,1190" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="1290" y="1176" width="270" height="28" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="1425.0" y="1195.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Relämodul 2 IN2: stäng lucka 2</text>
-<rect x="1290" y="1214" width="270" height="138" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
+<rect x="1290" y="1214" width="270" height="102" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
+<rect x="1290" y="1319" width="270" height="31" rx="6" fill="#fafafa" stroke="#455a64" stroke-width="2"/>
+<text x="1500" y="1339" font-size="13" fill="#222" text-anchor="middle" font-weight="400">separat, 12 V</text>
+<polyline points="1560,1334 1590,1334 1590,1283.0" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1590" cy="1283.0" r="5" fill="#d32f2f"/>
 <text x="1500" y="1279.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">SIGNALTORN</text>
 <text x="1500" y="1297.0" font-size="13" fill="#222" text-anchor="middle" font-weight="400">12 V</text>
 <polyline points="1130,1232 1310,1232" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
