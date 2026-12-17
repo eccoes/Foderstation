@@ -103,30 +103,30 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 
 ## 3. Komponentlista
 
-| Antal | Komponent | Roll | Bästa pris |
-| :--- | :--- | :--- | :--- |
-| 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar | https://www.electrokit.com/en/io-module-insulated-8-channel-esp32-s3-poe |
-| 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning | https://www.electrokit.com/en/power-supply-12v-10a-120w-din-rail |
-| 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Amazon.se](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1)|
-| 3 | 12 V 2-kanals relämodul med optokopplare och H/L-bygel, kontakter för 10 A vid 30 V DC (2 NO + 2 NC) | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`) | https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1 |
-| 1 | Säkring 2 A med hållare | Waveshare `DC+` | https://www.electrokit.com/sakringsbox-6x-midi-flatsakring |
-| 1 | Säkring 4 A med hållare | `PTFIX #2` | Samma som ovan|
-| 1 | Säkring 8 A med hållare | `Ställdon 1` | Samma som ovan|
-| 1 | Säkring 8 A med hållare | `Ställdon 2` | Samma som ovan|
-| 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | https://www.amazon.se/Heschen-skylt-n%C3%B6dstopp-brytare-tryckknappsbrytare/dp/B07LFXB8PF |
-| 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet | https://www.electrokit.com/en/1.5ke18ca-do-201-18v-1500w-spanningsskydd |
-| 2 | Kopplingsdosa IP65 med kabelförskruvningar | En vid varje ställdon, för skarven och skyddsdioden | Jula, Amazon eller elbutik|
-| 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden | Jula, Amazon eller elbutik |
-| 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall | |
-| 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | https://www.amazon.se/gp/product/B0FL26D46R/ref=ewc_pr_img_8?smid=A2L143SDRGNA5W&th=1 |
-| 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa | https://www.amazon.se/gp/product/B0DFWKT2BX/ref=ewc_pr_img_7?smid=A25T7FJPFAUWB&th=1 |
-| 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används | https://www.amazon.se/Aideepen-temperatursensor-vattent%C3%A4t-rostfritt-kompatibel/dp/B0D22TFS1D |
-| 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | https://www.electrokit.com/motstand-metallfilm-0.6w-54.7ohm-4r7 |
-| 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor | https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1 |
-| 16 | Genomgångsplintar (DIN) | Plint 1–16 | https://www.amazon.se/gp/product/B0FQ5PZCHJ/ref=ewc_pr_img_16?smid=AP2ADWN0IMM69&psc=1 |
-| 1 | Återfjädrande tryckknapp (NO), väderskyddad | Påfyllningsläge och kvittering, på skåpets utsida | https://www.amazon.se/gp/product/B083K2821B/ref=ewc_pr_img_2?smid=A1DBC97EH2O973&th=1 |
-| 1 | Wi-Fi-antenn (SMA), vid behov med förlängningskabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall | https://www.amazon.se/gp/product/B0H1QZFXJB/ref=ewc_pr_img_4?smid=A3JCA5SA5BHFK7&psc=1 |
-| 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil | https://www.amazon.se/gp/product/B0DWN2F3WC/ref=ewc_pr_img_18?smid=A2VH3FOVFHH3FB&psc=1 |
+| Antal | Komponent | Roll | Länk | Bästa pris
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar | https://www.electrokit.com/en/io-module-insulated-8-channel-esp32-s3-poe ||
+| 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning | https://www.electrokit.com/en/power-supply-12v-10a-120w-din-rail ||
+| 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Amazon.se](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1)||
+| 3 | 12 V 2-kanals relämodul med optokopplare och H/L-bygel, kontakter för 10 A vid 30 V DC (2 NO + 2 NC) | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`) | https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1 ||
+| 1 | Säkring 2 A med hållare | Waveshare `DC+` | https://www.electrokit.com/sakringsbox-6x-midi-flatsakring ||
+| 1 | Säkring 4 A med hållare | `PTFIX #2` | Samma som ovan||
+| 1 | Säkring 8 A med hållare | `Ställdon 1` | Samma som ovan||
+| 1 | Säkring 8 A med hållare | `Ställdon 2` | Samma som ovan||
+| 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | https://www.amazon.se/Heschen-skylt-n%C3%B6dstopp-brytare-tryckknappsbrytare/dp/B07LFXB8PF ||
+| 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet | https://www.electrokit.com/en/1.5ke18ca-do-201-18v-1500w-spanningsskydd ||
+| 2 | Kopplingsdosa IP65 med kabelförskruvningar | En vid varje ställdon, för skarven och skyddsdioden | Jula, Amazon eller elbutik||
+| 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden | Jula, Amazon eller elbutik ||
+| 4 | Heschen M18 induktiv givare `LJ18A3-5-Z/BY` (PNP NO, 5 mm) | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall | || 
+| 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | https://www.amazon.se/gp/product/B0FL26D46R/ref=ewc_pr_img_8?smid=A2L143SDRGNA5W&th=1 ||
+| 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa | https://www.amazon.se/gp/product/B0DFWKT2BX/ref=ewc_pr_img_7?smid=A25T7FJPFAUWB&th=1 ||
+| 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används | https://www.amazon.se/Aideepen-temperatursensor-vattent%C3%A4t-rostfritt-kompatibel/dp/B0D22TFS1D ||
+| 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | https://www.electrokit.com/motstand-metallfilm-0.6w-54.7ohm-4r7 ||
+| 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor | https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1 ||
+| 16 | Genomgångsplintar (DIN) | Plint 1–16 | https://www.amazon.se/gp/product/B0FQ5PZCHJ/ref=ewc_pr_img_16?smid=AP2ADWN0IMM69&psc=1 ||
+| 1 | Återfjädrande tryckknapp (NO), väderskyddad | Påfyllningsläge och kvittering, på skåpets utsida | https://www.amazon.se/gp/product/B083K2821B/ref=ewc_pr_img_2?smid=A1DBC97EH2O973&th=1 ||
+| 1 | Wi-Fi-antenn (SMA), vid behov med förlängningskabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall | https://www.amazon.se/gp/product/B0H1QZFXJB/ref=ewc_pr_img_4?smid=A3JCA5SA5BHFK7&psc=1 ||
+| 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil | https://www.amazon.se/gp/product/B0DWN2F3WC/ref=ewc_pr_img_18?smid=A2VH3FOVFHH3FB&psc=1 ||
 
 ---
 
