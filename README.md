@@ -104,7 +104,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 ## 3. Komponentlista
 
 | Antal | Komponent | Roll | Bästa pris |
-| :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- |
 | 1 | Waveshare `ESP32-S3-POE-ETH-8DI-8DO` | Styrkort: Ethernet/PoE, 8 ingångar, 8 transistorutgångar | (https://www.electrokit.com/en/io-module-insulated-8-channel-esp32-s3-poe) |
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning | |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | |
