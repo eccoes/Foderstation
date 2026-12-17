@@ -109,10 +109,10 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 2 | Mean Well `NDR-120-12` (12 V, 10 A, 120 W) | PSU 1: ställdon 1 + styrkort. PSU 2: ställdon 2 + sensorer/styrning | https://www.electrokit.com/en/power-supply-12v-10a-120w-din-rail | 379:- | 758 kr |
 | 2 | VEVOR linjärt ställdon 12 V DC, 3000 N, 500 mm, 5 mm/s | Lucka 1 och 2. Drar under 6 A, körtid ca 100 s enligt datablad, mäts på plats | [Amazon.se](https://www.amazon.se/gp/product/B0DJVZ829D/ref=ox_sc_act_title_17?smid=ANU9KP01APNAG&psc=1) | 250:- | 500 kr |
 | 3 | 12 V 2-kanals relämodul med optokopplare och H/L-bygel, kontakter för 10 A vid 30 V DC (2 NO + 2 NC) | 2 st vänder polariteten till ställdonen (bygel på `L`). **1 st är nödstoppsrelä** (bygel på `H`) | https://www.amazon.se/gp/product/B0D8NRRHK5/ref=ox_sc_act_title_1?smid=A17GKGMDXTQ2B0&psc=1 | 240:- (förp.) | 240 kr |
-| 1 | Säkring 2 A med hållare | Waveshare `DC+` | https://www.electrokit.com/sakringsbox-6x-midi-flatsakring | 89:- | 89 kr |
-| 1 | Säkring 4 A med hållare | `PTFIX #2` | Samma som ovan |  | ingår |
-| 1 | Säkring 8 A med hållare | `Ställdon 1` | Samma som ovan |  | ingår |
-| 1 | Säkring 8 A med hållare | `Ställdon 2` | Samma som ovan |  | ingår |
+| 1 | Säkringsbox + flatsäkring 2 A (ATO) | Waveshare `DC+` | https://www.electrokit.com/sakringsbox-6x-midi-flatsakring | 89:- | 89 kr |
+| 1 | Flatsäkring 4 A (ATO) | `PTFIX #2` | Samma som ovan |  | ingår |
+| 1 | Flatsäkring 7,5 A (ATO) | `F1`: ställdon 1 | Samma som ovan |  | ingår |
+| 1 | Flatsäkring 7,5 A (ATO) | `F2`: ställdon 2 | Samma som ovan |  | ingår |
 | 1 | Nödstopp (NO/NC) | Bryter `+12V_SAFE` med NC-kontakten. Flera nödstopp seriekopplas | https://www.amazon.se/Heschen-skylt-n%C3%B6dstopp-brytare-tryckknappsbrytare/dp/B07LFXB8PF | 165:- | 165 kr |
 | 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet | https://www.electrokit.com/en/1.5ke18ca-do-201-18v-1500w-spanningsskydd | 6:- | 18 kr |
 | 2 | Kopplingsdosa IP65 med kabelförskruvningar | En vid varje ställdon, för skarven och skyddsdioden | Jula, Amazon eller elbutik |  | – |
@@ -156,9 +156,9 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 
 | Från | Via | Till | Area |
 | :--- | :--- | :--- | :--- |
-| PSU 1 `+V` | `F1` 10 A → nödstoppsrelä kanal 1 (`COM` → `NO`) | Relämodul 1: `R1 NO` + `R2 NO` | 2,5 mm² |
+| PSU 1 `+V` | `F1` 7,5 A → nödstoppsrelä kanal 1 (`COM` → `NO`) | Relämodul 1: `R1 NO` + `R2 NO` | 2,5 mm² |
 | PSU 1 `+V` | Säkring 2 A | Waveshare `DC+` | 0,75 mm² |
-| PSU 2 `+V` | `F2` 10 A → nödstoppsrelä kanal 2 (`COM` → `NO`) | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
+| PSU 2 `+V` | `F2` 7,5 A → nödstoppsrelä kanal 2 (`COM` → `NO`) | Relämodul 2: `R1 NO` + `R2 NO` | 2,5 mm² |
 | PSU 2 `+V` | Säkring 4 A | `PTFIX #2` | 1,5 mm² |
 | PSU 1 `-V` och PSU 2 `-V` | – | `PTFIX #1` | 2,5 mm² |
 | Waveshare `DC-` | – | `PTFIX #1` | 0,75 mm² |
@@ -166,9 +166,10 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 | `PTFIX #2` | – | Waveshare `DOCOM` | 0,75 mm² |
 
 * **Inställning:** PSU 1 = 12,0 V. PSU 2 = 12,8 V, vilket ger sensorerna marginal när motorn startar. `V ADJ` går från 12 till 14 V.
-* **`F1` och `F2` är polära.** Anslut matningen från nätaggregatet på sidan märkt `+`.
-* **Placera 2 A- och 4 A-säkringarna nära nätaggregatet**, så att den tunna kabeln skyddas i hela sin längd.
-* **Överlast:** Nätaggregatet begränsar strömmen till cirka 10,5–13 A. `F1` och `F2` löser därför långsamt eller inte alls vid kortslutning på 12 V-sidan.
+* **Säkringsboxen:** alla fyra säkringarna sitter i samma box, men varje säkring har egna anslutningar. Bygla inte ihop matningarna: `F1` och 2 A matas från PSU 1, `F2` och 4 A från PSU 2. Använd isolerade kabelskor för flatstift 6,3 mm.
+* **Placera säkringsboxen nära nätaggregaten** och använd 2,5 mm² fram till boxen, så att den tunnare kabeln är skyddad i hela sin längd.
+* **Byt aldrig till en större säkring än den som står här.** Löser en säkring ut igen finns det ett fel.
+* **Överlast:** Nätaggregatet begränsar strömmen till cirka 10,5–13 A. Vid kortslutning kan det därför ta en stund innan `F1` eller `F2` löser ut.
 * **Mata kortet på ett sätt.** Schemat använder `DC+`/`DC-`. Anslut då nätverket till en port utan PoE.
 
 ---
@@ -214,7 +215,7 @@ Nödstoppsreläet är en likadan relämodul som de två som styr ställdonen. Sj
 * **Håll kanalerna åtskilda på kontaktsidan.** De matas från var sitt nätaggregat och får inte byglas.
 
 > [!WARNING]
-> Svarar inte styrkortet när du har tryckt in nödstoppet: slå från `F1` och `F2` innan du återställer det. Reläet drar igen så fort nödstoppet släpps, och det är styrkortet som ser till att luckorna står still tills larmet är kvitterat.
+> Svarar inte styrkortet när du har tryckt in nödstoppet: dra ur säkringarna `F1` och `F2` innan du återställer det. Reläet drar igen så fort nödstoppet släpps, och det är styrkortet som ser till att luckorna står still tills larmet är kvitterat.
 
 ### Skyddsdiod för nödstoppet
 
@@ -400,7 +401,7 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 ### Förbered
 
 1. Lägg in programmet via USB-C innan kortet kopplas in i skåpet, se [Kom igång](esphome/README.md#kom-igång). Låt **Schema aktivt** vara avstängt.
-2. Slå **från** `F1` och `F2`. Kontrollera att skyddsdioderna i dosorna är märkta `1.5KE18CA`.
+2. Låt säkringarna `F1` och `F2` vara **urdragna**. Sätt i 2 A och 4 A. Kontrollera att skyddsdioderna i dosorna är märkta `1.5KE18CA`.
 3. Slå på 230 V. Ställ in PSU 1 på 12,0 V och PSU 2 på 12,8 V.
 4. Mät plint 7 mot `PTFIX #1`: cirka 12,8 V i drift och 0 V med intryckt nödstopp.
 5. Anslut nätverket och lägg till automaten och dess [egna sida](esphome/README.md#egen-sida-i-home-assistant) i Home Assistant.
@@ -417,8 +418,8 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 
 Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter steg 8.
 
-11. Slå på `F1` och `F2` utan att köra något. Mät mot `PTFIX #1` på `R1 NO` på båda relämodulerna: cirka 12 V i drift och 0 V med intryckt nödstopp. Slå sedan från båda, återställ nödstoppet och kvittera.
-12. Slå på `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, slå från `F1` och byt plats på ställdonets två ledare på plint 3–4 (plint 5–6 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
+11. Sätt i `F1` och `F2` med nödstoppet intryckt. Återställ nödstoppet men kör inget. Mät mot `PTFIX #1` på `R1 NO` på båda relämodulerna: cirka 12 V i drift och 0 V med intryckt nödstopp. Dra sedan ur båda med nödstoppet intryckt, återställ det och kvittera.
+12. Sätt i `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, dra ur `F1` och byt plats på ställdonets två ledare på plint 3–4 (plint 5–6 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
 13. Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**.
 14. Tryck på nödstoppet under gång, åt båda hållen.
 15. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska rött tändas.

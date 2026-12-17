@@ -11,7 +11,7 @@
 <polyline points="375,150 540,150" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
 <rect x="200" y="125" width="70" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="235.0" y="145.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">F1</text>
-<text x="235.0" y="164.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">10 A</text>
+<text x="235.0" y="164.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">7,5 A</text>
 <rect x="290" y="85" width="112" height="150" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="2"/>
 <text x="346" y="104" font-size="12" fill="#222" text-anchor="middle" font-weight="700">NÖDSTOPPS-</text>
 <text x="346" y="119" font-size="12" fill="#222" text-anchor="middle" font-weight="700">RELÄ, kanal 1</text>
