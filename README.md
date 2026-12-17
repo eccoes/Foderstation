@@ -124,10 +124,10 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | https://www.electrokit.com/motstand-metallfilm-0.6w-14.7kohm-4k7 | 1:- | 1 kr |
 | 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor | https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1 | 126:- | 254:- |
 | 16 | Genomgångsplintar (DIN) | Plint 1–16 | https://www.amazon.se/gp/product/B0FQ5PZCHJ/ref=ewc_pr_img_16?smid=AP2ADWN0IMM69&psc=1 | 155:- (förp.) | 155 kr |
-| 1 | Återfjädrande tryckknapp (NO), väderskyddad | Påfyllningsläge och kvittering, på skåpets utsida | https://www.amazon.se/gp/product/B083K2821B/ref=ewc_pr_img_2?smid=A1DBC97EH2O973&th=1 | 100:- | 100 kr |
+| 1 | Gebildet 22mm Rostfritt Stål Momentan Tryckknapp 12V-24V LED 1NO1NC SPDT | Påfyllningsläge och kvittering, på skåpets utsida | https://www.amazon.se/gp/product/B0CKS9X3RK | 109:- | 109 kr |
 | 1 | Wi-Fi-antenn (SMA), vid behov med förlängningskabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall | https://www.amazon.se/gp/product/B0H1QZFXJB/ref=ewc_pr_img_4?smid=A3JCA5SA5BHFK7&psc=1 | 200:- | 200 kr |
 | 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil | https://www.amazon.se/gp/product/B0DWN2F3WC/ref=ewc_pr_img_18?smid=A2VH3FOVFHH3FB&psc=1 | 635:- | 635 kr |
-| | **Totalt** | | | | **4 481 kr** |
+| | **Totalt** | | | | **4 490 kr** |
 
 `(förp.)` betyder att priset räknas för hela förpackningen, övriga priser är per styck. Frakt ingår inte.
 
