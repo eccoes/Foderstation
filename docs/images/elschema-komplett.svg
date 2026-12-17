@@ -140,7 +140,7 @@
 <text x="1672" y="239.5" font-size="15" fill="#222" text-anchor="start" font-weight="400">Lucka 1</text>
 <rect x="240" y="410" width="150" height="220" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
 <text x="315" y="434" font-size="18" fill="#222" text-anchor="middle" font-weight="700">PSU 2</text>
-<text x="330" y="494" font-size="17" fill="#222" text-anchor="middle" font-weight="400">12,8 V</text>
+<text x="330" y="494" font-size="17" fill="#222" text-anchor="middle" font-weight="400">12,0 V</text>
 <text x="330" y="514" font-size="12" fill="#222" text-anchor="middle" font-weight="400">NDR-120-12</text>
 <text x="248" y="545" font-size="13" fill="#222" text-anchor="start" font-weight="400">L</text>
 <text x="248" y="515" font-size="13" fill="#222" text-anchor="start" font-weight="400">N</text>

@@ -165,12 +165,24 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 | Waveshare `DGND` (utgångar) | – | `PTFIX #1` | 0,75 mm² |
 | `PTFIX #2` | – | Waveshare `DOCOM` | 0,75 mm² |
 
-* **Inställning:** PSU 1 = 12,0 V. PSU 2 = 12,8 V, vilket ger sensorerna marginal när motorn startar. `V ADJ` går från 12 till 14 V.
+* **Inställning:** båda nätaggregaten på 12,0 V. `V ADJ` går från 12 till 14 V.
+* **Om spänningen sjunker när en motor startar** (styrkortet startar om, givare blinkar till eller nödstoppslarm utan att någon tryckt): mät på `PTFIX #2` och Waveshare `DC+` under start. Skruva upp det nätaggregat det gäller till högst 13 V. Räcker det inte, använd ett eget nätaggregat till styrkort och givare enligt nedan.
 * **Säkringsboxen:** alla fyra säkringarna sitter i samma box, men varje säkring har egna anslutningar. Bygla inte ihop matningarna: `F1` och 2 A matas från PSU 1, `F2` och 4 A från PSU 2. Använd isolerade kabelskor för flatstift 6,3 mm.
 * **Placera säkringsboxen nära nätaggregaten** och använd 2,5 mm² fram till boxen, så att den tunnare kabeln är skyddad i hela sin längd.
 * **Byt aldrig till en större säkring än den som står här.** Löser en säkring ut igen finns det ett fel.
 * **Överlast:** Nätaggregatet begränsar strömmen till cirka 10,5–13 A. Vid kortslutning kan det därför ta en stund innan `F1` eller `F2` löser ut.
 * **Mata kortet på ett sätt.** Schemat använder `DC+`/`DC-`. Anslut då nätverket till en port utan PoE.
+
+### Eget nätaggregat till styrkort och givare (tillval)
+
+Ett tredje nätaggregat på 12 V gör att motorerna inte kan störa styrkortet och givarna. 5 A (60 W) räcker. Bara matningen till de två små säkringarna flyttas:
+
+| Säkring | Matas nu från | Flyttas till |
+| :--- | :--- | :--- |
+| 2 A (Waveshare `DC+`) | PSU 1 `+V` | PSU 3 `+V` |
+| 4 A (`PTFIX #2`) | PSU 2 `+V` | PSU 3 `+V` |
+
+`-V` på PSU 3 kopplas till `PTFIX #1`, men `+V` får inte kopplas ihop med de andra nätaggregaten. `L`, `N` och `PE` kopplas som på de andra. `F1` och `F2` ändras inte.
 
 ---
 
@@ -455,8 +467,8 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 
 1. Lägg in programmet via USB-C innan kortet kopplas in i skåpet, se [Kom igång](esphome/README.md#kom-igång). Låt **Schema aktivt** vara avstängt.
 2. Låt säkringarna `F1` och `F2` vara **urdragna**. Sätt i 2 A och 4 A. Kontrollera att skyddsdioderna i dosorna är märkta `1.5KE18CA`.
-3. Slå på 230 V. Ställ in PSU 1 på 12,0 V och PSU 2 på 12,8 V.
-4. Mät plint 7 mot `PTFIX #1`: cirka 12,8 V i drift och 0 V med intryckt nödstopp.
+3. Slå på 230 V. Ställ in båda nätaggregaten på 12,0 V.
+4. Mät plint 7 mot `PTFIX #1`: cirka 12 V i drift och 0 V med intryckt nödstopp.
 5. Anslut nätverket och lägg till automaten och dess [egna sida](esphome/README.md#egen-sida-i-home-assistant) i Home Assistant.
 
 ### Testa utan motorström
