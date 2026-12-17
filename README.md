@@ -4,7 +4,7 @@ Foderautomat med två luckor som öppnas och stängs efter ett schema. Schemat v
 
 ## Målbild
 
-[![Målbild: foderstation 1500 × 1500 mm med snedtak och två skjutluckor på insidan av väggarna](docs/images/malbild-foderstation.png)](docs/images/malbild-foderstation.png)
+[![Målbild: foderstation 1500 × 1500 mm med snedtak, två skjutluckor på insidan av väggarna och inlastningslucka](docs/images/malbild-foderstation.png)](docs/images/malbild-foderstation.png)
 
 ## Så fungerar den
 
