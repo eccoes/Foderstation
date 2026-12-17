@@ -155,10 +155,6 @@ int main() {
   test("sitter något kvar i fem minuter blir det larm", [&] {
     Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(290); KOLLA(!(m.s.ljus().rod != Styrning::AV)); m.kor(15); KOLLA((m.s.ljus().rod != Styrning::AV));
   });
-  test("strömavbrott mellan försöken: räknaren finns kvar", [&] {
-    Sim m; m.kor(STANGER); m.fri[0] = false; m.kor(2); m.omstart(60); KOLLA(m.s.lucka[0].klamningar() == 1);
-    m.fri[0] = true; m.kor(150); KOLLA(m.pos[0] < .001 && (m.s.ljus().gron != Styrning::AV));
-  });
   test("klämlist påverkad före stängning: väntar, larmar efter fem minuter", [] {
     Sim m; m.kor(1300); m.fri[0] = false; m.kor(200); KOLLA(!m.s.larm() && m.pos[0] > .999);
     m.fri[0] = true; m.kor(150); KOLLA(m.pos[0] < .001);
@@ -185,11 +181,42 @@ int main() {
     m.omstart(5); m.kor(1100); m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); KOLLA(!m.s.lucka[0].i_rorelse());
     m.kor(120); m.s.lucka[0].manuell_stang(m.ms, m.ep(), m.s.c, true); KOLLA(m.s.lucka[0].i_rorelse());
   });
-  test("strömavbrott under utfodring: luckan stängs ändå", [] {
+  test("strömavbrott mitt i en rörelse: återupptas aldrig, larmar, kvittering startar inget", [&] {
+    auto prova = [](Sim m, double avbrott, bool stopp_forst) {
+      double p = m.pos[0]; KOLLA(p > .001 && p < .999);
+      if (stopp_forst) { m.stopp_ok = false; m.kor(1); m.stopp_ok = true; }
+      m.omstart(avbrott); int n0 = m.starter[0], n1 = m.starter[1];
+      m.kor(1); KOLLA(m.s.lucka[0].larm == AVBRUTEN && m.s.ljus().rod == Styrning::FAST);
+      m.kor(3600); KOLLA(m.starter[0] == n0 && m.pos[0] == p);
+      KOLLA(m.s.kvittera()); m.kor(1800); KOLLA(m.starter[0] == n0 && m.starter[1] == n1 && m.pos[0] == p);
+      m.s.stang(0, m.ms, m.ep()); m.kor(160); KOLLA(m.pos[0] < .001);  // går att stänga för hand efteråt
+    };
+    for (bool f : {false, true}) for (double t : {2.0, 120.0, 4 * 3600.0}) {
+      Sim o; o.kor(80); prova(o, t, f);                                   // under öppning
+      Sim c; c.kor(STANGER); prova(c, t, f);                              // under stängning
+      Sim k; k.kor(STANGER); k.fri[0] = k.fri[1] = false; k.kor(5); k.fri[0] = k.fri[1] = true; prova(k, t, f);  // under backning
+      Sim h; h.s.schema_pa = false; h.kor(1); for (int i : {0, 1}) h.s.oppna(i, h.ms, h.ep()); h.kor(60); prova(h, t, f);  // handkörd
+    }
+  });
+  test("strömavbrott i förvarningen: öppningen hoppas över", [] {
+    Sim m; m.kor(12); KOLLA(m.pos[0] < .001 && m.s.lucka[0].fas == SKA_OPPNA); m.omstart(5); m.kor(1800);
+    KOLLA(m.starter[0] == 0 && !m.s.larm());
+  });
+  test("strömavbrott med öppen lucka: stängs när ättiden är slut", [] {
     Sim m; m.kor(600); KOLLA(m.pos[0] > .999); m.stopp_ok = false; m.kor(1); m.stopp_ok = true;
     m.omstart(120); KOLLA(!m.s.larm()); m.kor(900); KOLLA(m.pos[0] < .001 && !m.s.larm());
-    Sim n; n.kor(80); n.omstart(5 * 3600 - 600); n.kor(300); KOLLA(n.pos[0] < .001);   // mitt i öppning, långt avbrott
     Sim o; o.kor(600); o.tid_ok = false; o.omstart(60); o.kor(1200 + 1200 + 200); KOLLA(o.pos[0] < .001);  // klockan borta
+  });
+  test("12 V blinkar till men kortet lever: nödstoppslarm, ingen rörelse", [] {
+    Sim m; m.kor(60); m.stopp_ok = false; m.steg(); m.stopp_ok = true; double p = m.pos[0]; m.kor(3600);
+    KOLLA(m.s.lucka[0].larm == NODSTOPP && std::fabs(m.pos[0] - p) < 1e-3);
+  });
+  test("kvittering startar aldrig en rörelse, oavsett larm och läge", [] {
+    for (int l = NODSTOPP; l <= AVBRUTEN; l++) for (double p : {0.0, .4, 1.0}) {
+      Sim m; m.klocka = 8 * 3600; m.pos[0] = m.pos[1] = p; m.kor(2);
+      for (auto &x : m.s.lucka) x.satt_larm((Larm) l, m.ms, m.ep(), m.s.c);
+      m.kor(1300); KOLLA(m.s.kvittera()); m.kor(3 * 3600); KOLLA(m.starter[0] == 0 && m.starter[1] == 0 && !m.s.larm());
+    }
   });
   test("omstart i viloläge startar ingen motor", [] {
     Sim m; m.kor(3600); int n = m.starter[0]; m.omstart(5); m.kor(600); KOLLA(m.starter[0] == n);
@@ -206,7 +233,7 @@ int main() {
   test("avstängt schema, avstängd lucka, givarfel", [] {
     Sim m; m.s.schema_pa = false; m.kor(100); KOLLA(m.starter[0] == 0);
     Sim n; n.s.deltar[1] = false; n.kor(100); KOLLA(n.starter[0] == 1 && n.starter[1] == 0);
-    Styrning s; s.nodstopp_ok = true; s.ladda(Sparat{}, 0); s.lucka[0].in = {true, true, true};
+    Styrning s; s.nodstopp_ok = true; s.lucka[0].in = {true, true, true}; s.lucka[1].in = {false, true, true}; s.ladda(Sparat{}, 0);
     s.tick(100, 1, 1); s.tick(1200, 1, 1); KOLLA(s.lucka[0].larm == GIVARFEL);
   });
   test("fastfrusen lucka: ett nytt försök, sedan larm", [] {
@@ -240,7 +267,7 @@ int main() {
     n = m; n.pos[0] = .5; n.steg(); KOLLA(ar(n.s, S::AV, S::FAST, S::AV) && n.s.lucka[0].halvoppen());
     n = m; n.klocka = 23 * 3600; n.kor(2); KOLLA(ar(n.s, S::AV, S::AV, S::AV)); n.klocka = 6 * 3600; n.kor(1); KOLLA(ar(n.s, S::FAST, S::AV, S::AV));
     n.klocka = 2 * 3600; n.kor(1); n.s.nattdampning = false; KOLLA(ar(n.s, S::FAST, S::AV, S::AV));
-    S g; g.schema_pa = g.nodstopp_ok = true; g.ladda(Sparat{}, 0); g.lucka[0].in = {true, true, true}; g.lucka[1].in = {false, true, true};
+    S g; g.schema_pa = g.nodstopp_ok = true; g.lucka[0].in = {true, true, true}; g.lucka[1].in = {false, true, true}; g.ladda(Sparat{}, 0);
     g.tick(100, 1, 1); g.tick(1200, 1, 1); KOLLA(ar(g, S::AV, S::AV, S::BLINK));
     KOLLA(S::lyser(S::BLINK, 1000) && !S::lyser(S::BLINK, 1500) && S::lyser(S::FAST, 1500) && !S::lyser(S::AV, 0));
   });

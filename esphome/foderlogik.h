@@ -12,7 +12,7 @@
 
 namespace foder {
 
-enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL, SITTER_FAST };
+enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL, SITTER_FAST, AVBRUTEN };
 enum Fas : uint8_t { VILANDE = 0, SKA_OPPNA, OPPEN, SKA_STANGA };  // var i en utfodring luckan är
 enum Rorelse : uint8_t { STILLA = 0, FORVARNAR, KOR };
 
@@ -75,13 +75,19 @@ class Lucka {
   void ladda(const SparadLucka &s, uint32_t ms) {
     fas = (s.fas & 15) <= SKA_STANGA ? static_cast<Fas>(s.fas & 15) : VILANDE;
     klam_antal_ = fas == SKA_STANGA ? s.fas >> 4 : 0;
-    larm = s.larm <= SITTER_FAST ? static_cast<Larm>(s.larm) : INGET;
+    larm = s.larm <= AVBRUTEN ? static_cast<Larm>(s.larm) : INGET;
     stang_vid_ = s.stang_vid;
     vila_till_ = s.vila_till;
     attid_s_ = s.attid_s;
     oppen_ms_ = vantar_ms_ = klam_ms_ = fri_sedan_ms_ = larm_ms = ms;
-    if (larm != INGET)
+    // En avbruten rörelse återupptas aldrig. Står luckan mellan ändlägena blir det larm, oavsett vad
+    // som är sparat. En öppning som inte hunnit börja hoppas över. En öppen lucka stängs när ättiden är slut.
+    if (larm == INGET && !in.oppen && !in.stangd)
+      larm = AVBRUTEN;
+    if (larm != INGET || (fas == SKA_OPPNA && !in.oppen))
       fas = VILANDE;
+    if (fas == VILANDE)
+      klam_antal_ = 0;
   }
   SparadLucka spara() const { return {stang_vid_, vila_till_, attid_s_, static_cast<uint8_t>(fas | klam_antal_ << 4), larm}; }
 
@@ -696,6 +702,7 @@ class Styrning {
         return "Larm: något är i vägen för luckan";
       case MAXTID_OPPNA: return "Larm: öppnades inte i tid";
       case MAXTID_STANG: return "Larm: stängdes inte i tid";
+      case AVBRUTEN: return "Larm: rörelsen avbröts av strömavbrott eller omstart";
       case SITTER_FAST: return "Larm: luckan sitter fast";
       case GIVARFEL: return "Larm: givarfel, öppen och stängd samtidigt";
       default: break;

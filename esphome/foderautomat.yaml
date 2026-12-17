@@ -408,8 +408,21 @@ interval:
           }
           s.ha_ansluten = api::global_api_server->is_connected(true);
           s.tick(ms, ep, nu.is_valid() ? nu.hour * 60 + nu.minute : -1);
+          // Skriv till flash direkt när något ändras. Annars dröjer det upp till en minut, och då kan
+          // kortet ha glömt att en lucka är öppen om strömmen försvinner.
+          // ESPHome för över globala värden till sparminnet en gång i sekunden, så vänta in det först.
+          static bool skriv = false;
+          static uint32_t andrad = 0;
+          if (skriv && ms - andrad >= 1200) {
+            skriv = false;
+            global_preferences->sync();
+          }
           foder::Sparat nytt{};
-          if (s.spara(nytt, ms)) memcpy(id(sparat), &nytt, sizeof(nytt));
+          if (s.spara(nytt, ms) && memcmp(id(sparat), &nytt, sizeof(nytt)) != 0) {
+            memcpy(id(sparat), &nytt, sizeof(nytt));
+            skriv = true;
+            andrad = ms;
+          }
 
           auto satt = [](switch_::Switch *r, bool pa) {
             if (r->state != pa) { if (pa) r->turn_on(); else r->turn_off(); }

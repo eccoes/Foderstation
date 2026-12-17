@@ -396,7 +396,8 @@ De här fungerar även om styrkortet har hängt sig.
 | :--- | :--- |
 | Spärr | `DO1`/`DO2` och `DO3`/`DO4` kan aldrig vara på samtidigt. Spärren finns både i styrlogiken och i ESPHome |
 | Vändpaus | Motorn är strömlös i minst 1 sekund innan den får gå åt andra hållet, även när den backar efter klämning |
-| Uppstart | Alla utgångar är av. En påbörjad utfodring avslutas, annars rör sig ingen lucka |
+| Uppstart | Alla utgångar är av. En avbruten rörelse återupptas aldrig, se [Strömavbrott](#strömavbrott) |
+| Kvittering | Tar bara bort larmet. Den startar aldrig en rörelse |
 | Förvarning | Gult blinkar i 5 sekunder före varje rörelse, utom vid öppning efter klämning |
 | Ändlägen | `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd |
 | Klämlist | `DI5`/`DI6` stoppar luckan vid stängning. Den backar i 10 sekunder och försöker igen när listen är fri, andra gången tidigast efter en minut. Tredje gången blir det larm, liksom om listen är påverkad i 5 minuter i sträck. Luckan går inte att stänga så länge listen är påverkad |
@@ -411,6 +412,28 @@ De här fungerar även om styrkortet har hängt sig.
 | Utan nätverk | Schemat fortsätter. Kortet startar inte om för att nätverket eller Home Assistant saknas |
 | Trasig temperaturgivare | Senaste värdet används i 6 timmar, därefter reservtemperaturen |
 | Dubbel utfodring | Minst 2 timmar mellan två utfodringar |
+
+### Strömavbrott
+
+Försvinner 12 V stannar motorerna direkt. Det här händer när strömmen kommer tillbaka:
+
+| Luckan när strömmen försvann | När strömmen är tillbaka |
+| :--- | :--- |
+| Öppnades, stängdes eller backade | Står kvar där den är. Rött larm. Någon måste kvittera och sedan köra luckan för hand |
+| Skulle just börja öppnas | Förblir stängd. Utfodringen hoppas över |
+| Helt öppen under utfodring | Stängs när ättiden är slut, efter 5 sekunders förvarning. Har tiden redan gått ut stängs den direkt efter förvarningen |
+| Stängd | Inget händer. Nästa utfodring går enligt schemat |
+
+Läget avgörs av givarna när kortet startar, inte av vad som är sparat. Samma sak gäller om kortet startar om av någon annan orsak.
+
+| Det som försvinner | Vad som händer |
+| :--- | :--- |
+| 230 V eller båda nätaggregaten | Som tabellen ovan. Hinner kortet märka att 12 V försvinner innan det slocknar räknas det inte som nödstopp |
+| Bara PSU 1 eller 2 A-säkringen | Kortet slocknar, alla reläer i ställdonens moduler släpper och båda luckorna stannar. Därefter som tabellen ovan |
+| Bara PSU 2, 4 A-säkringen eller ett kort avbrott som kortet klarar | Nödstoppsreläet släpper och båda luckorna stannar. Kortet larmar för nödstopp och inget rör sig förrän någon kvitterar |
+| `F1` eller `F2` | Bara den luckan stannar. Larm när den inte når ändläget i tid |
+
+Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någon kör luckan eller att det blir dags för nästa utfodring enligt schemat.
 
 ### Det här skyddar inte säkerhetsfunktionerna mot
 
@@ -442,7 +465,7 @@ De här fungerar även om styrkortet har hängt sig.
 7. Testa signaltornet: nödstoppet ger rött och pip, knappen på skåpet ger fast gult. Lyser lamporna tvärtom är utgångarna inverterade åt fel håll i ESPHome.
 8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att både det och nödstoppsreläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 13.
 9. Återställ nödstoppet och kvittera. Nödstoppsreläet drar, men inget relä på relämodulerna får slå till.
-10. Starta om styrkortet. Inget relä på relämodulerna får slå till. Dra sedan ur nätverkskabeln: inom några minuter ska automaten vara tillbaka i Home Assistant via Wi-Fi.
+10. Starta om styrkortet med luckorna stängda. Inget relä på relämodulerna får slå till. Dra sedan ur nätverkskabeln: inom några minuter ska automaten vara tillbaka i Home Assistant via Wi-Fi.
 
 ### Testa med motor
 
@@ -451,7 +474,7 @@ Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter
 11. Sätt i `F1` och `F2` med nödstoppet intryckt. Återställ nödstoppet men kör inget. Mät mot `PTFIX #1` på `R1 NO` på båda relämodulerna: cirka 12 V i drift och 0 V med intryckt nödstopp. Dra sedan ur båda med nödstoppet intryckt, återställ det och kvittera.
 12. Sätt i `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, dra ur `F1` och byt plats på ställdonets två ledare på plint 3–4 (plint 5–6 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
 13. Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**.
-14. Tryck på nödstoppet under gång, åt båda hållen.
+14. Tryck på nödstoppet under gång, åt båda hållen. Bryt också 230 V under gång och slå på igen: luckan ska stå still med rött larm, även efter kvittering.
 15. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska rött tändas.
 
 ### Ta i drift

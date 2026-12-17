@@ -60,12 +60,13 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | Ändläget nås inte i tid | Luckan stannar och larmar |
 | Båda givarna på en lucka är på samtidigt | Luckan stannar, larm om givarfel |
 | Luckan står halvöppen utan att en utfodring pågår | Fast gult och notis. Den rör sig inte av sig själv |
-| Strömavbrott under utfodring | Luckan stängs när ättiden är slut |
+| Strömavbrott mitt i en rörelse | Luckan står kvar med rött larm. Kvittera och kör den för hand |
+| Strömavbrott med öppen lucka | Luckan stängs när ättiden är slut |
 | Strömavbrott vid utfodringstid | Den utfodringen hoppas över |
 
 Räkningen av klämningar börjar om när luckan har stängts helt. Samma sak gäller när du stänger luckan för hand.
 
-Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga nya utfodringar förrän larmet är kvitterat.
+Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga nya utfodringar förrän larmet är kvitterat. Kvitteringen startar aldrig någon rörelse.
 
 ## Signaltorn
 
