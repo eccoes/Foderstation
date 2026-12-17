@@ -38,7 +38,7 @@ Programmet är testat i simulering men ännu inte på riktig hårdvara.
 6. [Ställdon och polvändning](#6-ställdon-och-polvändning)
 7. [Pinout för ESPHome](#7-pinout-för-esphome)
 8. [Plintplan](#8-plintplan)
-9. [Programmets skydd](#9-programmets-skydd)
+9. [Säkerhetsfunktioner](#9-säkerhetsfunktioner)
 10. [Driftsättning](#10-driftsättning)
 11. [Kontrollera innan inkoppling](#11-kontrollera-innan-inkoppling)
 
@@ -373,9 +373,24 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 
 ---
 
-## 9. Programmets skydd
+## 9. Säkerhetsfunktioner
 
-Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphome/README.md).
+Hur automaten används och vad den gör vid varje larm står i [bruksanvisningen](esphome/README.md#säkerhet).
+
+### Skydd i kopplingen
+
+De här fungerar även om styrkortet har hängt sig.
+
+| Skydd | Så fungerar det |
+| :--- | :--- |
+| Nödstoppsrelä | Bryter motorströmmen till båda ställdonen. Reläet är draget i normal drift, så ett kabelbrott eller förlorad matning stannar också motorerna |
+| Dubbelt brytande | Vid nödstopp släpper både nödstoppsreläet och ställdonens relämoduler |
+| Ingen kortslutning vid relähaveri | Slår båda reläerna på en relämodul till får båda motorledarna +12 V, och motorn stannar |
+| Säkringar | Egen säkring för varje ställdon, styrkortet och `PTFIX #2` |
+| Skyddsdioder | Skyddar reläkontakterna och nödstoppets kontakt mot spänningsspikar |
+| Skyddsjord | Skåp, dörr och båda nätaggregaten |
+
+### Skydd i programmet
 
 | Skydd | Så fungerar det |
 | :--- | :--- |
@@ -384,13 +399,27 @@ Allt nedan är inbyggt. Hur automaten används står i [bruksanvisningen](esphom
 | Uppstart | Alla utgångar är av. En påbörjad utfodring avslutas, annars rör sig ingen lucka |
 | Förvarning | Gult blinkar i 5 sekunder före varje rörelse, utom vid öppning efter klämning |
 | Ändlägen | `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd |
-| Klämlist | `DI5`/`DI6` stoppar luckan vid stängning. Den backar i 10 sekunder och försöker igen när listen är fri, andra gången tidigast efter en minut. Tredje gången blir det larm |
+| Klämlist | `DI5`/`DI6` stoppar luckan vid stängning. Den backar i 10 sekunder och försöker igen när listen är fri, andra gången tidigast efter en minut. Tredje gången blir det larm, liksom om listen är påverkad i 5 minuter i sträck. Luckan går inte att stänga så länge listen är påverkad |
 | Nödstopp | Motorströmmen bryts av nödstoppsreläet, utan hjälp av programmet. `DI7` stänger också av `DO1`–`DO4`. Inget rör sig igen förrän larmet är kvitterat |
 | Fastfrusen lucka | Har luckan inte lämnat ändläget inom 12 s stannar motorn. Ett nytt försök efter en minut, sedan larm |
 | Maximal körtid | 180 s tills de riktiga tiderna är uppmätta, därefter 15 % över den längsta. Sedan larm |
-| Givarfel | Larm om en lucka är öppen och stängd samtidigt |
+| Givarfel | Luckan stannar och larmar om den är öppen och stängd samtidigt |
+| Kabelbrott | Klämlister och nödstopp är kopplade så att ett kabelbrott räknas som påverkad klämlist respektive nödstopp |
 | Vila | 20 minuter efter varje öppning eller stängning. Nya försök efter klämning, fastfrysning eller påfyllning fortsätter samma rörelse och väntar inte |
 | Påfyllningsläge | Alla rörelser stoppas. Luckorna väntar 30 sekunder efter att läget har slagits av |
+| Uppdatering och omstart | Motorerna stängs av innan kortet uppdateras eller startar om |
+| Utan nätverk | Schemat fortsätter. Kortet startar inte om för att nätverket eller Home Assistant saknas |
+| Trasig temperaturgivare | Senaste värdet används i 6 timmar, därefter reservtemperaturen |
+| Dubbel utfodring | Minst 2 timmar mellan två utfodringar |
+
+### Det här skyddar inte säkerhetsfunktionerna mot
+
+* **Klämlisten går via styrkortet.** Har kortet hängt sig stoppar den inte luckan. Då är det nödstoppet som gäller.
+* **Klämlisten gäller bara vid stängning.** Den känner inte av något som kläms när luckan öppnas eller backar.
+* **Kabelbrott till en M18-givare** märks inte förrän luckan körs och ändläget uteblir.
+* **En kontakt som har bränt fast i nödstoppsreläet** märks bara vid [månadstestet](#testa-nödstoppet-varje-månad).
+* **Telefonlarmet** kräver att Home Assistant och internet fungerar.
+* Inget här är certifierat som personskydd.
 
 > [!WARNING]
 > Påfyllningsläget är bara mjukvara. Tryck in nödstoppet innan du sticker in händer eller armar vid luckan.
