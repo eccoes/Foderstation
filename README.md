@@ -121,17 +121,18 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 2 | `ME-8111` brytare (1NO + 1NC) | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | https://www.amazon.se/gp/product/B0FL26D46R/ref=ewc_pr_img_8?smid=A2L143SDRGNA5W&th=1 | 122:- (förp.) | 122 kr |
 | 1 | Signaltorn 12 V DC med **gemensam plus** (röd, gul, grön, summer) | Status och förvarning. Högst 500 mA per lampa | https://www.amazon.se/gp/product/B0DFWKT2BX/ref=ewc_pr_img_7?smid=A25T7FJPFAUWB&th=1 | 325:- | 325 kr |
 | 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används | https://www.amazon.se/temperatursensorer-vattent%C3%A4t-kompatibel-Raspberry-mikrokontroller/dp/B0GCK17F5T | 100:- | 100 kr |
+| 1 | Batteri `ML1220` (3 V, laddningsbart) | Håller styrkortets klocka igång vid strömavbrott. Inte `CR1220` | https://www.electrokit.com/en/battery-ml1220-3v-17mah-rechargeable | 49:- | 49 kr |
 | 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | https://www.electrokit.com/motstand-metallfilm-0.6w-14.7kohm-4k7 | 1:- | 1 kr |
-| 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor | https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1 | 126:- | 254:- |
+| 2 | Phoenix Contact `PTFIX 6/18X2,5-NS35A` | `PTFIX #1` = 0 V, `PTFIX #2` = +12 V styr/sensor | https://www.amazon.se/gp/product/B07VBMJRYN/ref=ox_sc_act_title_6?smid=ANU9KP01APNAG&psc=1 | 126:- | 252 kr |
 | 16 | Genomgångsplintar (DIN) | Plint 1–16 | https://www.amazon.se/gp/product/B0FQ5PZCHJ/ref=ewc_pr_img_16?smid=AP2ADWN0IMM69&psc=1 | 155:- (förp.) | 155 kr |
 | 1 | Gebildet 22mm Rostfritt Stål Momentan Tryckknapp 12V-24V LED 1NO1NC SPDT | Påfyllningsläge och kvittering, på skåpets utsida | https://www.amazon.se/gp/product/B0CKS9X3RK | 109:- | 109 kr |
 | 1 | Wi-Fi-antenn (SMA), vid behov med förlängningskabel | Reservnätverk. Ska sitta utanför skåpet om det är av metall | https://www.amazon.se/gp/product/B0H1QZFXJB/ref=ewc_pr_img_4?smid=A3JCA5SA5BHFK7&psc=1 | 200:- | 200 kr |
 | 1 | Elskåp IP65 400 × 600 × 200 mm | Med DIN-skenor, kabelkanaler, ändplattor, ändstöd och kondensventil | https://www.amazon.se/gp/product/B0DWN2F3WC/ref=ewc_pr_img_18?smid=A2VH3FOVFHH3FB&psc=1 | 635:- | 635 kr |
-| | **Totalt** | | | | **4 490 kr** |
+| | **Totalt** | | | | **5 437 kr** |
 
 `(förp.)` betyder att priset räknas för hela förpackningen, övriga priser är per styck. Frakt ingår inte.
 
-**Saknar pris och ingår inte i summan:** kopplingsdosor, WAGO-klämmor och `PTFIX`. Säkringsboxen säljs utan säkringar, så flatsäkringar och kabelskor (flatstift 6,3 mm) tillkommer. Det gör även kabel och ändhylsor.
+**Saknar pris och ingår inte i summan:** kopplingsdosor, WAGO-klämmor, kabel och ändhylsor. Säkringar och kabelskor (flatstift 6,3 mm) finns hemma.
 
 ---
 
