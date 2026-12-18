@@ -1,2 +1,4 @@
 esphome/secrets.yaml
 esphome/.esphome/
+__pycache__/
+.pytest_cache/
