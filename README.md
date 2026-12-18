@@ -22,11 +22,29 @@ Bilderna visar utseendet. **Måtten finns i ritningen:**
 * **Knapp på skåpet:** kort tryck pausar allt för påfyllning. Håll in 3 sekunder för att kvittera larm.
 * **Telefonlarm:** skickas till Android via Home Assistant.
 
+### Så ser det ut i Home Assistant
+
+**Översikt:** visar om allt fungerar och vad varje givare känner av.
+
+[![Översikten i Home Assistant](docs/images/ha-oversikt.png)](docs/images/ha-oversikt.png)
+
+**Schema:** tider, ättid och fri tillgång för varje temperatur.
+
+[![Schemasidan i Home Assistant](docs/images/ha-schema.png)](docs/images/ha-schema.png)
+
+**Styrning:** kör luckorna, mata nu, stoppa allt, påfyllningsläge och kvittera larm.
+
+[![Styrsidan i Home Assistant](docs/images/ha-styrning.png)](docs/images/ha-styrning.png)
+
+Bilderna visar exempelvärden. Så lägger du in sidorna: [Egna sidor i Home Assistant](esphome/README.md#egna-sidor-i-home-assistant).
+
+### Innehåll i mapparna
+
 | Mapp | Innehåll |
 | :--- | :--- |
 | [`esphome/`](esphome/README.md) | Programmet och bruksanvisningen: scheman, lampor, knapp, larm |
 | [`homeassistant/`](homeassistant) | Egen sida, larm och notiser till telefonen |
-| [`docs/images/`](docs/images) | Målbild, ritning och kopplingsscheman |
+| [`docs/images/`](docs/images) | Målbild, ritning, kopplingsscheman och bilder från Home Assistant |
 
 Programmet är testat i simulering men ännu inte på riktig hårdvara.
 

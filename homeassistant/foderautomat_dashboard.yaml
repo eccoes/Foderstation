@@ -294,6 +294,7 @@ views:
             name: Kvittera larm
       - type: entities
         title: Ljud och ljus
+        show_header_toggle: false
         entities:
           - entity: switch.foderautomat_summer
             name: Summer

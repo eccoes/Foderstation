@@ -58,6 +58,8 @@ Fri tillgång väljs per temperatur, eller med knappen **Fri tillgång vid alla 
 
 ![Översikten med testvärden](../docs/images/ha-oversikt.png)
 
+![Styrsidan med testvärden](../docs/images/ha-styrning.png)
+
 1. Kopiera [`foderschema-card.js`](../homeassistant/foderschema-card.js) till mappen `www` bredvid `configuration.yaml`, till exempel med tillägget File editor eller Samba. Skapa mappen om den saknas, och starta då om Home Assistant.
 2. Öppna **Inställningar → Instrumentpaneler → ⋮ → Resurser** och lägg till `/local/foderschema-card.js` som **JavaScript-modul**. Syns inte Resurser behöver du slå på avancerat läge i din profil.
 3. Skapa en ny instrumentpanel, öppna YAML-redigeraren för hela panelen och klistra in filen. Ersätt allt innehåll om du redan har en tidigare version.
