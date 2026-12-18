@@ -24,7 +24,7 @@ wifi:
 
 sensor:
   - platform: wifi_signal
-    id: wifi_signal
+    id: wifi_styrka
     name: "Wi-Fi signalstyrka"
     entity_category: diagnostic
     update_interval: 60s

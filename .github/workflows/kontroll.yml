@@ -70,7 +70,7 @@ jobs:
         run: |
           printf 'foder_api_nyckel: "%s"\nfoder_wifi_namn: test\nfoder_wifi_losenord: testtesttest\n' "$(openssl rand -base64 32)" > esphome/secrets.yaml
       - name: Kontrollera konfigurationen
-        run: esphome config esphome/foderautomat.yaml > /dev/null
+        run: esphome config esphome/foderautomat.yaml > /tmp/ut || { head -40 /tmp/ut; exit 1; }
       - name: Bygg för styrkortet
         run: esphome compile esphome/foderautomat.yaml
 

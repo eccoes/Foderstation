@@ -46,7 +46,7 @@ time:
     i2c_id: bussen
 
 sensor:
-  - id: !remove wifi_signal
+  - id: !remove wifi_styrka
   - id: !extend utetemperatur
     platform: template
     lambda: return -5.0f;
