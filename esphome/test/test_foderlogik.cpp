@@ -305,6 +305,15 @@ int main() {
     KOLLA(m.s.kvittera()); m.fast[0] = false; m.s.oppna(0, m.ms, m.ep()); m.kor(10); KOLLA(m.s.lucka[0].ut_oppna());  // ingen vila
     Sim s; s.kor(1300); s.fast[0] = true; s.kor(150); KOLLA(s.s.lucka[0].larm == SITTER_FAST && s.pos[0] > .999);
   });
+  test("fastfrusen, rensad, kvitterad: handkörning fungerar och larmet kommer inte tillbaka", [] {
+    Sim m; m.fast[0] = true; m.kor(110); KOLLA(m.s.lucka[0].larm == SITTER_FAST);
+    m.fast[0] = false; m.s.oppna(0, m.ms, m.ep()); m.kor(10); KOLLA(!m.s.lucka[0].i_rorelse() && m.s.lucka[0].meddelande.empty() == false);  // kräver kvittering
+    m.s.kvittera(); m.kor(60); KOLLA(!m.s.lucka[0].i_rorelse()); m.s.oppna(0, m.ms, m.ep()); m.kor(200); KOLLA(m.pos[0] > .999 && !m.s.larm());
+    m.kor(1300); m.s.stang(0, m.ms, m.ep()); m.kor(200); KOLLA(m.pos[0] < .001 && !m.s.larm());
+    Sim k; k.kor(1300); k.fast[0] = true; k.kor(150); KOLLA(k.s.lucka[0].larm == SITTER_FAST && k.pos[0] > .999);  // fast i öppet läge
+    k.fast[0] = false; k.s.kvittera(); k.s.stang(0, k.ms, k.ep()); k.kor(200); KOLLA(k.pos[0] < .001 && !k.s.larm());
+    Sim f; f.fast[0] = true; f.kor(110); f.s.kvittera(); f.s.oppna(0, f.ms, f.ep()); f.kor(19); KOLLA(f.s.lucka[0].larm == SITTER_FAST);  // fortfarande fast
+  });
   test("påfyllningsläge: allt stannar, fortsätter 30 s efter", [] {
     Sim m; m.kor(60); m.s.service = true; m.steg(); double p = m.pos[0]; KOLLA(!m.s.i_rorelse());
     m.kor(600); KOLLA(m.pos[0] == p && m.s.ljus().gul == Styrning::FAST && m.s.ljus().gron == Styrning::AV);

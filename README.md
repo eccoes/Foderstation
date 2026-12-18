@@ -110,8 +110,8 @@ Bilderna nedan visar samma koppling, en del i taget.
 | Digitala ingångar `DI1`–`DI8`, `DICOM`, `DGND` | Sensorer, klämlister, nödstopp och knapp |
 | Digitala utgångar `DO1`–`DO8`, `DOCOM`, `DGND` | Relämoduler, signaltorn och summer |
 | DC-matning 7–36 V | 12 V från PSU 1 via 2 A säkring |
-| Nätverksport (RJ45, PoE 802.3af) | Nätverk i första hand |
-| Antennkontakt (SMA) | Wi-Fi som reserv. Antennen måste sitta på |
+| Antennkontakt (SMA) | Wi-Fi, nätverk i första hand. Antennen måste sitta på |
+| Nätverksport (RJ45, PoE 802.3af) | Reserv. Kan lämnas tom |
 | USB-C | Första flashningen |
 | Stift/plint `IO1`, 3V3, GND | Temperaturgivare |
 | Batterihållare för RTC | Håller klockan igång vid strömavbrott. Bara laddningsbara 1220-celler (3–3,3 V), **inte CR1220** |
@@ -147,7 +147,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Signaltorn, industriellt LED-signalljus, 3 nivåer, DC 12 V/24 V, fast och blinkande | Status och förvarning. Ska ha **gemensam plus**, kontrollera vid leverans. Högst 500 mA per lampa. Summern är separat | [Länk](https://www.amazon.se/dp/B0C7PHPVZZ) | 386,22 kr | 386,22 kr |
 | 34 | SQLJYU 60 st plintar `PCT-211` för DIN-skena, 0,08–4 mm² | Plint 1–16 (16 st), `PTFIX #1` = 0 V (10 st) och `PTFIX #2` = +12 V (8 st), se nedan. 26 st i reserv | [Länk](https://www.amazon.se/dp/B0DJ2T3LDX) | 278,19 kr (förp.) | 278,19 kr |
 | 1 | Gebildet 22 mm rostfri momentan tryckknapp, 12–24 V LED, 1NO1NC, svart med grön LED | Påfyllningsläge och kvittering, på skåpets utsida | [Länk](https://www.amazon.se/dp/B0CKS9X3RK) | 109,99 kr | 109,99 kr |
-| 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Reservnätverk | [Länk](https://www.amazon.se/dp/B0H1QZFXJB) | 199,99 kr | 199,99 kr |
+| 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Wi-Fi, automatens nätverk i första hand | [Länk](https://www.amazon.se/dp/B0H1QZFXJB) | 199,99 kr | 199,99 kr |
 | 1 | BOXEXPERT fördelningsskåp för utomhusbruk, IP65, med regntak, 600 × 400 × 200 mm, grått | Kapsling | [Länk](https://www.amazon.se/dp/B0DN1QXWMR) | 952,95 kr | 952,95 kr |
 | 3 | Greluma 3 st DIN-skena 30 cm, aluminium, 35 × 7,5 mm | Montering i skåpet. Kapas vid behov | [Länk](https://www.amazon.se/dp/B0C3HCN1BS) | 81,90 kr (förp.) | 81,90 kr |
 | 1 | Lhbwhiz DIN-skenadapterset för kretskort, 20 st (10 uppsättningar) | Fäster relämodulerna på DIN-skenan | [Länk](https://www.amazon.se/dp/B0D52LKT74) | 114,61 kr (förp.) | 114,61 kr |
@@ -226,7 +226,7 @@ Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna
 * **Placera säkringsboxen nära nätaggregaten** och använd 2,5 mm² fram till boxen, så att den tunnare kabeln är skyddad i hela sin längd.
 * **Byt aldrig till en större säkring än den som står här.** Löser en säkring ut igen finns det ett fel.
 * **Överlast:** Nätaggregatet begränsar strömmen vid kortslutning. Det kan därför ta en stund innan `F1` eller `F2` löser ut.
-* **Mata kortet på ett sätt.** Schemat använder `DC+`/`DC-`. Anslut då nätverket till en port utan PoE.
+* **Mata kortet på ett sätt.** Schemat använder `DC+`/`DC-`. Använder du nätverksporten som reserv ska den gå till en port utan PoE.
 
 ### Eget nätaggregat till styrkort och givare (tillval)
 
@@ -533,7 +533,7 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 2. Låt säkringarna `F1` och `F2` vara **urdragna**. Sätt i 2 A och 4 A. Kontrollera att skyddsdioderna i dosorna är märkta `1.5KE18CA`.
 3. Slå på 230 V. Ställ in båda nätaggregaten på 12,0 V.
 4. Mät plint 7 mot `PTFIX #1`: cirka 12 V i drift och 0 V med intryckt nödstopp.
-5. Anslut nätverket och lägg till automaten och dess [egna sida](esphome/README.md#egen-sida-i-home-assistant) i Home Assistant.
+5. Skruva på antennen innan kortet får ström. Lägg till automaten och dess [egna sidor](esphome/README.md#egna-sidor-i-home-assistant) i Home Assistant. Kontrollera **Wi-Fi-signal** med skåpdörren stängd: −70 dBm eller närmare noll är bra.
 
 ### Testa utan motorström
 
@@ -541,7 +541,7 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 7. Testa signaltornet: nödstoppet ger rött och pip, knappen på skåpet ger fast gult. Lyser lamporna tvärtom är utgångarna inverterade åt fel håll i ESPHome.
 8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att både det och nödstoppsreläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 13.
 9. Återställ nödstoppet och kvittera. Nödstoppsreläet drar, men inget relä på relämodulerna får slå till.
-10. Starta om styrkortet med luckorna stängda. Inget relä på relämodulerna får slå till. Dra sedan ur nätverkskabeln: inom några minuter ska automaten vara tillbaka i Home Assistant via Wi-Fi.
+10. Starta om styrkortet med luckorna stängda. Inget relä på relämodulerna får slå till. Stäng sedan av Wi-Fi i routern några minuter: schemat ska fortsätta, och automaten ska komma tillbaka i Home Assistant av sig själv när Wi-Fi är på igen. Har du en nätverkskabel som reserv ska den ta över under tiden.
 
 ### Testa med motor
 

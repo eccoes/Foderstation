@@ -33,9 +33,9 @@ triggers:
     id: Lucka 2 står halvöppen och rör sig inte av sig själv.
   - trigger: state
     entity_id: sensor.foderautomat_natverk
-    to: Wi-Fi, kabeln saknas
+    to: Kabel, Wi-Fi saknas
     for: "00:05:00"
-    id: Nätverkskabeln har tappat kontakten. Automaten går på Wi-Fi.
+    id: Wi-Fi har tappat kontakten. Automaten går på nätverkskabeln.
   - trigger: template
     value_template: "{{ 'fri tillgång är pausad' in states('sensor.foderautomat_varningstext') }}"
     for: "00:10:00"

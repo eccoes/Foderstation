@@ -498,7 +498,7 @@
 <circle cx="1130" cy="1520" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <circle cx="1130" cy="1554" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <circle cx="1130" cy="1588" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
-<text x="945" y="1588" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Nätverk: RJ45 till switch utan PoE</text>
+<text x="945" y="1588" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Nätverk: Wi-Fi (RJ45 reserv)</text>
 <rect x="1625" y="1314" width="245" height="290" rx="6" fill="#fff" stroke="#455a64" stroke-width="2"/>
 <text x="1640" y="1338" font-size="16" fill="#222" text-anchor="start" font-weight="700">Så läser du schemat</text>
 <rect x="1640" y="1350" width="72" height="24" rx="12" fill="#d32f2f"/>

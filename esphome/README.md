@@ -5,7 +5,7 @@
 | `foderautomat.yaml` | Huvudfil: kortet, givare, knappar och signaltorn |
 | `paket/lucka.yaml` | En lucka, används två gånger |
 | `paket/schema.yaml` | Ett temperaturschema, används tio gånger (−25 till 20 °C) |
-| `paket/natverk.yaml` | Nätverkskabel och Wi-Fi |
+| `paket/natverk.yaml` | Wi-Fi, med nätverkskabel som reserv |
 | `paket/rgb.yaml` | Lysdioden inne i skåpet |
 | `foderlogik.h` | All styrlogik |
 | `test/` | Simulerade tester av logiken |
@@ -93,7 +93,7 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | Tredje klämningen | Röd lampa och larm. Luckan står kvar tills någon trycker **Kvittera larm** och stänger den |
 | Listen är påverkad i 5 minuter i sträck | Röd lampa och larm |
 | Nödstopp | Ett eget relä bryter motorströmmen, även om styrkortet har hängt sig. Kräver **Kvittera larm**, även efter omstart |
-| Luckan lämnar inte ändläget inom 12 s (fastfrusen) | Motorn stannar. Ett nytt försök efter en minut, sedan larm. Kör du öppningen för hand blir det larm direkt |
+| Luckan lämnar inte ändläget inom 12 s (fastfrusen) | Motorn stannar. Ett nytt försök efter en minut, sedan larm. Gör så här: ta bort hindret, tryck **Kvittera larm** och kör luckan för hand. Den behöver inte vila först. Sitter den fortfarande fast stannar den igen efter 12 s. Vid handkörd öppning blir det då larm direkt, utan nytt försök |
 | Ändläget nås inte i tid | Luckan stannar och larmar |
 | Båda givarna på en lucka är på samtidigt | Luckan stannar, larm om givarfel |
 | En givare tappar signalen i 1 minut när luckan står still | Larm. Under utfodring: varning, luckan stängs som vanligt, sedan larm |
@@ -126,10 +126,12 @@ Natten är 22–06 och går att ändra. Bara den fasta gröna lampan och förvar
 
 ## Nätverk
 
-Kabeln används i första hand och Wi-Fi är reserv. Kortet byter själv när kabeln tappar kontakten och går tillbaka när den fungerar igen. **Nätverk** i Home Assistant visar vad som används, och du får en notis om kabeln har varit borta i 5 minuter.
+Wi-Fi används i första hand. Nätverkskabel behövs inte, men ansluter du en blir den reserv: kortet byter själv när Wi-Fi tappar kontakten och går tillbaka när det fungerar igen. **Nätverk** i Home Assistant visar vad som används. Går automaten på kabeln i 5 minuter kommer en notis.
 
-* Kabel och Wi-Fi får var sin IP-adress. Låt båda ligga i samma nät, och lägg till automaten i Home Assistant som `foderautomat.local` i stället för med IP-adress. Annars hittar Home Assistant den inte efter ett byte.
-* Antennen måste vara ansluten och sitta utanför skåpet om det är av metall.
+* **Wi-Fi-signal** på översikten ska helst vara −70 dBm eller närmare noll. Är den sämre än −80 dBm: flytta antennen eller routern.
+* Utan kabel finns ingen reserv. Försvinner Wi-Fi får du larm om att automaten saknar kontakt efter 5 minuter.
+* Med kabel: kabel och Wi-Fi får var sin IP-adress. Låt båda ligga i samma nät, och lägg till automaten i Home Assistant som `foderautomat.local` i stället för med IP-adress. Annars hittar Home Assistant den inte efter ett byte.
+* Antennen måste vara ansluten. Skåpet är av plast, men monteringsplåten skymmer signalen. Sätt därför antennen utanpå skåpet.
 * Är allt nätverk borta fortsätter schemat som vanligt. Kortet startar inte om.
 
 ## Lysdioden inne i skåpet
@@ -151,7 +153,7 @@ Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar o
 
 ### Vanliga notiser
 
-[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om glömt påfyllningsläge, trasig nätverkskabel, trasig temperaturgivare, trög lucka och halvöppen lucka.
+[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om glömt påfyllningsläge, förlorat Wi-Fi när kabel finns, trasig temperaturgivare, trög lucka och halvöppen lucka.
 
 ## Körtider
 
