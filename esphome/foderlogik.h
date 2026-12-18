@@ -41,7 +41,7 @@ enum Kod : uint8_t {
   L_TOM = 0, L_OMSTART, L_UTFODRING, L_UTEBLEV, L_FOR_NARA, L_OPPNAD, L_STANGD, L_KLAMD, L_LARM, L_KVITTERAD, L_STOPPAD,
   L_HAND_OPPNA, L_HAND_STANG, L_PAFYLLNING, L_PAFYLLNING_AV, L_PAFYLLT, L_FRI, L_FRI_SLUT, L_KLOCKA_STALLD, L_KLOCKA_FRAM,
   L_KLOCKA_BAK, L_SOMMARTID, L_VINTERTID, L_RTC_SKILLNAD, L_RTC_TAPPAT, L_HA_BORTA, L_HA_TILLBAKA, L_TEMP_BORTA,
-  L_TEMP_TILLBAKA, L_TROG
+  L_TEMP_TILLBAKA, L_TROG, L_ATERSTALL
 };
 enum Orsak : uint8_t { O_OKAND = 0, O_STROM, O_PROGRAM, O_WATCHDOG, O_KRASCH, O_UNDERSPANNING, O_USB };
 struct Logg {
@@ -186,6 +186,27 @@ class Lucka {
     return true;
   }
 
+  // Kör luckan dit den ska vara enligt schemat, efter larm eller stopp. kvar_s = återstående ättid, 0 = stängd.
+  // Returnerar false om luckan redan står rätt eller sköts av en pågående utfodring.
+  bool aterstall(uint32_t kvar_s, uint32_t ms, uint32_t epoch, const Installning &c) {
+    if (larm != INGET || fas != VILANDE || i_rorelse() || (kvar_s == 0 && in.stangd))
+      return false;
+    bool oppen = in.oppen;
+    if (kvar_s == 0) {
+      fas = SKA_STANGA;
+      klam_antal_ = fast_antal_ = 0;
+      vantar_ms_ = ms;
+      meddelande.clear();
+    } else {
+      mata(kvar_s, ms, epoch, c);  // en öppen lucka stängs sedan när ättiden är slut
+    }
+    fri_ = false;
+    utan_vila();
+    return kvar_s == 0 || !oppen;
+  }
+  // Nästa rörelse väntar inte på vilan om luckan har stoppats på vägen.
+  void utan_vila() { fortsatt_ = mitt_emellan_(); }
+
   // Fri tillgång: luckan öppnas och står öppen tills fri_slut. Returnerar true när den börjar.
   // Efter larm, stopp eller handkörd stängning är den pausad, så att en kvittering aldrig startar en rörelse.
   bool fri_start(uint32_t ms, const Installning &c) {
@@ -321,6 +342,7 @@ class Lucka {
     fri_ = false;
     fri_paus_ = true;
     klam_antal_ = fast_antal_ = 0;
+    fortsatt_ = false;
     meddelande = "Stoppad";
   }
 
@@ -331,6 +353,7 @@ class Lucka {
     fri_ = false;
     fri_paus_ = true;
     klam_antal_ = fast_antal_ = 0;
+    fortsatt_ = false;
     if (larm == l)
       return;
     larm = l;
@@ -369,7 +392,7 @@ class Lucka {
       if (i_rorelse()) {
         bool mitt_i = rorelse_ == KOR && fas != VILANDE;
         avsluta_(ms, epoch, c, true);
-        fortsatt_ = mitt_i;
+        fortsatt_ |= mitt_i;
       }
       vantar_ms_ = ms;
       return;
@@ -955,6 +978,59 @@ class Styrning {
     mata(ms, epoch, s ? s->attid_min : 20);
   }
 
+  // Kör luckorna till det läge schemat säger att de ska ha nu. Används efter larm och stopp, när någon har
+  // kontrollerat att vägen är fri. Larmet måste vara kvitterat, så att en kvittering aldrig startar något.
+  void aterstall(uint32_t ms, uint32_t epoch) {
+    if (!startad || paus()) {
+      handelse = "Återställ funktion: stäng av påfyllningsläget och vänta 30 sekunder";
+      return;
+    }
+    if (larm() || !nodstopp_ok || !utgangar_ok) {
+      handelse = "Återställ funktion: kvittera larmet först";
+      return;
+    }
+    if (!fri_alla && (minut_ < 0 || epoch == 0 || (std::isnan(temp_) && ms - start_ms_ < 180000))) {
+      handelse = minut_ < 0 || epoch == 0 ? "Återställ funktion: klockan är inte ställd" : "Återställ funktion: väntar på temperaturen, försök igen om några minuter";
+      return;
+    }
+    const Schema *s = valj(ms);
+    bool nagon = false, ny = false;
+    if (fri_galler_(s)) {
+      for (int i = 0; i < 2; i++) {
+        if (!deltar[i] || lucka[i].in.oppen || lucka[i].i_rorelse())
+          continue;
+        lucka[i].fri_aterstall();  // öppnas av skot_fri_ vid nästa varv
+        lucka[i].utan_vila();
+        logga(L_ATERSTALL, i + 1, 1);
+        nagon = true;
+      }
+    } else {
+      // Återstående ättid, från klockslaget eller från den senaste utfodringen. Är det under fem minuter kvar stängs luckan.
+      uint32_t kvar = 0;
+      if (s && schema_pa)
+        for (int t : s->tider)
+          kvar = std::max<int>(kvar, s->attid_min - (minut_ - t + 1440) % 1440);
+      const uint32_t attid = s ? s->attid_min : 20, sedan = epoch >= senaste_start ? (epoch - senaste_start) / 60 : UINT32_MAX;
+      ny = kvar >= 5 && sedan >= attid;  // utfodringen hann aldrig börja
+      if (senaste_start && sedan < attid)
+        kvar = std::max(kvar, attid - sedan);
+      if (kvar < 5)
+        kvar = 0;
+      for (int i = 0; i < 2; i++)
+        if (deltar[i] && lucka[i].aterstall(kvar * 60, ms, epoch, c)) {
+          logga(L_ATERSTALL, i + 1, kvar > 0);
+          nagon = true;
+        }
+    }
+    if (nagon && ny) {
+      senaste_start = epoch;
+      senaste_start_minut_ = minut_;
+      raknad_ = false;
+    }
+    if (!nagon)
+      handelse = "Återställ funktion: luckorna står redan rätt";
+  }
+
   bool kvittera() {
     if (!nodstopp_ok || !utgangar_ok)
       return false;
@@ -1196,6 +1272,7 @@ class Styrning {
       case L_TEMP_BORTA: return "Temperaturgivaren svarar inte";
       case L_TEMP_TILLBAKA: return "Temperaturgivaren svarar igen";
       case L_TROG: return l + " går trögt";
+      case L_ATERSTALL: return l + " återställs, ska vara " + (x.v ? "öppen" : "stängd");
       default: return "";
     }
   }

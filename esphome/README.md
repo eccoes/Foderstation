@@ -73,7 +73,7 @@ Tiden nollas när påfyllningsläget har varit på i minst två minuter och slå
 
 * **Översikt:** status för luckor, ställdon, givare, klämlister, nödstopp, temperatur, signaltorn och nätverk. Överst står det om allt fungerar eller vad som behöver ses över. Inget kan startas av misstag härifrån.
 * **Schema:** tider, ättid och fri tillgång.
-* **Styrning:** luckor, **Mata nu**, kvittering, påminnelse om påfyllning, summer och nattdämpning.
+* **Styrning:** luckor, **Mata nu**, kvittering, **Återställ funktion**, påminnelse om påfyllning, summer och nattdämpning.
 * **Diagnostik:** händelselogg, klocka, omstarter, körtider och räknare.
 
 ![Översikten med testvärden](../docs/images/ha-oversikt.png)
@@ -106,6 +106,22 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 
 > Påfyllningsläget är bara mjukvara. Tryck in nödstoppet innan du sticker in händer eller armar vid luckan.
 
+## Återställ efter larm
+
+1. Ta reda på varför det larmade. Ta bort is, snö och annat som sitter i vägen.
+2. Tryck **Kvittera larm**. Inget rör sig.
+3. Se till att ingen står vid luckorna och tryck **Återställ funktion** på sidan Styrning. Gult blinkar i 5 sekunder innan luckorna rör sig.
+
+Luckorna körs dit de ska vara just nu:
+
+| Enligt schemat | Luckan |
+| :--- | :--- |
+| Minst 5 minuter kvar av en utfodring | Öppnas och stängs när ättiden är slut, men tidigast efter 20 minuter |
+| Ingen utfodring nu, eller schemat är avstängt | Stängs |
+| Fri tillgång | Öppnas |
+
+En lucka som redan står rätt rör sig inte. En lucka som har stannat på vägen startar direkt, men en som står helt öppen eller stängd kan behöva vila i upp till 20 minuter först. Klämskyddet fungerar som vanligt. Luckor som inte följer schemat berörs inte. Händer inget: titta på **Händelse** under knappen, där står varför.
+
 ## Säkerhet
 
 | Händelse | Vad som händer |
@@ -122,7 +138,7 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | En givare tappar signalen i 1 minut när luckan står still | Larm. Under utfodring: varning, luckan stängs som vanligt, sedan larm |
 | Givarna slår till i fel ordning | Luckan stannar, larm. Kontrollera metallskräp, givarnas avstånd och att motorns ledare inte är omkastade |
 | Luckan står halvöppen utan att en utfodring pågår | Fast gult och notis. Den rör sig inte av sig själv |
-| Strömavbrott mitt i en rörelse, även om luckan inte hunnit lämna öppet läge | Luckan står kvar med rött larm. Kvittera och kör den för hand |
+| Strömavbrott mitt i en rörelse, även om luckan inte hunnit lämna öppet läge | Luckan står kvar med rött larm. Kvittera och tryck **Återställ funktion**, eller kör den för hand |
 | Strömavbrott med öppen lucka | Luckan stängs när ättiden är slut. Vid fri tillgång står den kvar öppen |
 | Strömavbrott vid utfodringstid | Den utfodringen hoppas över, och en notis kommer när strömmen är tillbaka |
 

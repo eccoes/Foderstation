@@ -575,6 +575,32 @@ int main() {
       int n = m.starter[0]; if (hall) m.s.stang(0, m.ms, m.ep()); else m.s.oppna(0, m.ms, m.ep()); m.kor(30); KOLLA(m.starter[0] == n && m.s.status(0).find("vilar") != std::string::npos);  // framme: vilar
     }
   });
+  test("återställ funktion: kör luckan till planerat läge efter kvittering", [] {
+    auto tryck = [](Sim &m) { m.s.aterstall(m.ms, m.ep()); };
+    // Nödstopp under öppningen, återställs under ättiden: öppnas klart och stängs sedan av sig själv.
+    Sim a; a.kor(60); a.stopp_ok = false; a.kor(1); a.stopp_ok = true; a.kor(1); tryck(a); a.kor(10); KOLLA(!a.s.i_rorelse() && a.s.handelse.find("kvittera larmet först") != std::string::npos);
+    a.s.kvittera(); a.kor(60); KOLLA(!a.s.i_rorelse()); tryck(a); KOLLA(a.logg("Lucka 1 återställs, ska vara öppen", 2)); a.kor(4); KOLLA(!a.s.lucka[0].ut_oppna()); a.kor(150); KOLLA(a.pos[0] > .999 && a.pos[1] > .999 && a.s.lucka[0].fas == OPPEN);
+    a.kor(1700); KOLLA(a.pos[0] < .001 && a.pos[1] < .001 && !a.s.larm() && a.s.h.idag == 1);
+    // Samma sak men ättiden har gått ut: stängs.
+    Sim b; b.kor(60); b.s.stoppa_allt(b.ms, b.ep()); b.kor(1800); tryck(b); KOLLA(b.logg("Lucka 1 återställs, ska vara stängd", 2)); b.kor(100); KOLLA(b.pos[0] < .001 && !b.s.larm());
+    tryck(b); KOLLA(b.s.handelse.find("står redan rätt") != std::string::npos); b.kor(20); KOLLA(!b.s.i_rorelse());
+    // Fastfrusen vid stängning: öppen lucka med larm, isen tas bort, stängs.
+    Sim f; f.kor(400); f.fast[0] = true; f.kor(1100); KOLLA(f.s.lucka[0].larm == SITTER_FAST && f.pos[0] > .999); f.fast[0] = false; f.s.kvittera(); f.kor(30); KOLLA(!f.s.i_rorelse()); tryck(f); f.kor(150); KOLLA(f.pos[0] < .001 && !f.s.larm());
+    // Fastfrusen vid öppning, hästarna har inte fått mat: öppnas och räknas en gång.
+    Sim o; o.fast[0] = o.fast[1] = true; o.kor(120); KOLLA(o.s.lucka[0].larm == SITTER_FAST && o.s.lucka[1].larm == SITTER_FAST); o.fast[0] = o.fast[1] = false; o.s.kvittera(); tryck(o); o.kor(150); KOLLA(o.pos[0] > .999 && o.s.h.idag == 1);
+    // Larmet låg kvar sedan före utfodringstiden: utfodringen startar, och nästa hålls på avstånd.
+    Sim l; l.stopp_ok = false; l.kor(200); l.stopp_ok = true; l.kor(1); l.s.kvittera(); tryck(l); l.kor(150); KOLLA(l.pos[0] > .999 && l.s.senaste_start > l.epoch - 200 && l.s.h.idag == 1);
+    // Övertryckt under en vanlig utfodring, en lucka utanför schemat, påfyllningsläge, utan klocka.
+    Sim v; v.kor(60); int n = v.starter[0]; tryck(v); v.kor(1800); KOLLA(v.starter[0] == n + 1 && v.pos[0] < .001);
+    Sim d; d.kor(60); d.s.stoppa_allt(d.ms, d.ep()); d.s.deltar[1] = false; d.kor(1); tryck(d); d.kor(10); KOLLA(d.s.lucka[0].ut_oppna() && !d.s.lucka[1].i_rorelse());
+    Sim p; p.kor(60); p.s.stoppa_allt(p.ms, p.ep()); p.s.service = true; p.kor(1); tryck(p); p.s.service = false; p.kor(60); KOLLA(!p.s.i_rorelse());
+    Sim u; u.tid_ok = false; u.kor(5); u.s.oppna(0, u.ms, 0); u.kor(60); u.s.stoppa_allt(u.ms, 0); tryck(u); u.kor(20); KOLLA(!u.s.i_rorelse() && u.s.handelse.find("klockan är inte ställd") != std::string::npos);
+    // Fri tillgång: halvöppen lucka öppnas direkt, utan vila.
+    Sim r; r.klocka = 10 * 3600; r.s.fri_alla = true; r.kor(60); r.s.stoppa_allt(r.ms, r.ep()); r.kor(60); KOLLA(!r.s.i_rorelse()); tryck(r); r.kor(10); KOLLA(r.s.lucka[0].ut_oppna()); r.kor(150); KOLLA(r.pos[0] > .999);
+    // Klämskyddet gäller, och ett strömavbrott direkt efter trycket startar inget av sig självt.
+    Sim k; k.kor(60); k.s.stoppa_allt(k.ms, k.ep()); k.kor(1800); k.fri[0] = false; tryck(k); k.kor(30); KOLLA(!k.s.lucka[0].ut_stang()); k.fri[0] = true; k.kor(120); KOLLA(k.pos[0] < .001);
+    Sim e; e.kor(60); e.s.stoppa_allt(e.ms, e.ep()); e.kor(5); tryck(e); e.kor(2); e.omstart(10); e.kor(60); KOLLA(!e.s.i_rorelse() && e.s.lucka[0].larm == AVBRUTEN);
+  });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;
     auto slump = [&](unsigned n) { x = x * 1103515245u + 12345u; return (x >> 16) % n; };
@@ -595,6 +621,7 @@ int main() {
           case 6: m.s.service = slump(4) == 0; break;
           case 7: m.s.mata_nu(m.ms, m.ep()); break;
           case 8: m.fast[i] = slump(5) == 0; break;
+          case 9: m.s.aterstall(m.ms, m.ep()); break;
           default: break;
         }
         m.kor(slump(3) ? slump(40) / 20.0 : slump(30));

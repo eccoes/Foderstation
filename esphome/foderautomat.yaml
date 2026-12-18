@@ -271,6 +271,12 @@ button:
       - lambda: |-
           auto &s = foder::styrning();
           s.mata_nu(millis(), id(epoch)());
+  # Kör luckorna dit de ska vara enligt schemat. Tryck när larmet är kvitterat och is och hinder är borta.
+  - platform: template
+    name: "Återställ funktion"
+    icon: mdi:backup-restore
+    on_press:
+      - lambda: foder::styrning().aterstall(millis(), id(epoch)());
   - platform: template
     name: "Stoppa allt"
     icon: mdi:stop-circle

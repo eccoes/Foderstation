@@ -32,7 +32,7 @@ Bilderna visar utseendet. **Måtten finns i ritningen:**
 
 [![Schemasidan i Home Assistant](docs/images/ha-schema.png)](docs/images/ha-schema.png)
 
-**Styrning:** kör luckorna, mata nu, stoppa allt, påfyllningsläge och kvittera larm.
+**Styrning:** kör luckorna, mata nu, stoppa allt, påfyllningsläge, kvittera larm och återställ funktion.
 
 [![Styrsidan i Home Assistant](docs/images/ha-styrning.png)](docs/images/ha-styrning.png)
 
@@ -473,6 +473,7 @@ De här fungerar även om styrkortet har hängt sig.
 | Vändpaus | Motorn är strömlös i minst 1 sekund innan den får gå åt andra hållet, även när den backar efter klämning |
 | Uppstart | Alla utgångar är av. En avbruten rörelse återupptas aldrig, se [Strömavbrott](#strömavbrott) |
 | Kvittering | Tar bara bort larmet. Den startar aldrig en rörelse |
+| Återställ funktion | Kör luckorna till planerat läge, med förvarning och klämskydd. Fungerar först när larmet är kvitterat |
 | Förvarning | Gult blinkar i 5 sekunder före varje rörelse, utom vid öppning efter klämning |
 | Ändlägen | `DI1`–`DI4` stoppar luckan när den är helt öppen eller helt stängd |
 | Klämlist | `DI5`/`DI6` stoppar luckan vid stängning. Den backar i 10 sekunder och försöker igen när listen är fri, andra gången tidigast efter en minut. Tredje gången blir det larm, liksom om listen är påverkad i 5 minuter i sträck. Luckan går inte att stänga så länge listen är påverkad |
@@ -537,7 +538,7 @@ Läget avgörs av givarna när kortet startar. Dessutom sparas att en stängning
 | Bara PSU 2, 4 A-säkringen eller ett kort avbrott som kortet klarar | Nödstoppsreläet släpper och båda luckorna stannar. Kortet larmar för nödstopp och inget rör sig förrän någon kvitterar |
 | `F1` eller `F2` | Bara den luckan stannar. Larm när den inte når ändläget i tid |
 
-Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någon kör luckan eller att det blir dags för nästa utfodring enligt schemat. Fri tillgång fortsätter först när någon trycker **Mata nu** eller öppnar luckan.
+Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någon kör luckan, att någon trycker **Återställ funktion** eller att det blir dags för nästa utfodring enligt schemat. Fri tillgång fortsätter först när någon trycker **Mata nu** eller **Återställ funktion**, eller öppnar luckan.
 
 ### Det här skyddar inte säkerhetsfunktionerna mot
 

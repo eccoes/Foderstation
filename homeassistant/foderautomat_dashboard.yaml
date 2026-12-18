@@ -276,6 +276,19 @@ views:
             name: Påfyllningsläge
           - entity: button.foderautomat_kvittera_larm
             name: Kvittera larm
+          - type: button
+            name: Återställ funktion
+            icon: mdi:backup-restore
+            action_name: Kör
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.foderautomat_aterstall_funktion
+              confirmation:
+                text: Är is och hinder borta, och står ingen vid luckorna? De börjar röra sig efter ungefär 5 sekunder.
+          - entity: sensor.foderautomat_senaste_handelse
+            name: Händelse
       - type: entities
         title: Hö
         show_header_toggle: false

@@ -250,6 +250,23 @@ async def nodstopp_under_oppning(k):
     return f'programmet släppte reläerna efter {t * 1000:.0f} ms'
 
 
+async def aterstall_funktion(k):
+    await k.oppna_till(0.3)
+    k.stopp = True
+    await k.vanta(lambda: k.status() == 'Larm', 3, 'larm')
+    k.stopp = False
+    await asyncio.sleep(1)
+    k.tryck('Återställ funktion')
+    await k.star_still(8, 'larmet är inte kvitterat')
+    await k.kvittera()
+    await k.star_still(8, 'efter kvittering')
+    k.tryck('Återställ funktion')
+    t = await k.vanta(lambda: k.motor(0) == 1 and k.motor(1) == 1, 8, 'luckorna öppnas')
+    kolla(t > 4, f'förvarning före start, var {t:.1f} s')
+    await k.vanta(lambda: k.lucka(1).startswith('Öppen') and k.lucka(2).startswith('Öppen'), 25, 'framme')
+    return f'startade {t:.1f} s efter trycket'
+
+
 async def utgangskretsen_slutar_svara(k):
     await k.oppna_till(0.3)
     k.svarar = False
@@ -403,7 +420,7 @@ async def klockkretsen_utan_batteri(k):
 
 
 TESTER = {f.__name__: f for f in (
-    normal_utfodring, klamlist_vid_stangning, nodstopp_under_oppning, utgangskretsen_slutar_svara,
+    normal_utfodring, klamlist_vid_stangning, nodstopp_under_oppning, aterstall_funktion, utgangskretsen_slutar_svara,
     utgangskretsen_borta_en_kort_stund, stoppsignalen_kommer_inte_fram, utgangskretsen_nollstalls,
     utgang_fastnar_i_kretsen, rela_har_brant_fast, startgivaren_fastnar, andra_givaren_fastnar_innan_start,
     slutgivaren_slar_till_for_tidigt, programmet_hanger_sig, klockkretsen_utan_batteri)}
