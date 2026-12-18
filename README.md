@@ -12,8 +12,6 @@ Bilderna visar utseendet. **Måtten finns i ritningen:**
 
 [![Skalenlig ritning av foderstationen från fem håll](docs/images/ritning-foderstation.svg)](docs/images/ritning-foderstation.svg)
 
-Ritningen är gjord för en rundbal på 1200 mm och hästar med 165 cm i mankhöjd.
-
 ## Så fungerar den
 
 * **Scheman:** ett per femte grad, från −25 till 20 °C, med egna tider och ättid. Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna används. Båda luckorna följer samma tider.
