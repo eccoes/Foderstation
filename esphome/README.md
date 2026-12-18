@@ -115,7 +115,7 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | Andra klämningen | Luckan väntar minst en minut och försöker igen |
 | Tredje klämningen | Röd lampa och larm. Luckan står kvar tills någon trycker **Kvittera larm** och stänger den |
 | Listen är påverkad i 5 minuter i sträck | Röd lampa och larm |
-| Nödstopp | Ett eget relä bryter motorströmmen, även om styrkortet har hängt sig. Kräver **Kvittera larm**, även efter omstart |
+| Nödstopp | Ett eget relä bryter motorströmmen, även om styrkortet har hängt sig. Kräver **Kvittera larm**, även efter omstart. Stannade luckan på vägen kan du sedan öppna eller stänga den för hand direkt, utan att vänta på vilan |
 | Luckan lämnar inte ändläget inom 12 s (fastfrusen) | Motorn stannar. Ett nytt försök efter en minut, sedan larm. Gör så här: ta bort hindret, tryck **Kvittera larm** och kör luckan för hand. Den behöver inte vila först. Sitter den fortfarande fast stannar den igen efter 12 s. Vid handkörd öppning blir det då larm direkt, utan nytt försök |
 | Ändläget nås inte i tid | Luckan stannar och larmar |
 | Båda givarna på en lucka är på samtidigt | Luckan stannar, larm om givarfel |

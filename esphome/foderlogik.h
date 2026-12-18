@@ -275,7 +275,7 @@ class Lucka {
     if (riktning() < 0)
       avsluta_(ms, epoch, c, true);
     bool direkt = avbruten_stangning_ || klam_antal_ > 0 || larm == KLAMNING;
-    uint32_t kvar = direkt ? 0 : vila_kvar(ms, epoch, c);
+    uint32_t kvar = direkt || mitt_emellan_() ? 0 : vila_kvar(ms, epoch, c);
     if (kvar) {
       vila_meddelande_(kvar);
       return;
@@ -301,7 +301,7 @@ class Lucka {
       meddelande = "Klämlisten är påverkad";
       return;
     }
-    uint32_t kvar = efter_klamning_ ? 0 : vila_kvar(ms, epoch, c);
+    uint32_t kvar = efter_klamning_ || mitt_emellan_() ? 0 : vila_kvar(ms, epoch, c);
     if (kvar) {
       vila_meddelande_(kvar);
       return;
@@ -459,6 +459,8 @@ class Lucka {
   uint32_t fast_ms_ = 0;
   bool har_kort_ = false, avbruten_stangning_ = false, fel_ = false, fran_andlage_ = false;
 
+  // Avbruten på vägen: går att köra för hand direkt, så att luckan inte blir stående halvöppen. Vid ändlägena gäller vilan.
+  bool mitt_emellan_() const { return !in.oppen && !in.stangd; }
   void vila_meddelande_(uint32_t s) { meddelande = "Ställdonet vilar, " + std::to_string((s + 59) / 60) + " min kvar"; }
 
   void starta_(int riktning, uint32_t ms, uint32_t forvarning) {

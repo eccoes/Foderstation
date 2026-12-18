@@ -244,6 +244,9 @@ async def nodstopp_under_oppning(k):
     kolla(k.status() == 'Larm', 'larmet ligger kvar tills någon kvitterar')
     await k.kvittera()
     await k.star_still(8, 'efter kvittering')
+    k.kor_lucka(1, False)
+    await k.vanta(lambda: k.motor(0) == -1, 8, 'luckan går att stänga för hand direkt')
+    await k.vanta(lambda: k.lucka().startswith('Stängd'), 15, 'luckan stängs')
     return f'programmet släppte reläerna efter {t * 1000:.0f} ms'
 
 

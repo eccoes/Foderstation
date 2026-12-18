@@ -564,6 +564,17 @@ int main() {
     m.s.ha_ansluten = false; m.kor(310); KOLLA(ar(m, "Varning")); m.stopp_ok = false; m.kor(1); KOLLA(ar(m, "Larm"));  // larm går före varning
     Sim h; h.kor(60); h.s.lucka[0].stopp(h.ms, h.ep(), h.s.c); h.s.kvittera(); h.kor(30); KOLLA(ar(h, "OK")); h.kor(40); KOLLA(ar(h, "Varning"));  // halvöppen i en minut
   });
+  test("avbruten på vägen: går att köra för hand direkt, vila efter hel körning", [] {
+    for (int stopp = 0; stopp < 2; stopp++) for (int hall = 0; hall < 2; hall++) {
+      Sim m; m.kor(60); KOLLA(m.s.i_rorelse());
+      if (stopp) m.s.stoppa_allt(m.ms, m.ep()); else { m.stopp_ok = false; m.kor(1); m.stopp_ok = true; m.kor(1); }
+      if (!stopp) { m.s.oppna(0, m.ms, m.ep()); m.kor(10); KOLLA(!m.s.i_rorelse()); m.s.kvittera(); m.kor(30); KOLLA(!m.s.i_rorelse()); }  // kvittering startar inget
+      if (hall) m.s.oppna(0, m.ms, m.ep()); else m.s.stang(0, m.ms, m.ep());
+      m.kor(4); KOLLA(!m.s.lucka[0].ut_oppna() && !m.s.lucka[0].ut_stang()); m.kor(3); KOLLA(hall ? m.s.lucka[0].ut_oppna() : m.s.lucka[0].ut_stang());  // förvarning först
+      m.kor(200); KOLLA(hall ? m.pos[0] > .99 : m.pos[0] < .01); KOLLA(!m.s.larm() && !m.s.lucka[1].i_rorelse());
+      int n = m.starter[0]; if (hall) m.s.stang(0, m.ms, m.ep()); else m.s.oppna(0, m.ms, m.ep()); m.kor(30); KOLLA(m.starter[0] == n && m.s.status(0).find("vilar") != std::string::npos);  // framme: vilar
+    }
+  });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;
     auto slump = [&](unsigned n) { x = x * 1103515245u + 12345u; return (x >> 16) % n; };

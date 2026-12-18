@@ -348,7 +348,7 @@ När motorströmmen bryts under gång uppstår en spänningsspik som sliter på 
 | Av | **På** | 0 V / +12 V | Stänger |
 | På | På | +12 V / +12 V | Stopp, ingen kortslutning. Spärras ändå i mjukvaran |
 
-**Vila:** minst 20 minuter efter varje öppning eller stängning. Det är gott om marginal mot VEVORs 25 % intermittens, som kräver cirka 6–7 minuter efter drygt 2 minuters körning.
+**Vila:** minst 20 minuter efter varje hel öppning eller stängning. Det är gott om marginal mot VEVORs 25 % intermittens, som kräver cirka 6–7 minuter efter drygt 2 minuters körning.
 
 ---
 
@@ -484,7 +484,7 @@ De här fungerar även om styrkortet har hängt sig.
 | Givare ändras aldrig under en rörelse | Startlägets givare: motorn stannar efter 12 s, ett nytt försök, sedan larm. Slutlägets givare: larm vid maximal körtid |
 | Givare i fel ordning | Luckan stannar och larmar om den når andra ändläget orimligt snabbt, om startlägets givare kommer tillbaka under rörelsen eller om luckan byter ändläge utan att motorn har gått |
 | Kabelbrott | Klämlister och nödstopp är kopplade så att ett kabelbrott räknas som påverkad klämlist respektive nödstopp |
-| Vila | 20 minuter efter varje öppning eller stängning. Nya försök efter klämning, fastfrysning eller påfyllning fortsätter samma rörelse och väntar inte |
+| Vila | 20 minuter efter varje öppning eller stängning. En lucka som har stoppats på vägen går att köra för hand direkt, även efter nödstopp. Nya försök efter klämning, fastfrysning eller påfyllning fortsätter samma rörelse och väntar inte |
 | Påfyllningsläge | Alla rörelser stoppas. Luckorna väntar 30 sekunder efter att läget har slagits av |
 | Uppdatering och omstart | Motorerna stängs av innan kortet uppdateras eller startar om |
 | Utan nätverk | Schemat fortsätter. Kortet startar inte om för att nätverket eller Home Assistant saknas |
@@ -574,7 +574,7 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 
 ### Prova fel utan motorström
 
-Gör det här efter steg 10, med `F1` och `F2` **urdragna**. Lyssna på reläerna och titta på lysdioderna på relämodul 1. Simuleringen har redan provat samma fel, men bara det riktiga kortet visar att reläer och kablar följer med. Säger lucka 1 att ställdonet vilar: använd lucka 2, eller vänta.
+Gör det här efter steg 10, med `F1` och `F2` **urdragna**. Lyssna på reläerna och titta på lysdioderna på relämodul 1. Simuleringen har redan provat samma fel, men bara det riktiga kortet visar att reläer och kablar följer med. Säger lucka 1 att ställdonet vilar: använd lucka 2, eller vänta. Utan metall framför givarna går luckan att köra direkt.
 
 | Prov | Gör så här | Ska hända | OK |
 | :--- | :--- | :--- | :---: |
