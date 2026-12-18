@@ -225,7 +225,8 @@ async def klamlist_vid_stangning(k):
     await k.vanta(lambda: k.motor(0) == 1, 3, 'luckan backar')
     await asyncio.sleep(0.1)
     stopp, back = k.rorelser[-2][0], k.rorelser[-1][0]
-    kolla(back - stopp >= 1, f'motorn ska vara strömlös i minst 1 s före vändning, var {back - stopp:.2f} s')
+    # Exakt 1 s kontrolleras i test_foderlogik.cpp. Här tillåts mätfelet på en upptagen dator.
+    kolla(back - stopp >= 0.95, f'motorn ska vara strömlös i minst 1 s före vändning, var {back - stopp:.2f} s')
     await k.vanta(lambda: k.lage.get('Lucka 1 klämningar') == 1, 5, 'räknas')
     return f'stannade på {t * 1000:.0f} ms, vände efter {back - stopp:.2f} s'
 
