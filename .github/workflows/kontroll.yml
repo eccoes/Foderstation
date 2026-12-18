@@ -74,13 +74,25 @@ jobs:
       - name: Bygg för styrkortet
         run: esphome compile esphome/foderautomat.yaml
 
+  integration:
+    name: ESPHome mot simulerat kort
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install esphome==2026.12.1
+      - run: python -u esphome/test/integration/kor.py
+
   godkant:
     name: Godkänt
     runs-on: ubuntu-latest
     if: always()
-    needs: [logik, filer, homeassistant, esphome]
+    needs: [logik, filer, homeassistant, esphome, integration]
     steps:
       - name: Alla delar måste vara gröna
         run: |
           echo '${{ join(needs.*.result, ' ') }}'
-          [ '${{ join(needs.*.result, ' ') }}' = 'success success success success' ]
+          ! echo '${{ join(needs.*.result, ' ') }}' | tr ' ' '\n' | grep -v '^success$'

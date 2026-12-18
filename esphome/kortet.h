@@ -1,6 +1,7 @@
 #pragma once
 // Det som bara finns på det riktiga styrkortet. Styrlogiken i foderlogik.h vet inget om ESP32.
 #include "foderlogik.h"
+#include <cstdlib>
 #ifdef USE_ESP32
 #include <esp_system.h>
 #endif
@@ -20,7 +21,9 @@ inline Orsak omstartsorsak() {
     default: return O_OKAND;
   }
 #else
-  return O_STROM;
+  // Integrationstesterna talar om varför programmet startades om.
+  const char *o = getenv("FODER_OMSTART");
+  return o ? static_cast<Orsak>(atoi(o)) : O_STROM;
 #endif
 }
 }  // namespace foder

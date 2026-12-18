@@ -1,0 +1,80 @@
+# Samma program som på styrkortet, byggt för en vanlig dator. Bara det som kräver ESP32 är utbytt:
+# bussen går till det simulerade kortet i kor.py, och ingångarna läses via en extra PCA9554.
+# Utgångskretsen, klockkretsen, spärrarna, utgångskontrollen och styrslingan är de riktiga.
+packages:
+  foder: !include foderautomat.yaml
+  provning: !include paket/provning.yaml
+
+external_components:
+  - source: {type: local, path: komponenter}
+
+host:
+esp32: !remove
+ota: !remove
+one_wire: !remove
+network: !remove
+wifi: !remove
+ethernet: !remove
+
+logger:
+  level: INFO
+  hardware_uart: !remove
+
+api:
+  encryption: !remove
+
+i2c:
+  id: oanvand
+  sda: !remove
+  scl: !remove
+  frequency: !remove
+  scan: false
+  device: /dev/i2c-99
+
+simbuss:
+  id: bussen
+
+pca9554:
+  - id: !extend expander
+    i2c_id: bussen
+  - id: ingangar
+    address: 0x21
+    i2c_id: bussen
+
+time:
+  - id: !extend klocka_rtc
+    i2c_id: bussen
+
+sensor:
+  - id: !remove wifi_signal
+  - id: !extend utetemperatur
+    platform: template
+    lambda: return -5.0f;
+
+binary_sensor:
+  - {id: !extend oppen_1, pin: {pca9554: ingangar, number: 0, mode: {pullup: !remove }}}
+  - {id: !extend stangd_1, pin: {pca9554: ingangar, number: 1, mode: {pullup: !remove }}}
+  - {id: !extend oppen_2, pin: {pca9554: ingangar, number: 2, mode: {pullup: !remove }}}
+  - {id: !extend stangd_2, pin: {pca9554: ingangar, number: 3, mode: {pullup: !remove }}}
+  - {id: !extend list_1, pin: {pca9554: ingangar, number: 4, mode: {pullup: !remove }}}
+  - {id: !extend list_2, pin: {pca9554: ingangar, number: 5, mode: {pullup: !remove }}}
+  - {id: !extend nodstopp_ok, pin: {pca9554: ingangar, number: 6, mode: {pullup: !remove }}}
+  - {id: !extend knapp, pin: {pca9554: ingangar, number: 7, mode: {pullup: !remove }}}
+
+text_sensor:
+  - id: !extend natverk_via
+    lambda: return {"Test"};
+
+output:
+  - {platform: template, id: rgb_av, type: float, write_action: [{lambda: ";"}]}
+
+light:
+  - id: !extend skapsdiod
+    platform: rgb
+    red: rgb_av
+    green: rgb_av
+    blue: rgb_av
+    pin: !remove
+    num_leds: !remove
+    chipset: !remove
+    channel_colors: !remove

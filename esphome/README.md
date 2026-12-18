@@ -236,7 +236,7 @@ De tre sista är oväntade. De ger gul lampa och notis tills någon kvitterar. V
 
 ## Automatiska kontroller på GitHub
 
-[`kontroll.yml`](../.github/workflows/kontroll.yml) körs på varje pull request och varje gång `main` ändras. Den bygger testerna med `-Wall -Wextra` där varningar räknas som fel, kör alla simuleringar, kontrollerar alla YAML-filer, provar larm och notiser i Home Assistant och bygger programmet för styrkortet.
+[`kontroll.yml`](../.github/workflows/kontroll.yml) körs på varje pull request och varje gång `main` ändras. Den bygger testerna med `-Wall -Wextra` där varningar räknas som fel, kör alla simuleringar, kontrollerar alla YAML-filer, provar larm och notiser i Home Assistant, bygger programmet för styrkortet och kör det mot ett simulerat kort.
 
 Resultatet syns på pull requesten som **Godkänt**. För att GitHub ska vägra slå ihop en pull request som är röd måste det krävas: **Settings → Rules → Rulesets → New branch ruleset**, välj `main`, slå på **Require status checks to pass** och lägg till `Godkänt`. Då går det inte heller att spara direkt till `main` utan pull request, om du inte lägger till dig själv i **Bypass list**.
 
@@ -245,3 +245,14 @@ Resultatet syns på pull requesten som **Godkänt**. För att GitHub ska vägra 
 ```sh
 g++ -std=c++17 -Wall -Wextra -o /tmp/t test/test_foderlogik.cpp && /tmp/t
 ```
+
+## Testa hela programmet mot ett simulerat kort
+
+```sh
+pip install esphome==2026.12.1
+python test/integration/kor.py
+```
+
+Här körs det riktiga ESPHome-programmet på en dator, mot simulerade kretsar, reläer, luckor och givare. Testerna provar bland annat att utgångskretsen slutar svara, att en utgång eller ett relä fastnar, att givare fastnar, nödstopp under rörelse, att programmet hänger sig och strömavbrott precis vid ändläget. Det tar ungefär tre minuter och fungerar på Linux.
+
+Tiden för omstart på det riktiga kortet, störningar på kablarna och Wi-Fi går inte att simulera. Det provas med [listan i driftsättningen](../README.md#prova-fel-utan-motorström).

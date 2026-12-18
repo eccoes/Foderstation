@@ -1,0 +1,14 @@
+# Bara för provning på bänken med F1 och F2 urdragna. Ingår inte i det vanliga programmet.
+# Lägg till raden "provning: !include paket/provning.yaml" under packages i foderautomat.yaml
+# och ta bort den när provet är klart.
+button:
+  - platform: template
+    name: "PROV häng programmet"
+    icon: mdi:alert
+    entity_category: diagnostic
+    on_press:
+      - logger.log: "Programmet hängs nu med flit"
+      - lambda: |-
+          volatile bool for_alltid = true;
+          while (for_alltid) {
+          }

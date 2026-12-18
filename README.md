@@ -491,7 +491,7 @@ De här fungerar även om styrkortet har hängt sig.
 | Trasig temperaturgivare | Vid bortfall används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används reservtemperaturen |
 | Dubbel utfodring | Minst 2 timmar mellan två utfodringar, även om klockan ställs tillbaka |
 | Klockan hoppar | Ättid och mellanrum räknas om, så att en lucka varken stängs för tidigt eller står öppen för länge |
-| Utgångarna | Styrkortet läser tillbaka utgångskretsen två gånger i sekunden. Har den fel läge skrivs rätt läge dit. Hjälper inte det blir det larm efter ungefär 1,5 sekund |
+| Utgångarna | Styrkortet läser tillbaka utgångskretsen två gånger i sekunden. Har den fel läge skrivs rätt läge dit. Hjälper inte det blir det larm efter ungefär 2 sekunder |
 | Livstecken | Styrlogiken räknar upp ett värde varje minut. Står det still i 5 minuter larmar telefonen |
 | Fri tillgång | Pausas efter larm, stopp och stängning för hand, så att en kvittering aldrig öppnar en lucka. Stänger aldrig på natten |
 
@@ -571,6 +571,22 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att både det och nödstoppsreläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 13.
 9. Återställ nödstoppet och kvittera. Nödstoppsreläet drar, men inget relä på relämodulerna får slå till.
 10. Starta om styrkortet med luckorna stängda. Inget relä på relämodulerna får slå till. Stäng sedan av Wi-Fi i routern några minuter: schemat ska fortsätta, och automaten ska komma tillbaka i Home Assistant av sig själv när Wi-Fi är på igen. Har du en nätverkskabel som reserv ska den ta över under tiden.
+
+### Prova fel utan motorström
+
+Gör det här efter steg 10, med `F1` och `F2` **urdragna**. Lyssna på reläerna och titta på lysdioderna på relämodul 1. Simuleringen har redan provat samma fel, men bara det riktiga kortet visar att reläer och kablar följer med. Säger lucka 1 att ställdonet vilar: använd lucka 2, eller vänta.
+
+| Prov | Gör så här | Ska hända | OK |
+| :--- | :--- | :--- | :---: |
+| Givare fastnar | Metall framför **stängd**. Öppna luckan | `R1` slår till och släpper efter 12 s. Ett nytt försök efter en minut, sedan larm | ☐ |
+| Båda givarna | Metall framför **öppen** och **stängd** samtidigt | Larm inom ungefär 2 s | ☐ |
+| Ändläge | Öppna med metall framför **stängd**. Ta bort den när `R1` slår till, vänta 25 s och håll metall framför **öppen** | `R1` släpper direkt, inget larm | ☐ |
+| Strömavbrott under rörelse | Som ovan, men bryt 230 V medan ingen givare är på. Slå på igen | Inget relä på relämodulerna slår till. Rött larm, även efter 5 minuter. Efter kvittering händer inget | ☐ |
+| Strömavbrott vid ändläget | Som ovan, men bryt 230 V i samma stund som metallen når **öppen**, och låt den vara kvar | Inget relä slår till. Antingen öppen utan larm eller rött larm | ☐ |
+| Kortet hänger sig | Lägg till [`provning.yaml`](esphome/paket/provning.yaml) enligt texten i filen. Öppna luckan, ta bort metallen när `R1` slår till och tryck **PROV häng programmet** | `R1` släpper efter ungefär 6–8 s. Sedan rött larm, och **Orsak till senaste omstart** visar Watchdog. Skriv upp tiden: ______ s | ☐ |
+| Nödstopp när kortet har hängt sig | Som ovan, men tryck in nödstoppet direkt efter | Nödstoppsreläet släpper direkt, utan att vänta på kortet | ☐ |
+
+Tar det mer än 10 sekunder innan `R1` släpper ska orsaken hittas innan motorerna kopplas in. Ta bort `provning.yaml` ur programmet när proven är klara.
 
 ### Testa med motor
 

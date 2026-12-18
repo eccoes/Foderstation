@@ -3,7 +3,7 @@
 # Grön = nätverk och Home Assistant OK. Blå = nätverk OK men Home Assistant borta. Röd = larm eller inget nätverk.
 light:
   - platform: esp32_rmt_led_strip
-    id: rgb
+    id: skapsdiod
     internal: true
     pin: GPIO38
     num_leds: 1
@@ -20,7 +20,7 @@ interval:
           puls = !puls;
           auto &s = foder::styrning();
           int f = s.larm() || !network::is_connected() ? 0 : s.ha_ansluten ? 1 : 2;
-          auto c = id(rgb).turn_on();
+          auto c = id(skapsdiod).turn_on();
           c.set_rgb(f == 0, f == 1, f == 2);
           c.set_brightness(puls ? 0.25f : 0.06f);
           c.perform();
