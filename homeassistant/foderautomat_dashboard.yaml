@@ -33,6 +33,7 @@ views:
               {% endfor %}
               {% if is_state('switch.foderautomat_schema_aktivt', 'off') and not is_state('switch.foderautomat_fri_tillgang', 'on') %}{% set ns.fel = ns.fel + ['Schemat är avstängt, ingen automatisk utfodring'] %}{% endif %}
               {% if is_state('switch.foderautomat_pafyllningslage', 'on') %}{% set ns.fel = ns.fel + ['Påfyllningsläget är på, luckorna står stilla'] %}{% endif %}
+              {% if is_state(b ~ 'dags_att_fylla_pa', 'on') %}{% set ns.fel = ns.fel + ['Dags att fylla på hö'] %}{% endif %}
               {% if not is_state(s ~ 'schemakontroll', 'OK') %}{% set ns.fel = ns.fel + ['Schema: ' ~ states(s ~ 'schemakontroll')] %}{% endif %}
               {% if not is_state(s ~ 'varningstext', 'Ingen') %}{% set ns.fel = ns.fel + ['Varning: ' ~ states(s ~ 'varningstext')] %}{% endif %}
               {% if is_state(b ~ 'larm', 'on') %}
@@ -170,6 +171,19 @@ views:
             entity: sensor.foderautomat_aktivt_schema
             name: Aktivt schema
             grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_oppet_sedan_pafyllning
+            name: Öppettid, hö
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_senast_pafylld
+            name: Senast påfylld
+            icon: mdi:barley
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_utebliven_utfodring
+            name: Utebliven utfodring
+            grid_options: {columns: 12}
           - type: history-graph
             hours_to_show: 24
             grid_options: {columns: 12}
@@ -292,6 +306,18 @@ views:
             name: Påfyllningsläge
           - entity: button.foderautomat_kvittera_larm
             name: Kvittera larm
+      - type: entities
+        title: Hö
+        show_header_toggle: false
+        entities:
+          - entity: sensor.foderautomat_oppet_sedan_pafyllning
+            name: Öppet sedan påfyllning
+          - entity: sensor.foderautomat_senast_pafylld
+            name: Senast påfylld
+          - entity: number.foderautomat_paminn_om_pafyllning_efter
+            name: Påminn efter (0 = aldrig)
+          - entity: button.foderautomat_hoet_ar_pafyllt
+            name: Höet är påfyllt
       - type: entities
         title: Ljud och ljus
         show_header_toggle: false

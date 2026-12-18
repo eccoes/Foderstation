@@ -97,7 +97,7 @@ one_wire:
 globals:
   # Luckornas läge, så att en påbörjad utfodring avslutas efter strömavbrott. Se Sparat i foderlogik.h.
   - id: sparat
-    type: uint32_t[11]
+    type: uint32_t[14]
     restore_value: true
   # Klockan som epoch, eller 0 om den inte är ställd.
   - id: epoch
@@ -128,7 +128,33 @@ sensor:
     update_interval: 60s
     lambda: return foder::styrning().medeltemperatur();
 
+  # Medelvärde av luckornas öppettid. Nollas när påfyllningsläget varit på i minst två minuter, eller med knappen.
+  - platform: template
+    name: "Öppet sedan påfyllning"
+    icon: mdi:barley
+    unit_of_measurement: h
+    device_class: duration
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().oppet_h();
+  - platform: template
+    id: senast_pafylld
+    name: "Senast påfylld"
+    device_class: timestamp
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      auto t = foder::styrning().pafylld;
+      if (t == 0 || (float) t == id(senast_pafylld).state) return {};
+      return (float) t;
+
 binary_sensor:
+  - platform: template
+    name: "Dags att fylla på"
+    icon: mdi:barley-off
+    lambda: return foder::styrning().dags_att_fylla();
   # Knapp på skåpet. Kort tryck: påfyllningsläge av/på. Håll in 3 sekunder: kvittera larm.
   - platform: gpio
     id: knapp
@@ -253,6 +279,12 @@ button:
     on_press:
       - lambda: foder::styrning().kvittera();
 
+  - platform: template
+    name: "Höet är påfyllt"
+    icon: mdi:barley
+    on_press:
+      - lambda: foder::styrning().fylld(id(epoch)());
+
   # Tryck när luckorna är provkörda. Maxtiden sätts 15 % över den längsta körtiden.
   - platform: template
     name: "Spara uppmätta körtider"
@@ -302,6 +334,20 @@ datetime:
       - lambda: foder::styrning().natt_till = x.hour * 60 + x.minute;
 
 number:
+  - platform: template
+    name: "Påminn om påfyllning efter"
+    icon: mdi:barley
+    optimistic: true
+    restore_value: true
+    initial_value: 0  # 0 = ingen påminnelse
+    min_value: 0
+    max_value: 500
+    step: 1
+    unit_of_measurement: h
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: foder::styrning().pafyll_grans_h = x;
   - platform: template
     name: "Fastfrusen efter"
     icon: mdi:snowflake-alert
@@ -412,6 +458,21 @@ text_sensor:
     lambda: |-
       std::string t = foder::styrning().schemafel();
       if (t == id(schemakontroll).state) return {};
+      return t;
+  # Ändras bara när Home Assistant har varit ansluten i fem sekunder, så att notisen alltid kommer fram.
+  - platform: template
+    id: utebliven
+    name: "Utebliven utfodring"
+    icon: mdi:food-off
+    update_interval: 1s
+    lambda: |-
+      static int anslutna = 0;
+      anslutna = foder::styrning().ha_ansluten ? anslutna + 1 : 0;
+      if (!id(utebliven).has_state()) return std::string("Ingen");
+      if (anslutna < 5) return {};
+      std::string t = foder::styrning().uteblivna();
+      if (t.empty()) t = "Ingen";
+      if (t == id(utebliven).state) return {};
       return t;
   - platform: template
     id: handelse

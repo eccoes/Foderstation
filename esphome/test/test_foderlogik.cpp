@@ -1,6 +1,7 @@
 // Kör: g++ -std=c++17 -Wall -Wextra -o /tmp/t esphome/test/test_foderlogik.cpp && /tmp/t
 #include "../foderlogik.h"
 #include <cstdio>
+#include <cstring>
 #include <functional>
 using namespace foder;
 static int fel = 0, antal = 0, vandningar = 0;
@@ -414,6 +415,40 @@ int main() {
       m.kor(5); m.stopp_ok = true; m.tvinga[i][0] = m.tvinga[i][1] = -1; m.kor(1); bool larm = m.s.lucka[i].larm != INGET; int n = m.starter[i];
       m.s.kvittera(); m.kor(60); if (larm) KOLLA(m.starter[i] == n && !m.s.lucka[i].fri());
     }
+  });
+  test("utebliven utfodring: larm, lång påfyllning och strömavbrott", [] {
+    Sim m; m.kor(1800); KOLLA(m.s.uteblivna().empty());  // vanlig utfodring
+    m.stopp_ok = false; m.klocka = 12 * 3600 - 20; m.epoch += 4 * 3600; m.kor(30); KOLLA(m.s.uteblivna() == "kl. 12:00" && m.s.varning().find("uteblev kl. 12:00") != std::string::npos);
+    m.stopp_ok = true; m.kor(1); m.s.kvittera(); KOLLA(m.s.uteblivna().empty());
+    Sim e; e.fast[0] = true; e.kor(200); KOLLA(e.s.lucka[0].larm == SITTER_FAST); e.kor(1800); e.klocka = 12 * 3600 - 20; e.epoch += 4 * 3600; e.kor(60);
+    KOLLA(e.s.uteblivna() == "kl. 12:00 för lucka 1"); e.kor(1800); e.klocka = 17 * 3600 - 20; e.epoch += 4 * 3600; e.kor(60); KOLLA(e.s.uteblivna() == "kl. 17:00 för lucka 1");
+    e.fast[0] = false; e.s.kvittera(); e.s.oppna(0, e.ms, e.ep()); e.kor(200); KOLLA(e.s.uteblivna().empty());
+    Sim p; p.s.service = true; p.kor(7200); p.s.service = false; p.kor(60); KOLLA(p.s.uteblivna() == "kl. 07:00" && p.starter[0] == 0);
+    Sim q; q.s.service = true; q.kor(600); q.s.service = false; q.kor(300); KOLLA(q.s.uteblivna().empty() && q.pos[0] > .999);  // togs igen
+    p.klocka = 12 * 3600 - 20; p.epoch += 3 * 3600; p.kor(200); KOLLA(p.s.uteblivna().empty());  // nästa gick bra
+    // Strömavbrott över kl. 12. Efter kl. 12 utan att ha missat något ska inget synas.
+    Sim s; s.kor(1800); s.omstart(6 * 3600); KOLLA(s.s.uteblivna().empty()); s.kor(5); KOLLA(s.s.uteblivna() == "kl. 12:00");
+    s.s.mata_nu(s.ms, s.ep()); s.kor(200); KOLLA(s.s.uteblivna().empty());
+    Sim t; t.kor(1800); t.omstart(3600); t.kor(60); KOLLA(t.s.uteblivna().empty());
+    Sim n; n.klocka = 22 * 3600 - 10; n.kor(1800); n.omstart(9.5 * 3600); n.kor(5); KOLLA(n.s.uteblivna() == "kl. 07:00");  // över midnatt
+    Sim f; f.kor(5); f.omstart(5); KOLLA(f.pos[0] < .001); f.kor(60); KOLLA(f.s.uteblivna().empty());  // klockan är 06:59
+    Sim g; g.kor(12); g.omstart(3); g.kor(60); KOLLA(g.starter[0] == 0 && g.s.uteblivna().empty());  // aldrig utfodrat, okänt
+    Sim h; h.kor(1800); h.klocka = 12 * 3600 - 10; h.epoch += 4 * 3600; h.kor(12); KOLLA(!h.s.lucka[0].ut_oppna()); h.omstart(3); h.kor(60); KOLLA(h.s.uteblivna() == "kl. 12:00" && !h.s.larm());  // avbrott i förvarningen
+    Sim o; o.kor(1300); o.omstart(1800); o.kor(5); KOLLA(o.s.uteblivna().empty());  // strömavbrott med öppen lucka
+    Sim u; u.kor(1800); u.temp = NAN; u.omstart(6 * 3600); u.kor(60); KOLLA(u.s.uteblivna().empty()); u.kor(150); KOLLA(u.s.uteblivna() == "kl. 12:00");  // väntar på temperaturen
+    Sim v; v.kor(1800); v.s.schema_pa = false; v.omstart(6 * 3600); v.kor(60); KOLLA(v.s.uteblivna().empty());
+    Sim w; w.klocka = 10 * 3600; w.s.fri_alla = true; w.kor(5 * 86400); w.s.fri_alla = false; w.klocka = 13 * 3600; w.kor(1800); KOLLA(w.pos[0] < .001); w.omstart(60); w.kor(60); KOLLA(w.s.uteblivna().empty());  // fri tillgång räknas som mat
+    Sim x; x.s.satt_tider(-5, ""); x.kor(200); KOLLA(x.s.varning() == "inget giltigt schema finns"); x.s.fri_alla = true; x.kor(200); KOLLA(x.s.varning().empty());
+  });
+  test("påminnelse om påfyllning", [] {
+    Sim m; m.kor(2000); KOLLA(m.s.oppet_h() > .33 && m.s.oppet_h() < .36 && !m.s.dags_att_fylla()); m.s.pafyll_grans_h = .3f; KOLLA(m.s.dags_att_fylla());
+    float fore = m.s.oppet_h(); m.omstart(60); KOLLA(m.s.oppet_h() > .3f && m.s.oppet_h() <= fore); m.s.pafyll_grans_h = .3f;
+    m.s.service = true; m.kor(60); m.s.service = false; m.kor(5); KOLLA(m.s.dags_att_fylla());  // för kort för att vara en påfyllning
+    m.s.service = true; m.kor(180); KOLLA(m.s.dags_att_fylla()); m.s.service = false; m.kor(5); KOLLA(!m.s.dags_att_fylla() && m.s.oppet_h() == 0 && m.s.pafylld + 10 > m.ep());
+    uint32_t p = m.s.pafylld; m.kor(10); m.omstart(60); KOLLA(m.s.pafylld == p);
+    Sim e; e.klocka = 10 * 3600; e.s.deltar[1] = false; e.s.fri_alla = true; e.kor(7200 + 136); KOLLA(std::fabs(e.s.oppet_h() - 1) < .01);  // en av två luckor
+    e.s.fylld(e.ep()); KOLLA(e.s.oppet_h() == 0);
+    int skriv = 0; Sparat a = e.flash; for (int i = 0; i < 24 * 60; i++) { e.kor(60); if (memcmp(&a, &e.flash, sizeof(a))) { skriv++; a = e.flash; } } KOLLA(skriv < 110);  // skona flashminnet
   });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;

@@ -1,4 +1,4 @@
-# Vanliga notiser (inte larm) från foderautomaten: glömt påfyllningsläge, pausad fri tillgång, givarfel, trög eller halvöppen lucka.
+# Vanliga notiser (inte larm) från foderautomaten: utebliven utfodring, dags att fylla på, glömt påfyllningsläge, pausad fri tillgång, givarfel, trög eller halvöppen lucka.
 # Byt telefonens namn under variables.
 alias: Foderautomat notiser till telefon
 description: Saker som behöver ses över men inte är akuta
@@ -40,6 +40,20 @@ triggers:
     value_template: "{{ 'fri tillgång är pausad' in states('sensor.foderautomat_varningstext') }}"
     for: "00:10:00"
     id: Fri tillgång är pausad efter ett stopp eller larm. Tryck Mata nu för att öppna luckorna igen.
+  - trigger: state
+    entity_id: sensor.foderautomat_utebliven_utfodring
+    not_from: [unavailable, unknown]
+    not_to: [unavailable, unknown, Ingen]
+    id: uteblev
+  - trigger: template
+    value_template: "{{ 'inget giltigt schema finns' in states('sensor.foderautomat_varningstext') }}"
+    for: "00:10:00"
+    id: Inget giltigt schema finns, så hästarna får ingen mat. Kontrollera tiderna på schemasidan.
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_dags_att_fylla_pa
+    from: "off"
+    to: "on"
+    id: Dags att kontrollera höet och fylla på.
 actions:
   - variables:
       telefoner:
@@ -51,4 +65,6 @@ actions:
           continue_on_error: true
           data:
             title: Foderautomat
-            message: "{{ trigger.id }}"
+            message: >-
+              {{ 'Utfodringen uteblev ' ~ trigger.to_state.state ~ '. Tryck Mata nu om hästarna ska få mat ändå.'
+                 if trigger.id == 'uteblev' else trigger.id }}

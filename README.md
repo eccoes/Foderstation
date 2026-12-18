@@ -20,7 +20,7 @@ Bilderna visar utseendet. **Måtten finns i ritningen:**
 * **Klämskydd:** kläms något stannar luckan, backar i 10 sekunder och försöker igen. Tredje gången blir det larm.
 * **Signaltorn:** grönt = redo eller utfodring, gult = rörelse, påfyllning eller varning, rött = larm.
 * **Knapp på skåpet:** kort tryck pausar allt för påfyllning. Håll in 3 sekunder för att kvittera larm.
-* **Telefonlarm:** skickas till Android via Home Assistant.
+* **Telefonlarm:** skickas till Android via Home Assistant. Notis kommer också om en utfodring uteblir eller när det är dags att fylla på hö.
 
 ### Så ser det ut i Home Assistant
 
@@ -494,9 +494,9 @@ Försvinner 12 V stannar motorerna direkt. Det här händer när strömmen komme
 | :--- | :--- |
 | Öppnades, stängdes eller backade, och står mellan ändlägena | Står kvar där den är. Rött larm. Någon måste kvittera och sedan köra luckan för hand |
 | Hade börjat stängas men inte hunnit lämna öppet läge (gäller från förvarningen) | Som ovan: står kvar, rött larm |
-| Skulle just börja öppnas, eller hade inte hunnit lämna stängt läge | Förblir stängd. Utfodringen hoppas över |
+| Skulle just börja öppnas, eller hade inte hunnit lämna stängt läge | Förblir stängd. Utfodringen hoppas över och en notis kommer |
 | Helt öppen under utfodring, stängningen hade inte börjat | Stängs när ättiden är slut, efter 5 sekunders förvarning. Har tiden redan gått ut stängs den direkt efter förvarningen |
-| Stängd | Inget händer. Nästa utfodring går enligt schemat |
+| Stängd | Inget händer. Nästa utfodring går enligt schemat. Notis om en utfodring uteblev under avbrottet |
 | Helt öppen vid fri tillgång | Står kvar öppen |
 | Stängd vid fri tillgång, utan larm eller paus | Öppnas, efter 5 sekunders förvarning |
 

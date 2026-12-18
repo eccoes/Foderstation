@@ -29,8 +29,11 @@ struct Sparat {
   uint32_t senaste_start;  // senaste utfodringens start (epoch)
   uint32_t oppningar[2];
   uint32_t stangningar[2];
+  uint32_t senast_foder;   // när en lucka senast sågs öppen (epoch)
+  uint32_t oppet_min;      // öppettid sedan påfyllningen, sparas var tionde minut
+  uint32_t pafylld;        // senaste påfyllningen (epoch)
 };
-static_assert(sizeof(Sparat) == 11 * sizeof(uint32_t), "ändra storleken på sparat i foderautomat.yaml");
+static_assert(sizeof(Sparat) == 14 * sizeof(uint32_t), "ändra storleken på sparat i foderautomat.yaml");
 
 // Tider som är gemensamma för båda luckorna.
 struct Installning {
@@ -44,6 +47,7 @@ struct Installning {
   uint32_t klampaus_ms = 60000;    // väntan efter andra klämningen
   uint32_t fast_s = 12;            // har luckan inte lämnat sitt ändläge efter så lång tid sitter den fast
   uint32_t fastpaus_ms = 60000;    // väntan före det enda nya försöket
+  uint32_t pafyllning_ms = 120000;    // så länge ska påfyllningsläget ha varit på för att räknas som påfyllt
   uint32_t service_efter_ms = 30000;  // så länge står luckorna still efter påfyllningsläget
   uint32_t tappad_ms = 60000;      // så länge får ett känt ändläge saknas innan givaren räknas som tappad
   uint32_t orimlig_ms = 1000;      // så länge ska en orimlig kombination bestå
@@ -165,6 +169,11 @@ class Lucka {
     }  // en öppning som pågår körs klart, sedan stängs luckan efter ställdonets vila
   }
   bool fri() const { return fri_; }
+  bool ta_missad() {
+    bool m = missad_;
+    missad_ = false;
+    return m;
+  }
   bool fri_pausad() const { return fri_paus_; }
   void fri_aterstall() { fri_paus_ = false; }
 
@@ -301,7 +310,7 @@ class Lucka {
 
  protected:
   static constexpr uint8_t PABORJAD = 0x80, FRI = 0x08, FRI_PAUS = 0x04;
-  bool fri_ = false, fri_paus_ = false;
+  bool fri_ = false, fri_paus_ = false, missad_ = false;
   int vantat_ = 0, tappad_ = 0;      // ändläge luckan senast stod i, och givare som har tappats
   uint32_t lage_ms_ = 0, fel_hall_ms_ = 0;
   bool lamnat_ = false;
@@ -474,7 +483,8 @@ class Lucka {
           fas = OPPEN;
           oppen_ms_ = ms;
           stang_vid_ = epoch ? epoch + attid_s_ : 0;
-        } else if (!fri_ && epoch && stang_vid_ && epoch >= stang_vid_) {  // långt strömavbrott
+        } else if (!fri_ && epoch && stang_vid_ && epoch >= stang_vid_) {  // långt strömavbrott eller lång påfyllning
+          missad_ = in.stangd;
           fas = SKA_STANGA;
           vantar_ms_ = ms;
         } else if (fortsatt_ || vila_kvar(ms, epoch, c) == 0) {
@@ -645,7 +655,10 @@ class Styrning {
       lucka[i].stangningar = s.stangningar[i];
     }
     senaste_start = s.senaste_start;
-    start_ms_ = ha_ms_ = ms;
+    senast_foder = s.senast_foder;
+    oppet_ms_ = static_cast<uint64_t>(s.oppet_min) * 120000;
+    pafylld = s.pafylld;
+    start_ms_ = ha_ms_ = ms_ = service_start_ms_ = ms;
     startad = true;
   }
   // Vid strömavbrott försvinner nödstoppsslingans 12 V innan styrkortet slocknar. Därför sparas
@@ -663,6 +676,9 @@ class Styrning {
       s.stangningar[i] = lucka[i].stangningar;
     }
     s.senaste_start = senaste_start;
+    s.senast_foder = senast_foder;
+    s.oppet_min = static_cast<uint32_t>(oppet_ms_ / 1200000) * 10;
+    s.pafylld = pafylld;
     return true;
   }
 
@@ -674,6 +690,11 @@ class Styrning {
       for (auto &l : lucka)
         l.satt_larm(NODSTOPP, ms, epoch, c);
     }
+    if (service && !service_forra_)
+      service_start_ms_ = ms;
+    if (!service && service_forra_ && ms - service_start_ms_ >= c.pafyllning_ms)
+      fylld(epoch);
+    service_forra_ = service;
     if (service) {
       service_ms_ = ms;
       service_nyss_ = true;
@@ -685,10 +706,12 @@ class Styrning {
     if (ha_ansluten)
       ha_ms_ = ms;
     minut_ = minut;
+    rakna_oppet_(std::min<uint32_t>(ms - ms_, 1000), epoch);
     ms_ = ms;
 
     const Schema *s = valj(ms);
     skot_fri_(s, ms, minut);
+    kolla_uteblivna_(s, ms, epoch, minut);
     if (minut < 0 || minut == senaste_minut_)
       return;
     bool forsta = senaste_minut_ < 0;
@@ -703,6 +726,27 @@ class Styrning {
     if (lucka[0].fri() || lucka[1].fri())  // står redan öppna och väntar på att stänga
       return;
     mata(ms, epoch, s->attid_min);
+    for (int i = 0; i < 2; i++)  // larm eller en lucka som inte är klar: den får ingen utfodring nu
+      if (deltar[i] && lucka[i].fas != SKA_OPPNA && !lucka[i].in.oppen)
+        uteblev_[i] = minut;
+  }
+  // Utfodringar som inte blev av, per lucka. Försvinner när luckan öppnas eller någon kvitterar.
+  std::string uteblivna() const {
+    std::string r;
+    if (uteblev_[0] >= 0 && uteblev_[0] == uteblev_[1])
+      return "kl. " + klockslag(uteblev_[0]);
+    for (int i = 0; i < 2; i++)
+      if (uteblev_[i] >= 0)
+        r += (r.empty() ? "kl. " : ", kl. ") + klockslag(uteblev_[i]) + " för lucka " + std::to_string(i + 1);
+    return r;
+  }
+  // Öppettid sedan påfyllningen, som medelvärde av luckorna.
+  float oppet_h() const { return oppet_ms_ / 7200000.0f; }
+  bool dags_att_fylla() const { return pafyll_grans_h > 0 && oppet_h() >= pafyll_grans_h; }
+  void fylld(uint32_t epoch) {
+    oppet_ms_ = 0;
+    pafylld = epoch;
+    handelse = "Höet är påfyllt";
   }
 
   void mata(uint32_t ms, uint32_t epoch, uint32_t attid_min) {
@@ -710,8 +754,10 @@ class Styrning {
     for (int i = 0; i < 2; i++)
       if (deltar[i] && nodstopp_ok && lucka[i].mata(attid_min * 60, ms, epoch, c))
         nagon = true;
-    if (nagon)
+    if (nagon) {
       senaste_start = epoch;
+      senaste_start_minut_ = minut_;
+    }
     handelse = nagon ? "Utfodring startad" : "Utfodring kunde inte starta";
   }
   // Påfyllningsläget, och en stund efter det så att man hinner undan.
@@ -748,6 +794,7 @@ class Styrning {
       return false;
     for (auto &l : lucka)
       l.kvittera();
+    uteblev_[0] = uteblev_[1] = -1;
     return true;
   }
   void stoppa_allt(uint32_t ms, uint32_t epoch) {
@@ -773,6 +820,8 @@ class Styrning {
     if (temp_fel(ms_)) lagg_till("temperaturgivaren svarar inte");
     if (ms_ - ha_ms_ > 5 * 60000) lagg_till("Home Assistant är borta");
     if (minut_ < 0) lagg_till("klockan är inte ställd");
+    if (schema_pa && !fri_alla && !schema_finns_) lagg_till("inget giltigt schema finns");
+    if (!uteblivna().empty()) lagg_till(("utfodringen uteblev " + uteblivna()).c_str());
     for (int i = 0; i < 2; i++)
       if (fri_nu_ && deltar[i] && lucka[i].fri_pausad() && lucka[i].larm == INGET && !lucka[i].i_rorelse())
         lagg_till(("fri tillgång är pausad för lucka " + std::to_string(i + 1) + ", tryck Mata nu").c_str());
@@ -922,6 +971,8 @@ class Styrning {
   }
 
   uint32_t senaste_start = 0;
+  uint32_t senast_foder = 0, pafylld = 0;
+  float pafyll_grans_h = 0;  // 0 = ingen påminnelse
   std::string handelse;
   bool service = false;      // påfyllningsläge
   bool ha_ansluten = false;
@@ -935,6 +986,52 @@ class Styrning {
   uint32_t prov_ms_ = 0, service_ms_ = 0, start_ms_ = 0, ha_ms_ = 0, ms_ = 0;
   bool service_nyss_ = false;
   bool fri_nu_ = false, fri_vantar_ = false;
+  uint64_t oppet_ms_ = 0;  // summan av båda luckorna
+  uint32_t service_start_ms_ = 0;
+  bool service_forra_ = false, var_oppen_ = false, omstart_kollad_ = false, schema_finns_ = true;
+  int uteblev_[2] = {-1, -1};
+
+  void rakna_oppet_(uint32_t dt, uint32_t epoch) {
+    bool oppen = false;
+    for (auto &l : lucka)
+      if (l.in.oppen && !l.in.stangd) {
+        oppet_ms_ += dt;
+        oppen = true;
+      }
+    // Sparas när en lucka öppnas och stängs, och en gång i timmen däremellan, för att skona flashminnet.
+    if (epoch && (oppen != var_oppen_ || (oppen && epoch - senast_foder >= 3600)))
+      senast_foder = epoch;
+    if (epoch)
+      var_oppen_ = oppen;
+  }
+
+  void kolla_uteblivna_(const Schema *s, uint32_t ms, uint32_t epoch, int minut) {
+    schema_finns_ = s != nullptr;
+    for (int i = 0; i < 2; i++) {
+      // Hann aldrig öppnas, till exempel för att påfyllningsläget var på för länge.
+      if (lucka[i].ta_missad() && deltar[i] && senaste_start_minut_ >= 0)
+        uteblev_[i] = senaste_start_minut_;
+      if (lucka[i].in.oppen || !schema_pa || !deltar[i])
+        uteblev_[i] = -1;
+    }
+    // Var automaten utan ström vid den senaste utfodringstiden? Vänta på klocka och temperatur först.
+    if (omstart_kollad_ || minut < 0 || epoch == 0 || (std::isnan(temp_) && ms - start_ms_ < 180000))
+      return;
+    omstart_kollad_ = true;
+    if (!schema_pa || fri_alla || !s || s->fri || s->tider.empty() || senast_foder == 0)
+      return;
+    int t = s->tider.back() - 1440;
+    for (int x : s->tider)
+      if (x <= minut)
+        t = x;
+    uint32_t da = epoch - (minut - t) * 60;
+    if (senast_foder + 60 >= da || da - senast_foder < (c.mellanrum_min - s->attid_min) * 60)
+      return;
+    for (int i = 0; i < 2; i++)
+      if (deltar[i] && lucka[i].in.stangd && lucka[i].fas == VILANDE)
+        uteblev_[i] = (t + 1440) % 1440;
+  }
+  int senaste_start_minut_ = -1;
 
   bool fri_galler_(const Schema *s) const { return fri_alla || (schema_pa && s && s->fri); }
 

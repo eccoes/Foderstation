@@ -48,13 +48,32 @@ Fri tillgång väljs per temperatur, eller med knappen **Fri tillgång vid alla 
 * Efter ett strömavbrott står en öppen lucka kvar. En stängd lucka öppnas, om fri tillgång inte var pausad och inget larm finns.
 * Efter en omstart väntar kortet i upp till tre minuter på temperaturen innan luckorna får ändra läge.
 
+### Utebliven utfodring
+
+Blir en utfodring inte av får du en notis med klockslag och lucka, och gul lampa blinkar. Det gäller när:
+
+* luckan har ett larm som inte är kvitterat
+* påfyllningsläget var på så länge att tiden gick ut
+* automaten var utan ström vid utfodringstiden. Då kommer notisen när strömmen är tillbaka.
+
+Tryck **Mata nu** om hästarna ska få mat ändå. Varningen försvinner när luckan öppnas eller när någon kvitterar. En utfodring som hoppas över för att den ligger för nära den förra räknas inte som utebliven. Är alla scheman tomma eller felaktiga kommer också en notis.
+
+### Påminnelse om påfyllning
+
+Automaten kan inte se hur mycket hö som är kvar. Den räknar i stället hur länge luckorna har stått öppna sedan senaste påfyllningen (**Öppettid, hö** på översikten, medelvärdet av båda luckorna).
+
+1. Låt **Påminn efter** stå på 0 tills du har sett hur många timmar en bal räcker.
+2. Ställ sedan in lite mindre än så. Vid den gränsen kommer en notis.
+
+Tiden nollas när påfyllningsläget har varit på i minst två minuter och slås av. Fyller du på med nödstoppet intryckt i stället trycker du **Höet är påfyllt**. Vid fri tillgång äter hästarna inte hela tiden, så då räcker balen fler timmar än vid bestämda tider.
+
 ### Egna sidor i Home Assistant
 
 [`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller tre sidor:
 
 * **Översikt:** status för luckor, ställdon, givare, klämlister, nödstopp, temperatur, signaltorn och nätverk. Överst står det om allt fungerar eller vad som behöver ses över. Inget kan startas av misstag härifrån.
 * **Schema:** tider, ättid och fri tillgång.
-* **Styrning:** luckor, **Mata nu**, kvittering, summer och nattdämpning.
+* **Styrning:** luckor, **Mata nu**, kvittering, påminnelse om påfyllning, summer och nattdämpning.
 
 ![Översikten med testvärden](../docs/images/ha-oversikt.png)
 
@@ -101,7 +120,7 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | Luckan står halvöppen utan att en utfodring pågår | Fast gult och notis. Den rör sig inte av sig själv |
 | Strömavbrott mitt i en rörelse, även om luckan inte hunnit lämna öppet läge | Luckan står kvar med rött larm. Kvittera och kör den för hand |
 | Strömavbrott med öppen lucka | Luckan stängs när ättiden är slut. Vid fri tillgång står den kvar öppen |
-| Strömavbrott vid utfodringstid | Den utfodringen hoppas över |
+| Strömavbrott vid utfodringstid | Den utfodringen hoppas över, och en notis kommer när strömmen är tillbaka |
 
 Räkningen av klämningar börjar om när luckan har stängts helt. Samma sak gäller när du stänger luckan för hand.
 
@@ -116,7 +135,7 @@ Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga ny
 | Fri tillgång, lucka öppen | Fast (släckt på natten) | – | – | – |
 | Lucka i rörelse, eller väntar på nytt försök | – | Blinkar | – | Ett pip före start, tyst på natten |
 | Påfyllningsläge, manuellt läge, schemat avstängt eller halvöppen lucka | – | Fast | – | – |
-| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen, klockan är inte ställd eller fri tillgång är pausad | Fast (blinkar vid utfodring) | Blinkar | – | – |
+| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen, klockan är inte ställd, inget giltigt schema finns, en utfodring uteblev eller fri tillgång är pausad | Fast (blinkar vid utfodring) | Blinkar | – | – |
 | Larm: nödstopp, klämning, fastfrusen lucka, för lång körtid | – | – | Fast | Kort pip var 10:e sekund i 2 minuter |
 | Givarfel: båda på samtidigt, tappad signal eller fel ordning | – | – | Blinkar | Som ovan |
 
@@ -153,7 +172,7 @@ Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar o
 
 ### Vanliga notiser
 
-[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om glömt påfyllningsläge, förlorat Wi-Fi när kabel finns, trasig temperaturgivare, trög lucka och halvöppen lucka.
+[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om utebliven utfodring, dags att fylla på, glömt påfyllningsläge, förlorat Wi-Fi när kabel finns, trasig temperaturgivare, trög lucka och halvöppen lucka.
 
 ## Körtider
 
