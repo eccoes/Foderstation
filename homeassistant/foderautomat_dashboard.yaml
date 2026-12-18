@@ -36,9 +36,12 @@ views:
               {% if is_state(b ~ 'dags_att_fylla_pa', 'on') %}{% set ns.fel = ns.fel + ['Dags att fylla på hö'] %}{% endif %}
               {% if not is_state(s ~ 'schemakontroll', 'OK') %}{% set ns.fel = ns.fel + ['Schema: ' ~ states(s ~ 'schemakontroll')] %}{% endif %}
               {% if not is_state(s ~ 'varningstext', 'Ingen') %}{% set ns.fel = ns.fel + ['Varning: ' ~ states(s ~ 'varningstext')] %}{% endif %}
-              {% if is_state(b ~ 'larm', 'on') %}
+              {% set status = states(s ~ 'systemstatus') %}
+              {% if status == 'Startar' %}
+              ## 🔵 Startar
+              {% elif status == 'Larm' %}
               ## 🔴 Larm
-              {% elif ns.fel %}
+              {% elif status != 'OK' %}
               ## 🟡 Behöver ses över
               {% else %}
               ## 🟢 Allt fungerar
@@ -171,6 +174,10 @@ views:
             heading: Skåp och nätverk
             icon: mdi:server-network
           - type: tile
+            entity: sensor.foderautomat_systemstatus
+            name: Systemstatus
+            grid_options: {columns: 12}
+          - type: tile
             entity: binary_sensor.foderautomat_nodstopp
             name: Nödstopp (DI7)
             icon: mdi:alert-octagon
@@ -234,6 +241,8 @@ views:
       - type: entities
         title: Status
         entities:
+          - entity: sensor.foderautomat_systemstatus
+            name: Systemstatus
           - entity: sensor.foderautomat_driftlage
             name: Driftläge
           - entity: sensor.foderautomat_lucka_1_status
@@ -333,6 +342,10 @@ views:
           - type: heading
             heading: Styrkortet
             icon: mdi:chip
+          - type: tile
+            entity: sensor.foderautomat_systemstatus
+            name: Systemstatus
+            grid_options: {columns: 12}
           - type: tile
             entity: sensor.foderautomat_livstecken
             name: Livstecken

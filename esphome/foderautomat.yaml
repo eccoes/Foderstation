@@ -396,6 +396,16 @@ number:
       - lambda: foder::styrning().reservtemperatur = x;
 
 text_sensor:
+  # Startar, OK, Varning eller Larm. Är kortet borta visar Home Assistant att sensorn är otillgänglig.
+  - platform: template
+    id: systemstatus
+    name: "Systemstatus"
+    icon: mdi:shield-check-outline
+    update_interval: 1s
+    lambda: |-
+      std::string t = foder::styrning().systemstatus();
+      if (t == id(systemstatus).state) return {};
+      return t;
   # Text i stället för tal: ett flyttal kan inte hålla tiden noggrannare än två minuter.
   - platform: template
     id: senast_pafylld

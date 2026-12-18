@@ -1047,6 +1047,18 @@ class Styrning {
     }
     return u;
   }
+  // Hela automatens tillstånd i ett ord. Varning = något behöver ses över, även sådant som någon själv har valt.
+  // När kortet är borta visar Home Assistant i stället att sensorn är otillgänglig.
+  const char *systemstatus() const {
+    if (!startad)
+      return "Startar";
+    if (larm())
+      return "Larm";
+    bool v = !varning().empty() || service || (!schema_pa && !fri_alla) || dags_att_fylla() || schemafel() != "OK";
+    for (int i = 0; i < 2; i++)
+      v |= !lucka[i].in.list_fri || lucka[i].trog(c) || (lucka[i].halvoppen() && ms_ - hel_ms_[i] >= 60000);
+    return v ? "Varning" : "OK";
+  }
   static bool lyser(Lampa l, uint32_t ms) { return l == FAST || (l == BLINK && ms / 500 % 2 == 0); }
 
   // Larm: ett kort pip var tionde sekund i två minuter. Förvarning: ett pip, tyst på natten.
@@ -1356,6 +1368,7 @@ class Styrning {
   Larm fore_larm_[2] = {INGET, INGET};
   uint32_t fore_oppnad_[2] = {}, fore_stangd_[2] = {}, fore_klamd_[2] = {};
   bool fore_trog_[2] = {};
+  uint32_t hel_ms_[2] = {};  // när luckan senast inte stod halvöppen
   int temp_hopp_ = 0;
 
   void fore_fran_nu_() {
@@ -1378,6 +1391,8 @@ class Styrning {
         logga(L_OPPNAD, i + 1, l.in.oppen && !std::isnan(l.tid_oppna) ? static_cast<uint16_t>(std::lround(l.tid_oppna)) : 0);
       if (l.stangningar != fore_stangd_[i])
         logga(L_STANGD, i + 1, !std::isnan(l.tid_stang) ? static_cast<uint16_t>(std::lround(l.tid_stang)) : 0);
+      if (!l.halvoppen())
+        hel_ms_[i] = ms;
       bool trog = l.trog(c);
       if (trog && !fore_trog_[i])
         logga(L_TROG, i + 1);

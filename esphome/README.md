@@ -91,6 +91,7 @@ Filen innehåller både schemakortet och händelseloggen. När den uppdateras h�
 
 | På översikten | Betyder |
 | :--- | :--- |
+| **Systemstatus** | `OK`: allt fungerar. `Varning`: något behöver ses över, orsaken står överst på sidan. Påfyllningsläge och avstängt schema räknas dit. `Larm`: en lucka är stoppad. `Startar`: kortet läser in givarna. `Otillgänglig`: Home Assistant har ingen kontakt med kortet |
 | **Öppen** och **Stängd** | `På` när givaren känner av luckan. Båda är `Av` när luckan är mitt emellan |
 | **Klämlist** | `OK` när listen är fri. `Problem` när den är intryckt eller har kabelbrott |
 | **Nödstopp** | `Säker` i normal drift. `Osäker` när det är intryckt eller har kabelbrott |

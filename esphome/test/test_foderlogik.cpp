@@ -553,6 +553,17 @@ int main() {
   test("livstecken räknar bara när styrlogiken går", [] {
     Sim m; m.kor(300); KOLLA(m.s.livstecken == 5 || m.s.livstecken == 4); Styrning s; s.tick(600000, 1, 1); KOLLA(s.livstecken == 0);
   });
+  test("systemstatus: startar, OK, varning, larm", [] {
+    auto ar = [](const Sim &m, const char *t) { return std::string(m.s.systemstatus()) == t; };
+    Styrning ny; KOLLA(std::string(ny.systemstatus()) == "Startar");
+    Sim m; m.kor(5); KOLLA(ar(m, "OK")); m.kor(60); KOLLA(ar(m, "OK") && m.s.i_rorelse()); m.kor(1700); KOLLA(ar(m, "OK"));  // en vanlig utfodring är ingen varning
+    m.s.service = true; m.kor(1); KOLLA(ar(m, "Varning")); m.s.service = false; m.kor(1); KOLLA(ar(m, "OK"));
+    m.s.schema_pa = false; KOLLA(ar(m, "Varning")); m.s.fri_alla = true; KOLLA(ar(m, "OK")); m.s.fri_alla = false; m.s.schema_pa = true;
+    m.fri[1] = false; m.kor(1); KOLLA(ar(m, "Varning")); m.fri[1] = true; m.kor(1); KOLLA(ar(m, "OK"));
+    m.s.satt_tider(0, "fel"); KOLLA(ar(m, "Varning")); m.s.satt_tider(0, ""); KOLLA(ar(m, "OK"));
+    m.s.ha_ansluten = false; m.kor(310); KOLLA(ar(m, "Varning")); m.stopp_ok = false; m.kor(1); KOLLA(ar(m, "Larm"));  // larm går före varning
+    Sim h; h.kor(60); h.s.lucka[0].stopp(h.ms, h.ep(), h.s.c); h.s.kvittera(); h.kor(30); KOLLA(ar(h, "OK")); h.kor(40); KOLLA(ar(h, "Varning"));  // halvöppen i en minut
+  });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;
     auto slump = [&](unsigned n) { x = x * 1103515245u + 12345u; return (x >> 16) % n; };
