@@ -212,6 +212,16 @@ switch:
     turn_off_action:
       - lambda: foder::styrning().schema_pa = false;
   - platform: template
+    id: fri_alla
+    name: "Fri tillgång"
+    icon: mdi:door-open
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - lambda: foder::styrning().fri_alla = true;
+    turn_off_action:
+      - lambda: foder::styrning().fri_alla = false;
+  - platform: template
     id: summer_pa
     name: "Summer"
     icon: mdi:bullhorn
@@ -378,7 +388,7 @@ text_sensor:
     id: aktivt_schema
     name: "Aktivt schema"
     icon: mdi:calendar-text
-    update_interval: 5s
+    update_interval: 1s
     lambda: |-
       std::string t = foder::styrning().aktivt_schema(millis());
       if (t == id(aktivt_schema).state) return {};
@@ -387,7 +397,7 @@ text_sensor:
     id: nasta_utfodring
     name: "Nästa utfodring"
     icon: mdi:clock-start
-    update_interval: 5s
+    update_interval: 1s
     lambda: |-
       auto n = id(klocka).now();
       std::string t = foder::styrning().nasta(millis(), n.is_valid() ? n.hour * 60 + n.minute : -1);
@@ -398,7 +408,7 @@ text_sensor:
     name: "Schemakontroll"
     icon: mdi:calendar-alert
     entity_category: diagnostic
-    update_interval: 5s
+    update_interval: 1s
     lambda: |-
       std::string t = foder::styrning().schemafel();
       if (t == id(schemakontroll).state) return {};

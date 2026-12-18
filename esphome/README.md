@@ -21,10 +21,15 @@ Kräver ESPHome 2026.11 eller senare.
 
 ## Scheman
 
-Varje nivå har två fält i Home Assistant:
+![Schemasidan med testvärden](../docs/images/ha-schema.png)
 
-* **Schema minus 5 grader tider:** till exempel `07:00, 12:00, 17:00, 22:00`. Tomt fält = nivån används inte.
-* **Schema minus 5 grader ättid:** hur länge luckan står helt öppen, minst 20 minuter eftersom ställdonet måste vila.
+På sidan **Schema** i Home Assistant finns en rad för var femte grad. Tryck på en rad för att ändra den:
+
+* **Bestämda tider:** skriv till exempel `7`, `0730` eller `7.30`. Ta bort en tid med **×**. En rad utan tider visar vilket schema som används i stället.
+* **Luckan är öppen:** ättiden, minst 20 minuter eftersom ställdonet måste vila.
+* **Fri tillgång:** luckorna står öppna dygnet runt vid den temperaturen. Tiderna sparas till nästa gång du väljer **Bestämda tider**.
+
+Raden med grön punkt gäller nu. **≤ −25°** gäller även när det är kallare, och **≥ 20°** även när det är varmare.
 
 Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna används. Mitt emellan två väljs det kallare. Ett byte kräver att det nya schemat är minst en grad närmare, så att valet inte fladdrar.
 
@@ -33,16 +38,32 @@ Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna a
 * Schemana sparas i kortet och fungerar utan Home Assistant, så länge klockan är ställd.
 * Vid bortfall av temperaturgivaren används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används **Reservtemperatur**. Startar kortet om medan givaren är borta används reservtemperaturen direkt.
 
+### Fri tillgång
+
+Fri tillgång väljs per temperatur, eller med knappen **Fri tillgång vid alla temperaturer** som gäller även om **Schema aktivt** är av.
+
+* Luckorna öppnas med vanlig förvarning och står sedan öppna, även på natten.
+* När fri tillgång är slut stängs de med förvarning och klämskydd, men aldrig under **Natt från** till **Natt till** eller när klockan inte är ställd. Då väntar de. Det gäller även om du stänger av fri tillgång för hand.
+* Efter **larm, Stoppa allt eller om du stänger en lucka för hand** är fri tillgång pausad för den luckan. Kvittering öppnar den inte. Tryck **Mata nu** eller öppna luckan för att fortsätta. Gul lampa blinkar så länge, och efter 10 minuter kommer en notis.
+* Efter ett strömavbrott står en öppen lucka kvar. En stängd lucka öppnas, om fri tillgång inte var pausad och inget larm finns.
+* Efter en omstart väntar kortet i upp till tre minuter på temperaturen innan luckorna får ändra läge.
+
 ### Egna sidor i Home Assistant
 
-[`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller två sidor:
+[`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller tre sidor:
 
 * **Översikt:** status för luckor, ställdon, givare, klämlister, nödstopp, temperatur, signaltorn och nätverk. Överst står det om allt fungerar eller vad som behöver ses över. Inget kan startas av misstag härifrån.
-* **Styrning och scheman:** luckor, **Mata nu**, kvittering, scheman, summer och nattdämpning.
+* **Schema:** tider, ättid och fri tillgång.
+* **Styrning:** luckor, **Mata nu**, kvittering, summer och nattdämpning.
 
 ![Översikten med testvärden](../docs/images/ha-oversikt.png)
 
-Skapa en ny instrumentpanel, öppna YAML-redigeraren för hela panelen och klistra in filen. Ersätt allt innehåll om du redan har en tidigare version.
+1. Kopiera [`foderschema-card.js`](../homeassistant/foderschema-card.js) till mappen `www` bredvid `configuration.yaml`, till exempel med tillägget File editor eller Samba. Skapa mappen om den saknas, och starta då om Home Assistant.
+2. Öppna **Inställningar → Instrumentpaneler → ⋮ → Resurser** och lägg till `/local/foderschema-card.js` som **JavaScript-modul**. Syns inte Resurser behöver du slå på avancerat läge i din profil.
+3. Skapa en ny instrumentpanel, öppna YAML-redigeraren för hela panelen och klistra in filen. Ersätt allt innehåll om du redan har en tidigare version.
+4. Ladda om sidan. Står det att kortet inte finns: töm webbläsarens cache.
+
+När `foderschema-card.js` uppdateras byter du adressen till `/local/foderschema-card.js?v=2`, så att den nya filen läses in.
 
 | På översikten | Betyder |
 | :--- | :--- |
@@ -77,7 +98,7 @@ En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det 
 | Givarna slår till i fel ordning | Luckan stannar, larm. Kontrollera metallskräp, givarnas avstånd och att motorns ledare inte är omkastade |
 | Luckan står halvöppen utan att en utfodring pågår | Fast gult och notis. Den rör sig inte av sig själv |
 | Strömavbrott mitt i en rörelse, även om luckan inte hunnit lämna öppet läge | Luckan står kvar med rött larm. Kvittera och kör den för hand |
-| Strömavbrott med öppen lucka | Luckan stängs när ättiden är slut |
+| Strömavbrott med öppen lucka | Luckan stängs när ättiden är slut. Vid fri tillgång står den kvar öppen |
 | Strömavbrott vid utfodringstid | Den utfodringen hoppas över |
 
 Räkningen av klämningar börjar om när luckan har stängts helt. Samma sak gäller när du stänger luckan för hand.
@@ -90,9 +111,10 @@ Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga ny
 | :--- | :--- | :--- | :--- | :--- |
 | Redo, luckorna stängda | Fast (släckt på natten) | – | – | – |
 | Utfodring pågår, lucka öppen | Blinkar | – | – | – |
+| Fri tillgång, lucka öppen | Fast (släckt på natten) | – | – | – |
 | Lucka i rörelse, eller väntar på nytt försök | – | Blinkar | – | Ett pip före start, tyst på natten |
 | Påfyllningsläge, manuellt läge, schemat avstängt eller halvöppen lucka | – | Fast | – | – |
-| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen eller klockan är inte ställd | Fast (blinkar vid utfodring) | Blinkar | – | – |
+| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen, klockan är inte ställd eller fri tillgång är pausad | Fast (blinkar vid utfodring) | Blinkar | – | – |
 | Larm: nödstopp, klämning, fastfrusen lucka, för lång körtid | – | – | Fast | Kort pip var 10:e sekund i 2 minuter |
 | Givarfel: båda på samtidigt, tappad signal eller fel ordning | – | – | Blinkar | Som ovan |
 

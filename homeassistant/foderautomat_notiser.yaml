@@ -1,4 +1,4 @@
-# Vanliga notiser (inte larm) från foderautomaten: glömt påfyllningsläge, givarfel, trög eller halvöppen lucka.
+# Vanliga notiser (inte larm) från foderautomaten: glömt påfyllningsläge, pausad fri tillgång, givarfel, trög eller halvöppen lucka.
 # Byt telefonens namn under variables.
 alias: Foderautomat notiser till telefon
 description: Saker som behöver ses över men inte är akuta
@@ -36,6 +36,10 @@ triggers:
     to: Wi-Fi, kabeln saknas
     for: "00:05:00"
     id: Nätverkskabeln har tappat kontakten. Automaten går på Wi-Fi.
+  - trigger: template
+    value_template: "{{ 'fri tillgång är pausad' in states('sensor.foderautomat_varningstext') }}"
+    for: "00:10:00"
+    id: Fri tillgång är pausad efter ett stopp eller larm. Tryck Mata nu för att öppna luckorna igen.
 actions:
   - variables:
       telefoner:

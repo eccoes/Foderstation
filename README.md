@@ -15,6 +15,7 @@ Bilderna visar utseendet. **Måtten finns i ritningen:**
 ## Så fungerar den
 
 * **Scheman:** ett per femte grad, från −25 till 20 °C, med egna tider och ättid. Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna används. Båda luckorna följer samma tider.
+* **Fri tillgång:** luckorna kan stå öppna dygnet runt, vid valda temperaturer eller alltid.
 * **Utfodring:** luckorna öppnas på klockslaget, står öppna under ättiden (minst 20 minuter) och stängs sedan.
 * **Klämskydd:** kläms något stannar luckan, backar i 10 sekunder och försöker igen. Tredje gången blir det larm.
 * **Signaltorn:** grönt = redo eller utfodring, gult = rörelse, påfyllning eller varning, rött = larm.
@@ -465,6 +466,7 @@ De här fungerar även om styrkortet har hängt sig.
 | Utan nätverk | Schemat fortsätter. Kortet startar inte om för att nätverket eller Home Assistant saknas |
 | Trasig temperaturgivare | Vid bortfall används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används reservtemperaturen |
 | Dubbel utfodring | Minst 2 timmar mellan två utfodringar |
+| Fri tillgång | Pausas efter larm, stopp och stängning för hand, så att en kvittering aldrig öppnar en lucka. Stänger aldrig på natten |
 
 ### Strömavbrott
 
@@ -477,6 +479,8 @@ Försvinner 12 V stannar motorerna direkt. Det här händer när strömmen komme
 | Skulle just börja öppnas, eller hade inte hunnit lämna stängt läge | Förblir stängd. Utfodringen hoppas över |
 | Helt öppen under utfodring, stängningen hade inte börjat | Stängs när ättiden är slut, efter 5 sekunders förvarning. Har tiden redan gått ut stängs den direkt efter förvarningen |
 | Stängd | Inget händer. Nästa utfodring går enligt schemat |
+| Helt öppen vid fri tillgång | Står kvar öppen |
+| Stängd vid fri tillgång, utan larm eller paus | Öppnas, efter 5 sekunders förvarning |
 
 Läget avgörs av givarna när kortet startar. Dessutom sparas att en stängning har börjat redan under förvarningen, alltså innan motorn startar. Samma sak gäller om kortet startar om av någon annan orsak.
 
@@ -487,7 +491,7 @@ Läget avgörs av givarna när kortet startar. Dessutom sparas att en stängning
 | Bara PSU 2, 4 A-säkringen eller ett kort avbrott som kortet klarar | Nödstoppsreläet släpper och båda luckorna stannar. Kortet larmar för nödstopp och inget rör sig förrän någon kvitterar |
 | `F1` eller `F2` | Bara den luckan stannar. Larm när den inte når ändläget i tid |
 
-Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någon kör luckan eller att det blir dags för nästa utfodring enligt schemat.
+Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någon kör luckan eller att det blir dags för nästa utfodring enligt schemat. Fri tillgång fortsätter först när någon trycker **Mata nu** eller öppnar luckan.
 
 ### Det här skyddar inte säkerhetsfunktionerna mot
 

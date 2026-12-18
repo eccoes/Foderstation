@@ -1,4 +1,5 @@
-# Två sidor i Home Assistant: en översikt där inget kan startas av misstag, och en för styrning och scheman.
+# Tre sidor i Home Assistant: en översikt där inget kan startas av misstag, scheman och styrning.
+# Schemasidan behöver foderschema-card.js, se esphome/README.md.
 # Skapa en ny instrumentpanel, välj Redigera i YAML (Raw configuration editor) och klistra in allt.
 title: Foderautomat
 views:
@@ -30,7 +31,7 @@ views:
               {% if is_state(b ~ 'lucka_' ~ n ~ '_halvoppen', 'on') %}{% set ns.fel = ns.fel + ['Lucka ' ~ n ~ ' står halvöppen'] %}{% endif %}
               {% if is_state(b ~ 'lucka_' ~ n ~ '_gar_trogt', 'on') %}{% set ns.fel = ns.fel + ['Lucka ' ~ n ~ ' går trögt'] %}{% endif %}
               {% endfor %}
-              {% if is_state('switch.foderautomat_schema_aktivt', 'off') %}{% set ns.fel = ns.fel + ['Schemat är avstängt, ingen automatisk utfodring'] %}{% endif %}
+              {% if is_state('switch.foderautomat_schema_aktivt', 'off') and not is_state('switch.foderautomat_fri_tillgang', 'on') %}{% set ns.fel = ns.fel + ['Schemat är avstängt, ingen automatisk utfodring'] %}{% endif %}
               {% if is_state('switch.foderautomat_pafyllningslage', 'on') %}{% set ns.fel = ns.fel + ['Påfyllningsläget är på, luckorna står stilla'] %}{% endif %}
               {% if not is_state(s ~ 'schemakontroll', 'OK') %}{% set ns.fel = ns.fel + ['Schema: ' ~ states(s ~ 'schemakontroll')] %}{% endif %}
               {% if not is_state(s ~ 'varningstext', 'Ingen') %}{% set ns.fel = ns.fel + ['Varning: ' ~ states(s ~ 'varningstext')] %}{% endif %}
@@ -45,7 +46,7 @@ views:
               - {{ f }}
               {% endfor %}
 
-              **{{ states(s ~ 'driftlage') }}** · Nästa utfodring: {{ states(s ~ 'nasta_utfodring') }}
+              **{{ states(s ~ 'driftlage') }}**{% if not is_state(s ~ 'nasta_utfodring', 'Fri tillgång') %} · Nästa utfodring: {{ states(s ~ 'nasta_utfodring') }}{% endif %}
               {% endif %}
       - type: grid
         cards:
@@ -221,7 +222,37 @@ views:
             name: Senaste händelse
             icon: mdi:history
             grid_options: {columns: 12}
-  - title: Styrning och scheman
+  - title: Schema
+    path: schema
+    icon: mdi:calendar-clock
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: custom:foderschema-card
+      - type: grid
+        cards:
+          - type: entities
+            grid_options: {columns: full}
+            entities:
+              - entity: switch.foderautomat_schema_aktivt
+                name: Schema aktivt
+              - entity: sensor.foderautomat_nasta_utfodring
+                name: Nästa utfodring
+              - entity: sensor.foderautomat_aktivt_schema
+                name: Gäller nu
+              - entity: sensor.foderautomat_medeltemperatur_3_timmar
+                name: Medeltemperatur 3 timmar
+              - entity: number.foderautomat_reservtemperatur
+                name: Reservtemperatur
+              - entity: time.foderautomat_natt_fran
+                name: Natt från
+              - entity: time.foderautomat_natt_till
+                name: Natt till
+              - entity: sensor.foderautomat_schemakontroll
+                name: Schemakontroll
+  - title: Styrning
     path: foder
     icon: mdi:barley
     cards:
@@ -262,10 +293,8 @@ views:
           - entity: button.foderautomat_kvittera_larm
             name: Kvittera larm
       - type: entities
-        title: Schema och ljud
+        title: Ljud och ljus
         entities:
-          - entity: switch.foderautomat_schema_aktivt
-            name: Schema aktivt
           - entity: switch.foderautomat_summer
             name: Summer
           - entity: switch.foderautomat_nattdampning
@@ -274,50 +303,3 @@ views:
             name: Natt från
           - entity: time.foderautomat_natt_till
             name: Natt till
-          - entity: number.foderautomat_reservtemperatur
-            name: Reservtemperatur
-          - entity: sensor.foderautomat_schemakontroll
-            name: Schemakontroll
-      - type: entities
-        title: Scheman (tomt fält = används inte)
-        entities:
-          - entity: text.foderautomat_schema_minus_25_grader_tider
-            name: −25 °C tider
-          - entity: number.foderautomat_schema_minus_25_grader_attid
-            name: −25 °C ättid
-          - entity: text.foderautomat_schema_minus_20_grader_tider
-            name: −20 °C tider
-          - entity: number.foderautomat_schema_minus_20_grader_attid
-            name: −20 °C ättid
-          - entity: text.foderautomat_schema_minus_15_grader_tider
-            name: −15 °C tider
-          - entity: number.foderautomat_schema_minus_15_grader_attid
-            name: −15 °C ättid
-          - entity: text.foderautomat_schema_minus_10_grader_tider
-            name: −10 °C tider
-          - entity: number.foderautomat_schema_minus_10_grader_attid
-            name: −10 °C ättid
-          - entity: text.foderautomat_schema_minus_5_grader_tider
-            name: −5 °C tider
-          - entity: number.foderautomat_schema_minus_5_grader_attid
-            name: −5 °C ättid
-          - entity: text.foderautomat_schema_0_grader_tider
-            name: 0 °C tider
-          - entity: number.foderautomat_schema_0_grader_attid
-            name: 0 °C ättid
-          - entity: text.foderautomat_schema_5_grader_tider
-            name: 5 °C tider
-          - entity: number.foderautomat_schema_5_grader_attid
-            name: 5 °C ättid
-          - entity: text.foderautomat_schema_10_grader_tider
-            name: 10 °C tider
-          - entity: number.foderautomat_schema_10_grader_attid
-            name: 10 °C ättid
-          - entity: text.foderautomat_schema_15_grader_tider
-            name: 15 °C tider
-          - entity: number.foderautomat_schema_15_grader_attid
-            name: 15 °C ättid
-          - entity: text.foderautomat_schema_20_grader_tider
-            name: 20 °C tider
-          - entity: number.foderautomat_schema_20_grader_attid
-            name: 20 °C ättid

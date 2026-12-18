@@ -21,7 +21,7 @@ struct SparadLucka {
   uint32_t stang_vid;   // klockslag (epoch) då luckan senast ska börja stängas
   uint32_t vila_till;   // klockslag då ställdonet har vilat klart
   uint16_t attid_s;     // hur länge luckan ska stå öppen
-  uint8_t fas;          // bit 0-3: fas, bit 4-6: antal klämningar, bit 7: rörelsen är påbörjad
+  uint8_t fas;          // bit 0-1: fas, bit 2: fri tillgång pausad, bit 3: fri tillgång, bit 4-6: klämningar, bit 7: rörelsen påbörjad
   uint8_t larm;
 };
 struct Sparat {
@@ -76,7 +76,9 @@ class Lucka {
   int riktning() const { return rorelse_ == STILLA ? 0 : riktning_; }
 
   void ladda(const SparadLucka &s, uint32_t ms) {
-    fas = (s.fas & 15) <= SKA_STANGA ? static_cast<Fas>(s.fas & 15) : VILANDE;
+    fas = static_cast<Fas>(s.fas & 3);
+    fri_ = s.fas & FRI;
+    fri_paus_ = s.fas & FRI_PAUS;
     klam_antal_ = fas == SKA_STANGA ? (s.fas >> 4) & 7 : 0;
     bool paborjad = s.fas & PABORJAD;
     larm = s.larm <= FEL_ORDNING ? static_cast<Larm>(s.larm) : INGET;
@@ -91,8 +93,12 @@ class Lucka {
     // Gränsfall: stängningen hade börjat men luckan hann inte lämna givaren för öppen.
     if (larm == INGET && fas == SKA_STANGA && in.oppen && paborjad)
       larm = AVBRUTEN;
-    if (larm != INGET || (fas == SKA_OPPNA && !in.oppen))
+    if (larm != INGET || (fas == SKA_OPPNA && !in.oppen) || (fri_ && fas == OPPEN && !in.oppen))
       fas = VILANDE;
+    if (larm != INGET)
+      fri_paus_ = true;
+    if (fas != OPPEN && fas != SKA_OPPNA)
+      fri_ = false;
     if (fas == VILANDE)
       klam_antal_ = 0;
   }
@@ -100,7 +106,7 @@ class Lucka {
     // Räknas som påbörjad redan under förvarningen. Då är det sparat i flash innan motorn startar.
     bool paborjad = i_rorelse() || klam_antal_ > 0 || fast_antal_ > 0 || fortsatt_;
     return {stang_vid_, vila_till_, attid_s_,
-            static_cast<uint8_t>(fas | klam_antal_ << 4 | (paborjad ? PABORJAD : 0)), larm};
+            static_cast<uint8_t>(fas | klam_antal_ << 4 | (fri_ ? FRI : 0) | (fri_paus_ ? FRI_PAUS : 0) | (paborjad ? PABORJAD : 0)), larm};
   }
 
   uint32_t vila_kvar(uint32_t ms, uint32_t epoch, const Installning &c) const {
@@ -127,12 +133,49 @@ class Lucka {
     return true;
   }
 
+  // Fri tillgång: luckan öppnas och står öppen tills fri_slut. Returnerar true när den börjar.
+  // Efter larm, stopp eller handkörd stängning är den pausad, så att en kvittering aldrig startar en rörelse.
+  bool fri_start(uint32_t ms, const Installning &c) {
+    if (larm != INGET || fri_paus_ || fri_)
+      return false;
+    if (fas == VILANDE) {
+      if (i_rorelse())
+        return false;
+      fas = in.oppen ? OPPEN : SKA_OPPNA;
+      klam_antal_ = fast_antal_ = 0;
+    } else if (fas == SKA_STANGA) {
+      if (i_rorelse() || !in.oppen || klam_antal_ > 0 || fast_antal_ > 0 || fortsatt_)
+        return false;  // låt stängningen bli klar först
+      fas = OPPEN;
+    }
+    fri_ = true;
+    attid_s_ = static_cast<uint16_t>(c.vila_s);
+    stang_vid_ = 0;
+    oppen_ms_ = vantar_ms_ = ms;
+    meddelande.clear();
+    return true;
+  }
+  void fri_slut(uint32_t ms) {
+    fri_ = false;
+    if (fas == OPPEN) {
+      fas = SKA_STANGA;
+      vantar_ms_ = ms;
+    } else if (fas == SKA_OPPNA && !i_rorelse() && in.stangd) {
+      fas = VILANDE;
+    }  // en öppning som pågår körs klart, sedan stängs luckan efter ställdonets vila
+  }
+  bool fri() const { return fri_; }
+  bool fri_pausad() const { return fri_paus_; }
+  void fri_aterstall() { fri_paus_ = false; }
+
   bool trog(const Installning &c) const {
     float f = 1 + c.trog_procent / 100;
     return (normal_oppna > 0 && tid_oppna > normal_oppna * f) || (normal_stang > 0 && tid_stang > normal_stang * f);
   }
 
   void manuell_oppna(uint32_t ms, uint32_t epoch, const Installning &c, bool nodstopp_ok) {
+    if (larm == INGET && nodstopp_ok)
+      fri_paus_ = false;
     if (backar()) {  // låt backningen fortsätta till helt öppen lucka
       backar_ = efter_klamning_ = false;
       fas = VILANDE;
@@ -155,6 +198,7 @@ class Lucka {
       return;
     }
     fas = VILANDE;
+    fri_ = false;
     klam_antal_ = fast_antal_ = 0;
     starta_(+1, ms, direkt ? 0 : c.forvarning_ms);
   }
@@ -180,6 +224,8 @@ class Lucka {
       return;
     }
     fas = SKA_STANGA;  // försöker igen efter klämning, precis som vid utfodring
+    fri_ = false;
+    fri_paus_ = true;
     vantar_ms_ = ms;
     starta_(-1, ms, c.forvarning_ms);
   }
@@ -189,6 +235,8 @@ class Lucka {
     if (i_rorelse())
       avsluta_(ms, epoch, c, true);
     fas = VILANDE;
+    fri_ = false;
+    fri_paus_ = true;
     klam_antal_ = fast_antal_ = 0;
     meddelande = "Stoppad";
   }
@@ -197,6 +245,8 @@ class Lucka {
     if (i_rorelse())
       avsluta_(ms, epoch, c, true);
     fas = VILANDE;
+    fri_ = false;
+    fri_paus_ = true;
     klam_antal_ = fast_antal_ = 0;
     if (larm == l)
       return;
@@ -250,7 +300,8 @@ class Lucka {
   int tappad_givare() const { return tappad_; }
 
  protected:
-  static constexpr uint8_t PABORJAD = 0x80;
+  static constexpr uint8_t PABORJAD = 0x80, FRI = 0x08, FRI_PAUS = 0x04;
+  bool fri_ = false, fri_paus_ = false;
   int vantat_ = 0, tappad_ = 0;      // ändläge luckan senast stod i, och givare som har tappats
   uint32_t lage_ms_ = 0, fel_hall_ms_ = 0;
   bool lamnat_ = false;
@@ -423,7 +474,7 @@ class Lucka {
           fas = OPPEN;
           oppen_ms_ = ms;
           stang_vid_ = epoch ? epoch + attid_s_ : 0;
-        } else if (epoch && stang_vid_ && epoch >= stang_vid_) {  // långt strömavbrott
+        } else if (!fri_ && epoch && stang_vid_ && epoch >= stang_vid_) {  // långt strömavbrott
           fas = SKA_STANGA;
           vantar_ms_ = ms;
         } else if (fortsatt_ || vila_kvar(ms, epoch, c) == 0) {
@@ -431,6 +482,8 @@ class Lucka {
         }
         break;
       case OPPEN:
+        if (fri_)
+          break;
         // Millisekundräknaren är reserv om klockan saknas.
         if ((epoch && stang_vid_ && epoch >= stang_vid_) || (ms - oppen_ms_) / 1000 >= attid_s_) {
           fas = SKA_STANGA;
@@ -499,7 +552,9 @@ struct Schema {
   std::string text;
   std::vector<uint16_t> tider;
   uint32_t attid_min = 20;
+  bool fri = false;  // luckorna står öppna dygnet runt, tiderna används inte
   std::string fel;
+  bool anvands() const { return fri || (fel.empty() && !tider.empty()); }
 };
 
 class Styrning {
@@ -508,6 +563,7 @@ class Styrning {
   Lucka lucka[2];
   bool deltar[2] = {true, true};
   bool schema_pa = false;
+  bool fri_alla = false;  // fri tillgång oavsett temperatur och schema
   bool nodstopp_ok = false;
   bool startad = false;
   float reservtemperatur = 0;
@@ -523,6 +579,8 @@ class Styrning {
     scheman[niva].attid_min = static_cast<uint32_t>(minuter);
     kontrollera_(scheman[niva]);
   }
+
+  void satt_fri(int niva, bool pa) { scheman[niva].fri = pa; }
 
   void satt_temperatur(float t, uint32_t ms) {
     if (std::isnan(t) || t < -55 || t > 60 || t == 85.0f)
@@ -560,7 +618,7 @@ class Styrning {
     const Schema *bast = nullptr;
     int niva = 0;
     for (auto &p : scheman) {
-      if (!p.second.fel.empty() || p.second.tider.empty())
+      if (!p.second.anvands())
         continue;
       if (!bast || std::fabs(p.first - t) < std::fabs(niva - t)) {
         bast = &p.second;
@@ -569,7 +627,7 @@ class Styrning {
     }
     if (bast && har_vald_ && vald_ != niva) {
       auto nu = scheman.find(vald_);
-      if (nu != scheman.end() && nu->second.fel.empty() && !nu->second.tider.empty() &&
+      if (nu != scheman.end() && nu->second.anvands() &&
           std::fabs(vald_ - t) - std::fabs(niva - t) < 1.0f)
         return &nu->second;
     }
@@ -630,17 +688,20 @@ class Styrning {
     ms_ = ms;
 
     const Schema *s = valj(ms);
+    skot_fri_(s, ms, minut);
     if (minut < 0 || minut == senaste_minut_)
       return;
     bool forsta = senaste_minut_ < 0;
     senaste_minut_ = minut;
-    if (forsta || !schema_pa || !s || !std::binary_search(s->tider.begin(), s->tider.end(), minut))
+    if (forsta || !schema_pa || fri_alla || !s || s->fri || !std::binary_search(s->tider.begin(), s->tider.end(), minut))
       return;
     // Skyddar mot dubbel utfodring när temperaturen byter schema mitt på dagen.
     if (senaste_start && epoch >= senaste_start && epoch - senaste_start < c.mellanrum_min * 60 - 60) {
       handelse = "Utfodring hoppades över, för nära den förra";
       return;
     }
+    if (lucka[0].fri() || lucka[1].fri())  // står redan öppna och väntar på att stänga
+      return;
     mata(ms, epoch, s->attid_min);
   }
 
@@ -669,6 +730,16 @@ class Styrning {
       return;
     }
     const Schema *s = valj(ms);
+    if (fri_galler_(s)) {
+      bool larmar = false;
+      for (int i = 0; i < 2; i++) {
+        larmar |= deltar[i] && lucka[i].larm != INGET;
+        if (deltar[i] && nodstopp_ok && lucka[i].larm == INGET)
+          lucka[i].fri_aterstall();  // öppnas av skot_fri_ vid nästa varv
+      }
+      handelse = larmar || !nodstopp_ok ? "Kvittera larmet först" : "Fri tillgång";
+      return;
+    }
     mata(ms, epoch, s ? s->attid_min : 20);
   }
 
@@ -703,6 +774,9 @@ class Styrning {
     if (ms_ - ha_ms_ > 5 * 60000) lagg_till("Home Assistant är borta");
     if (minut_ < 0) lagg_till("klockan är inte ställd");
     for (int i = 0; i < 2; i++)
+      if (fri_nu_ && deltar[i] && lucka[i].fri_pausad() && lucka[i].larm == INGET && !lucka[i].i_rorelse())
+        lagg_till(("fri tillgång är pausad för lucka " + std::to_string(i + 1) + ", tryck Mata nu").c_str());
+    for (int i = 0; i < 2; i++)
       if (lucka[i].tappad_givare() != 0)
         lagg_till((givare_(i, lucka[i].tappad_givare()) + " har tappat signalen").c_str());
     return r;
@@ -711,7 +785,7 @@ class Styrning {
   bool natt() const {
     if (!nattdampning || minut_ < 0)
       return false;
-    return natt_fran <= natt_till ? minut_ >= natt_fran && minut_ < natt_till : minut_ >= natt_fran || minut_ < natt_till;
+    return nattetid_(minut_);
   }
 
   enum Lampa : uint8_t { AV = 0, FAST, BLINK };
@@ -737,15 +811,16 @@ class Styrning {
     } else if (ror) {
       u.gul = BLINK;
       u.lage = "Lucka i rörelse";
-    } else if (!schema_pa || halvoppen_eller_manuell()) {
+    } else if ((!schema_pa && !fri_alla) || halvoppen_eller_manuell()) {
       u.gul = FAST;
-      u.lage = schema_pa ? "Manuellt läge" : "Schemat är avstängt";
+      u.lage = schema_pa || fri_alla ? "Manuellt läge" : "Schemat är avstängt";
     } else {
       bool oppen = lucka[0].in.oppen || lucka[1].in.oppen || lucka[0].fas == OPPEN || lucka[1].fas == OPPEN;
       bool varnar = !varning().empty();
+      bool fri = lucka[0].fri() || lucka[1].fri();
       u.gul = varnar ? BLINK : AV;
-      u.gron = oppen ? BLINK : (natt() && !varnar) ? AV : FAST;
-      u.lage = oppen ? "Utfodring pågår" : varnar ? "Varning" : "Redo";
+      u.gron = oppen && !fri ? BLINK : (natt() && !varnar) ? AV : FAST;
+      u.lage = fri ? "Fri tillgång" : oppen ? "Utfodring pågår" : varnar ? "Varning" : "Redo";
     }
     return u;
   }
@@ -796,6 +871,7 @@ class Styrning {
     if (!l.meddelande.empty()) return l.meddelande;
     if (l.fas == SKA_OPPNA) return "Väntar på vila före öppning";
     if (l.fas == SKA_STANGA) return "Väntar på vila före stängning";
+    if (l.in.oppen && l.fri()) return fri_vantar_ ? "Öppen, stängs när natten är slut" : "Öppen, fri tillgång";
     if (l.in.oppen) return l.fas == OPPEN ? "Öppen, utfodring pågår" : "Öppen";
     if (l.in.stangd) return "Stängd";
     if (l.fas == OPPEN) return "Utfodring pågår, " + givare_(i, 1) + " saknas";
@@ -803,15 +879,21 @@ class Styrning {
   }
 
   std::string aktivt_schema(uint32_t ms) {
+    if (fri_alla)
+      return "Fri tillgång vid alla temperaturer";
     const Schema *s = valj(ms);
     if (!s)
       return "Inget schema ifyllt";
+    if (s->fri)
+      return std::to_string(vald_) + " °C: fri tillgång";
     std::string r = std::to_string(vald_) + " °C: ";
     for (size_t i = 0; i < s->tider.size(); i++)
       r += (i ? ", " : "") + klockslag(s->tider[i]);
     return r + " (" + std::to_string(s->attid_min) + " min)";
   }
   std::string nasta(uint32_t ms, int minut) {
+    if (fri_alla)
+      return "Fri tillgång";
     if (!schema_pa)
       return "Schemat är avstängt";
     if (minut < 0)
@@ -819,6 +901,8 @@ class Styrning {
     const Schema *s = valj(ms);
     if (!s)
       return "Inget schema ifyllt";
+    if (s->fri)
+      return "Fri tillgång";
     for (auto t : s->tider)
       if (t > minut)
         return klockslag(t);
@@ -827,7 +911,7 @@ class Styrning {
   std::string schemafel() const {
     std::string r;
     for (auto &p : scheman)
-      if (!p.second.fel.empty())
+      if (!p.second.fel.empty() && !p.second.fri)
         r += (r.empty() ? "" : "; ") + std::to_string(p.first) + " °C: " + p.second.fel;
     return r.empty() ? "OK" : r;
   }
@@ -850,6 +934,39 @@ class Styrning {
   int temp_antal_ = 0, temp_plats_ = 0, minut_ = -1;
   uint32_t prov_ms_ = 0, service_ms_ = 0, start_ms_ = 0, ha_ms_ = 0, ms_ = 0;
   bool service_nyss_ = false;
+  bool fri_nu_ = false, fri_vantar_ = false;
+
+  bool fri_galler_(const Schema *s) const { return fri_alla || (schema_pa && s && s->fri); }
+
+  // Öppnar vid fri tillgång och stänger när den är slut, men aldrig under natten eller utan klocka.
+  void skot_fri_(const Schema *s, uint32_t ms, int minut) {
+    fri_vantar_ = false;
+    // Direkt efter en omstart är temperaturen okänd. Låt luckorna stå som de står tills den har lästs av.
+    if (!fri_alla && std::isnan(temp_) && ms - start_ms_ < 180000)
+      return;
+    fri_nu_ = fri_galler_(s);
+    if (paus())
+      return;
+    for (int i = 0; i < 2; i++) {
+      Lucka &l = lucka[i];
+      if (fri_nu_ && deltar[i]) {
+        if (nodstopp_ok && l.fri_start(ms, c))
+          handelse = "Fri tillgång startad";
+        continue;
+      }
+      if (l.larm == INGET)
+        l.fri_aterstall();
+      if (!l.fri())
+        continue;
+      if (minut < 0 || nattetid_(minut)) {
+        fri_vantar_ = true;
+      } else {
+        l.fri_slut(ms);
+        handelse = "Fri tillgång avslutad";
+      }
+    }
+  }
+  bool nattetid_(int m) const { return natt_fran <= natt_till ? m >= natt_fran && m < natt_till : m >= natt_fran || m < natt_till; }
 
   bool hindrad_(int i) {
     if (paus())

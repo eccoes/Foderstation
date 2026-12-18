@@ -1,5 +1,18 @@
 # Ett schema för en temperatur. Lämnas tiderna tomma används inte nivån.
 # Variabler: id, namn, grader, tider. Namnet skriver ut minus, annars får -5 och 5 samma ID i Home Assistant.
+switch:
+  - platform: template
+    id: schema_fri_${id}
+    name: "Schema ${namn} grader fri tillgång"
+    icon: mdi:door-open
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+    turn_on_action:
+      - lambda: foder::styrning().satt_fri(${grader}, true);
+    turn_off_action:
+      - lambda: foder::styrning().satt_fri(${grader}, false);
+
 text:
   - platform: template
     id: schema_tider_${id}

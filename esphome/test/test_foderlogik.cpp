@@ -73,7 +73,7 @@ struct Sim {
     for (bool &v : var_pa) v = false;
     senast_hall[0] = senast_hall[1] = 0;  // omstarten tar minst fem sekunder
     epoch += avbrott; klocka = std::fmod(klocka + avbrott, 86400);
-    Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; s = ny;
+    Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; ny.fri_alla = s.fri_alla; s = ny;
     ms = 3000; s.satt_temperatur(temp, ms); las(); s.ladda(flash, ms);
   }
 };
@@ -348,6 +348,64 @@ int main() {
     l.normal_oppna = 125; KOLLA(!l.trog(m.s.c)); l.normal_oppna = 115; KOLLA(l.trog(m.s.c));
     m.omstart(5); m.kor(1); KOLLA(m.s.lucka[0].oppningar == 1);
   });
+  test("fri tillgång: öppnar, står öppen, stänger när den är slut", [] {
+    Sim m; m.klocka = 10 * 3600; m.s.satt_tider(-25, "skräp"); m.s.satt_fri(-25, true); m.kor(60); KOLLA(m.starter[0] == 0 && m.s.schemafel() == "OK");
+    m.temp = -40; for (int i = 0; i < 200; i++) m.s.satt_temperatur(-40, m.ms += 60000);
+    m.s.ha_ansluten = true; m.kor(200); KOLLA(m.s.vald_niva() == -25);  // gäller även när det är kallare än -25
+    KOLLA(m.pos[0] > .999 && m.pos[1] > .999 && m.s.lucka[0].fri() && m.s.nasta(m.ms, 700) == "Fri tillgång" && m.s.status(0) == "Öppen, fri tillgång");
+    m.kor(26 * 3600); KOLLA(m.starter[0] == 1 && m.pos[0] > .999 && !m.s.larm() && std::string(m.s.ljus().lage) == "Fri tillgång");  // över 7, 12, 17 och 22
+    m.temp = -5; for (int i = 0; i < 200; i++) m.s.satt_temperatur(-5, m.ms += 60000);
+    m.klocka = 10 * 3600; m.kor(200); KOLLA(m.pos[0] < .001 && m.pos[1] < .001 && !m.s.lucka[0].fri());
+  });
+  test("fri tillgång: stänger inte på natten eller utan klocka", [] {
+    Sim m; m.klocka = 20 * 3600; m.s.fri_alla = true; m.s.schema_pa = false; m.kor(3600); KOLLA(m.pos[0] > .999);
+    m.klocka = 22 * 3600 + 5; m.s.fri_alla = false; m.s.schema_pa = true; m.kor(7 * 3600); KOLLA(m.pos[0] > .999 && m.starter[0] == 1);
+    KOLLA(m.s.status(0) == "Öppen, stängs när natten är slut"); m.kor(3600 + 200); KOLLA(m.pos[0] < .001);  // strax efter 06
+    m.kor(3600); KOLLA(m.starter[0] == 3 && m.pos[0] > .999);  // utfodringen kl. 07 går som vanligt
+    Sim n; n.klocka = 10 * 3600; n.s.fri_alla = true; n.kor(1500); n.tid_ok = false; n.s.fri_alla = false; n.kor(3600); KOLLA(n.pos[0] > .999);
+    n.tid_ok = true; n.kor(200); KOLLA(n.pos[0] < .001);
+  });
+  test("fri tillgång: kvittering, stopp och handkörd stängning startar inget", [] {
+    Sim m; m.klocka = 10 * 3600; m.s.fri_alla = true; m.kor(1500); int n = m.starter[0];
+    m.stopp_ok = false; m.kor(10); m.stopp_ok = true; m.kor(5); KOLLA(m.s.kvittera()); m.kor(7200); KOLLA(m.starter[0] == n && m.s.varning().find("pausad för lucka 1") != std::string::npos);
+    m.s.mata_nu(m.ms, m.ep()); m.kor(5); KOLLA(m.s.lucka[0].fri() && m.starter[0] == n && m.s.varning().empty());  // redan öppen, ingen rörelse
+    m.s.stang(0, m.ms, m.ep()); m.kor(7200); KOLLA(m.pos[0] < .001 && m.pos[1] > .999 && !m.s.lucka[0].fri());
+    m.omstart(60); m.kor(1800); KOLLA(m.pos[0] < .001);  // pausen överlever strömavbrott
+    m.s.mata_nu(m.ms, m.ep()); m.kor(200); KOLLA(m.pos[0] > .999 && m.s.lucka[0].fri());
+    Sim k; k.klocka = 10 * 3600; k.s.fri_alla = true; k.kor(60); k.stopp_ok = false; k.kor(10); k.stopp_ok = true; k.kor(2); k.s.mata_nu(k.ms, k.ep()); k.kor(5); KOLLA(k.s.handelse == "Kvittera larmet först" && k.s.larm());
+    k.s.kvittera(); k.kor(3600); KOLLA(k.starter[0] == 1); k.s.oppna(0, k.ms, k.ep()); k.kor(200); KOLLA(k.pos[0] > .999 && k.s.lucka[0].fri());
+    Sim o; o.klocka = 10 * 3600; o.s.fri_alla = true; o.kor(1500); o.s.stoppa_allt(o.ms, o.ep()); o.s.fri_alla = false; o.kor(60); KOLLA(o.pos[0] > .999 && !o.s.i_rorelse());
+  });
+  test("fri tillgång: strömavbrott", [] {
+    Sim m; m.klocka = 10 * 3600; m.s.satt_fri(-5, true); m.kor(1500); m.temp = NAN; m.omstart(7200);
+    m.kor(60); KOLLA(m.pos[0] > .999 && m.starter[0] == 1 && m.s.lucka[0].fri() && !m.s.larm());  // står kvar öppen
+    Sim n; n.klocka = 10 * 3600; n.s.fri_alla = true; n.kor(60); n.omstart(5); n.kor(60); KOLLA(n.s.lucka[0].larm == AVBRUTEN && n.starter[0] == 1);  // mitt i en rörelse
+    n.s.kvittera(); n.kor(3600); KOLLA(n.starter[0] == 1);
+    // Temperaturen är okänd efter omstart och reservtemperaturen pekar på ett annat schema: stäng inte.
+    Sim k; k.klocka = 10 * 3600; k.s.satt_fri(-20, true); k.temp = -20; k.s.satt_tider(0, "07:00"); for (int i = 0; i < 200; i++) k.s.satt_temperatur(-20, k.ms += 60000);
+    k.kor(1500); KOLLA(k.s.lucka[0].fri()); Styrning ny; ny.schema_pa = ny.ha_ansluten = true; ny.scheman = k.s.scheman; k.s = ny; k.ms = 3000; k.temp = NAN; k.las(); k.s.ladda(k.flash, k.ms);
+    k.kor(60); KOLLA(k.s.lucka[0].fri() && !k.s.i_rorelse()); k.temp = -20; k.s.satt_temperatur(-20, k.ms); k.kor(600); KOLLA(k.s.lucka[0].fri() && k.starter[0] == 1);
+    // Stängd lucka, fri tillgång på: öppnar efter avbrottet.
+    Sim q; q.klocka = 10 * 3600; q.s.service = true; q.s.fri_alla = true; q.kor(60); q.omstart(60); q.kor(200); KOLLA(q.pos[0] > .999);
+  });
+  test("fri tillgång: påfyllning, klämning, avstängd lucka, pågående utfodring", [] {
+    Sim m; m.klocka = 10 * 3600; m.s.fri_alla = true; m.kor(1500); m.s.service = true; m.kor(3600); m.s.service = false; m.kor(600); KOLLA(m.starter[0] == 1 && m.s.lucka[0].fri());
+    m.s.fri_alla = false; m.kor(60); m.fri[0] = false; m.kor(8); KOLLA(m.s.lucka[0].backar()); m.s.fri_alla = true; m.fri[0] = true; m.kor(3600); KOLLA(m.pos[0] > .999 && m.s.lucka[0].fri() && !m.s.larm());
+    Sim d; d.klocka = 10 * 3600; d.s.deltar[1] = false; d.s.fri_alla = true; d.kor(1500); KOLLA(d.pos[0] > .999 && d.pos[1] < .001);
+    Sim u; u.kor(400); KOLLA(u.pos[0] > .999); u.s.fri_alla = true; u.kor(7200); KOLLA(u.starter[0] == 1 && u.pos[0] > .999);  // utfodringen övergår i fri tillgång
+    Sim s; s.kor(1420); KOLLA(s.s.lucka[0].ut_stang()); s.s.fri_alla = true; s.kor(60); KOLLA(!s.s.lucka[0].ut_oppna()); s.kor(1600); KOLLA(s.pos[0] > .999 && s.starter[0] == 3);  // stänger klart, vilar, öppnar
+    Sim b; b.klocka = 10 * 3600; b.s.fri_alla = true; b.kor(60); b.s.fri_alla = false; b.kor(3000); KOLLA(b.pos[0] < .001 && b.starter[0] == 2 && !b.s.larm());  // ångrad mitt i öppningen
+    Sim h; h.klocka = 10 * 3600; h.s.schema_pa = false; h.s.satt_fri(-5, true); h.kor(600); KOLLA(h.starter[0] == 0);
+  });
+  test("slumpad fri tillgång: kvittering startar aldrig en stillastående lucka", [] {
+    unsigned x = 777; auto slump = [&](unsigned n) { x = x * 1103515245u + 12345u; return (x >> 16) % n; };
+    for (int k = 0; k < 400; k++) {
+      Sim m; m.klocka = 10 * 3600; m.s.fri_alla = true; m.s.c.vila_s = 1; m.kor(slump(200)); int i = slump(2);
+      switch (slump(4)) { case 0: m.stopp_ok = false; break; case 1: m.tvinga[i][0] = m.tvinga[i][1] = 1; break; case 2: m.s.lucka[i].stopp(m.ms, m.ep(), m.s.c); break; default: m.omstart(3); }
+      m.kor(5); m.stopp_ok = true; m.tvinga[i][0] = m.tvinga[i][1] = -1; m.kor(1); bool larm = m.s.lucka[i].larm != INGET; int n = m.starter[i];
+      m.s.kvittera(); m.kor(60); if (larm) KOLLA(m.starter[i] == n && !m.s.lucka[i].fri());
+    }
+  });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;
     auto slump = [&](unsigned n) { x = x * 1103515245u + 12345u; return (x >> 16) % n; };
@@ -357,7 +415,8 @@ int main() {
       m.s.c.vila_s = slump(2) ? 1200 : 1;  // kort vila ger många fler vändningar
       for (int j = 0; j < 600; j++) {
         int i = slump(2);
-        switch (slump(10)) {
+        switch (slump(11)) {
+          case 10: m.s.fri_alla = !m.s.fri_alla; break;
           case 0: m.s.oppna(i, m.ms, m.ep()); break;
           case 1: m.s.stang(i, m.ms, m.ep()); break;
           case 2: m.s.lucka[i].stopp(m.ms, m.ep(), m.s.c); break;
