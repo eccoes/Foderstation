@@ -113,6 +113,12 @@ sensor:
     on_raw_value:
       - lambda: foder::styrning().satt_temperatur(x, millis());
 
+  - platform: uptime
+    type: timestamp
+    name: "Startad"
+    time_id: klocka
+    entity_category: diagnostic
+
   - platform: template
     name: "Medeltemperatur 3 timmar"
     unit_of_measurement: °C
@@ -147,6 +153,13 @@ binary_sensor:
       - switch.turn_off: rela_stang_1
       - switch.turn_off: rela_oppna_2
       - switch.turn_off: rela_stang_2
+  - platform: template
+    name: "Knapp på skåpet"
+    icon: mdi:gesture-tap-button
+    entity_category: diagnostic
+    lambda: return id(knapp).state;
+  - platform: status
+    name: "Ansluten"
   - platform: template
     name: "Nödstopp"
     device_class: safety
@@ -331,6 +344,25 @@ text_sensor:
     lambda: |-
       std::string t = foder::styrning().ljus().lage;
       if (t == id(driftlage).state) return {};
+      return t;
+  - platform: template
+    id: signaltorn
+    name: "Signaltorn"
+    icon: mdi:traffic-light
+    entity_category: diagnostic
+    update_interval: 1s
+    lambda: |-
+      const auto l = foder::styrning().ljus();
+      std::string t;
+      auto visa = [&t](const char *farg, foder::Styrning::Lampa p) {
+        if (p == foder::Styrning::AV) return;
+        t += (t.empty() ? "" : ", ") + std::string(farg) + (p == foder::Styrning::BLINK ? " blinkar" : " lyser");
+      };
+      visa("Röd", l.rod);
+      visa("Gul", l.gul);
+      visa("Grön", l.gron);
+      if (t.empty()) t = "Släckt";
+      if (t == id(signaltorn).state) return {};
       return t;
   - platform: template
     id: varningstext

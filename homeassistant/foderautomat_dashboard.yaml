@@ -1,8 +1,227 @@
-# Egen sida i Home Assistant med status, scheman och summer.
+# Två sidor i Home Assistant: en översikt där inget kan startas av misstag, och en för styrning och scheman.
 # Skapa en ny instrumentpanel, välj Redigera i YAML (Raw configuration editor) och klistra in allt.
 title: Foderautomat
 views:
-  - title: Foderautomat
+  - title: Översikt
+    path: oversikt
+    icon: mdi:view-dashboard
+    type: sections
+    max_columns: 4
+    badges: []
+    sections:
+      - type: grid
+        column_span: 4
+        cards:
+          - type: markdown
+            grid_options: {columns: full}
+            content: |-
+              {% set s = 'sensor.foderautomat_' %}
+              {% set b = 'binary_sensor.foderautomat_' %}
+              {% if not is_state(b ~ 'ansluten', 'on') %}
+              ## ⚫ Ingen kontakt med foderautomaten
+              Värdena nedan kan vara gamla eller saknas.
+              {% else %}
+              {% set ns = namespace(fel=[]) %}
+              {% if not is_state(b ~ 'nodstopp', 'off') %}{% set ns.fel = ns.fel + ['Nödstoppet är intryckt eller har kabelbrott'] %}{% endif %}
+              {% for n in ['1', '2'] %}
+              {% set st = states(s ~ 'lucka_' ~ n ~ '_status') %}
+              {% if is_state(b ~ 'larm', 'on') and (st.startswith('Larm') or 'återställt' in st) %}{% set ns.fel = ns.fel + ['Lucka ' ~ n ~ ': ' ~ st] %}{% endif %}
+              {% if not is_state(b ~ 'lucka_' ~ n ~ '_klamlist', 'off') %}{% set ns.fel = ns.fel + ['Lucka ' ~ n ~ ': klämlisten är påverkad eller har kabelbrott'] %}{% endif %}
+              {% if is_state(b ~ 'lucka_' ~ n ~ '_halvoppen', 'on') %}{% set ns.fel = ns.fel + ['Lucka ' ~ n ~ ' står halvöppen'] %}{% endif %}
+              {% if is_state(b ~ 'lucka_' ~ n ~ '_gar_trogt', 'on') %}{% set ns.fel = ns.fel + ['Lucka ' ~ n ~ ' går trögt'] %}{% endif %}
+              {% endfor %}
+              {% if is_state('switch.foderautomat_schema_aktivt', 'off') %}{% set ns.fel = ns.fel + ['Schemat är avstängt, ingen automatisk utfodring'] %}{% endif %}
+              {% if is_state('switch.foderautomat_pafyllningslage', 'on') %}{% set ns.fel = ns.fel + ['Påfyllningsläget är på, luckorna står stilla'] %}{% endif %}
+              {% if not is_state(s ~ 'schemakontroll', 'OK') %}{% set ns.fel = ns.fel + ['Schema: ' ~ states(s ~ 'schemakontroll')] %}{% endif %}
+              {% if not is_state(s ~ 'varningstext', 'Ingen') %}{% set ns.fel = ns.fel + ['Varning: ' ~ states(s ~ 'varningstext')] %}{% endif %}
+              {% if is_state(b ~ 'larm', 'on') %}
+              ## 🔴 Larm
+              {% elif ns.fel %}
+              ## 🟡 Behöver ses över
+              {% else %}
+              ## 🟢 Allt fungerar
+              {% endif %}
+              {% for f in ns.fel %}
+              - {{ f }}
+              {% endfor %}
+
+              **{{ states(s ~ 'driftlage') }}** · Nästa utfodring: {{ states(s ~ 'nasta_utfodring') }}
+              {% endif %}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Lucka 1
+            icon: mdi:window-shutter
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_status
+            name: Status
+            icon: mdi:window-shutter
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_motor
+            name: Ställdon
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_1_klamlist
+            name: Klämlist (DI5)
+            icon: mdi:hand-back-left-off
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_1_givare_oppen
+            name: Öppen (DI1)
+            icon: mdi:leak
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_1_givare_stangd
+            name: Stängd (DI2)
+            icon: mdi:leak
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_uppmatt_oppningstid
+            name: Öppningstid
+            icon: mdi:timer-outline
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_uppmatt_stangningstid
+            name: Stängningstid
+            icon: mdi:timer-outline
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_antal_oppningar
+            name: Antal öppningar
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_antal_stangningar
+            name: Antal stängningar
+            grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Lucka 2
+            icon: mdi:window-shutter
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_status
+            name: Status
+            icon: mdi:window-shutter
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_motor
+            name: Ställdon
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_2_klamlist
+            name: Klämlist (DI6)
+            icon: mdi:hand-back-left-off
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_2_givare_oppen
+            name: Öppen (DI3)
+            icon: mdi:leak
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_2_givare_stangd
+            name: Stängd (DI4)
+            icon: mdi:leak
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_uppmatt_oppningstid
+            name: Öppningstid
+            icon: mdi:timer-outline
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_uppmatt_stangningstid
+            name: Stängningstid
+            icon: mdi:timer-outline
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_antal_oppningar
+            name: Antal öppningar
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_antal_stangningar
+            name: Antal stängningar
+            grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperatur och schema
+            icon: mdi:thermometer
+          - type: tile
+            entity: sensor.foderautomat_utetemperatur
+            name: Ute nu
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_medeltemperatur_3_timmar
+            name: Medel 3 timmar
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_fel_pa_temperaturgivare
+            name: Givare
+            icon: mdi:thermometer-alert
+            grid_options: {columns: 6}
+          - type: tile
+            entity: switch.foderautomat_schema_aktivt
+            name: Schema aktivt
+            tap_action: {action: more-info}
+            icon_tap_action: {action: more-info}
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_aktivt_schema
+            name: Aktivt schema
+            grid_options: {columns: 12}
+          - type: history-graph
+            hours_to_show: 24
+            grid_options: {columns: 12}
+            entities:
+              - entity: sensor.foderautomat_utetemperatur
+                name: Ute
+              - entity: sensor.foderautomat_medeltemperatur_3_timmar
+                name: Medel 3 timmar
+      - type: grid
+        cards:
+          - type: heading
+            heading: Skåp och nätverk
+            icon: mdi:server-network
+          - type: tile
+            entity: binary_sensor.foderautomat_nodstopp
+            name: Nödstopp (DI7)
+            icon: mdi:alert-octagon
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_knapp_pa_skapet
+            name: Knapp (DI8)
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_signaltorn
+            name: Signaltorn
+            grid_options: {columns: 12}
+          - type: tile
+            entity: binary_sensor.foderautomat_ansluten
+            name: Styrkort
+            icon: mdi:chip
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_startad
+            name: Startade
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_natverk
+            name: Nätverk
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_wi_fi_signalstyrka
+            name: Wi-Fi-signal
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_schemakontroll
+            name: Schemakontroll
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_senaste_handelse
+            name: Senaste händelse
+            icon: mdi:history
+            grid_options: {columns: 12}
+  - title: Styrning och scheman
     path: foder
     icon: mdi:barley
     cards:

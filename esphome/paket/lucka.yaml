@@ -183,6 +183,17 @@ sensor:
     filters: [delta: 0.5]
 
 text_sensor:
+  # Vad kortet begär av relämodulen. Det är inte en mätning av motorströmmen.
+  - platform: template
+    id: motor_${nr}
+    name: "Lucka ${nr} motor"
+    icon: mdi:engine
+    entity_category: diagnostic
+    update_interval: 500ms
+    lambda: |-
+      std::string t = id(rela_oppna_${nr}).state ? "Öppnar" : id(rela_stang_${nr}).state ? "Stänger" : "Av";
+      if (t == id(motor_${nr}).state) return {};
+      return t;
   - platform: template
     id: status_${nr}
     name: "Lucka ${nr} status"

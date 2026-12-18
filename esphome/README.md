@@ -33,9 +33,23 @@ Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna a
 * Schemana sparas i kortet och fungerar utan Home Assistant, så länge klockan är ställd.
 * Vid bortfall av temperaturgivaren används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används **Reservtemperatur**. Startar kortet om medan givaren är borta används reservtemperaturen direkt.
 
-### Egen sida i Home Assistant
+### Egna sidor i Home Assistant
 
-Scheman, summer, nattdämpning och status finns samlade i [`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml). Skapa en ny instrumentpanel, öppna YAML-redigeraren för hela panelen och klistra in filen. Summern stängs av under **Schema och ljud**.
+[`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller två sidor:
+
+* **Översikt:** status för luckor, ställdon, givare, klämlister, nödstopp, temperatur, signaltorn och nätverk. Överst står det om allt fungerar eller vad som behöver ses över. Inget kan startas av misstag härifrån.
+* **Styrning och scheman:** luckor, **Mata nu**, kvittering, scheman, summer och nattdämpning.
+
+![Översikten med testvärden](../docs/images/ha-oversikt.png)
+
+Skapa en ny instrumentpanel, öppna YAML-redigeraren för hela panelen och klistra in filen. Ersätt allt innehåll om du redan har en tidigare version.
+
+| På översikten | Betyder |
+| :--- | :--- |
+| **Öppen** och **Stängd** | `På` när givaren känner av luckan. Båda är `Av` när luckan är mitt emellan |
+| **Klämlist** | `OK` när listen är fri. `Problem` när den är intryckt eller har kabelbrott |
+| **Nödstopp** | `Säker` i normal drift. `Osäker` när det är intryckt eller har kabelbrott |
+| **Ställdon** och **Signaltorn** | Vad styrkortet begär, inte en mätning. Att luckan verkligen rör sig syns på givarna |
 
 ## Knappen på skåpet
 
