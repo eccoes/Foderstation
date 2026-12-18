@@ -1,4 +1,5 @@
 # Kortets inbyggda RGB-lysdiod visar läget inne i skåpet.
+# Ljuset pulserar varannan sekund så länge programmet går. Lyser det stilla har kortet hängt sig.
 # Grön = nätverk och Home Assistant OK. Blå = nätverk OK men Home Assistant borta. Röd = larm eller inget nätverk.
 light:
   - platform: esp32_rmt_led_strip
@@ -15,12 +16,11 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
-          static int visad = -1;
+          static bool puls = false;
+          puls = !puls;
           auto &s = foder::styrning();
           int f = s.larm() || !network::is_connected() ? 0 : s.ha_ansluten ? 1 : 2;
-          if (f == visad) return;
-          visad = f;
           auto c = id(rgb).turn_on();
           c.set_rgb(f == 0, f == 1, f == 2);
-          c.set_brightness(0.2f);
+          c.set_brightness(puls ? 0.25f : 0.06f);
           c.perform();

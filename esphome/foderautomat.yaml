@@ -13,6 +13,8 @@ packages:
     vars: {nr: 2, index: 1, pin_oppna: 2, pin_stang: 3, gpio_oppen: GPIO6, gpio_stangd: GPIO7, gpio_list: GPIO9}
   natverk: !include paket/natverk.yaml
   rgb: !include paket/rgb.yaml
+  diagnostik: !include paket/diagnostik.yaml
+  utgangskontroll: !include paket/utgangskontroll.yaml
   # Ett schema per femte grad. Tiderna här är bara startvärden, de ändras i Home Assistant.
   schema_m25: !include {file: paket/schema.yaml, vars: {id: m25, namn: "minus 25", grader: "-25", tider: ""}}
   schema_m20: !include {file: paket/schema.yaml, vars: {id: m20, namn: "minus 20", grader: "-20", tider: ""}}
@@ -31,6 +33,7 @@ esphome:
   min_version: 2026.11.0
   includes:
     - foderlogik.h
+    - kortet.h
   on_boot:
     priority: 600
     then:
@@ -46,6 +49,7 @@ esphome:
 esp32:
   variant: esp32s3
   flash_size: 16MB
+  watchdog_timeout: 5s  # hänger sig programmet startar kortet om, se README.md
   framework:
     type: esp-idf
 
@@ -83,6 +87,11 @@ time:
     id: klocka
     timezone: Europe/Stockholm
     on_time_sync:
+      # Jämför klockkretsen med Home Assistant innan den ställs om.
+      - lambda: |-
+          uint8_t r[7];
+          if (id(klocka_rtc).read_register(0x04, r, 7) == i2c::ERROR_OK)
+            foder::styrning().jamfor_rtc(foder::rtc_tid(r), (uint32_t) id(klocka).now().timestamp);
       - pcf85063.write_time:
           id: klocka_rtc
   - platform: pcf85063
@@ -98,6 +107,10 @@ globals:
   # Luckornas läge, så att en påbörjad utfodring avslutas efter strömavbrott. Se Sparat i foderlogik.h.
   - id: sparat
     type: uint32_t[14]
+    restore_value: true
+  # Händelselogg, körtider och räknare. Se Historik i foderlogik.h.
+  - id: historik
+    type: uint32_t[137]
     restore_value: true
   # Klockan som epoch, eller 0 om den inte är ställd.
   - id: epoch
@@ -139,16 +152,6 @@ sensor:
     lambda: |-
       if (!foder::styrning().startad) return {};
       return foder::styrning().oppet_h();
-  - platform: template
-    id: senast_pafylld
-    name: "Senast påfylld"
-    device_class: timestamp
-    accuracy_decimals: 0
-    update_interval: 10s
-    lambda: |-
-      auto t = foder::styrning().pafylld;
-      if (t == 0 || (float) t == id(senast_pafylld).state) return {};
-      return (float) t;
 
 binary_sensor:
   - platform: template
@@ -285,7 +288,8 @@ button:
     on_press:
       - lambda: foder::styrning().fylld(id(epoch)());
 
-  # Tryck när luckorna är provkörda. Maxtiden sätts 15 % över den längsta körtiden.
+  # Tryck när luckorna är provkörda. Sparar medianen av de senaste tio körningarna som normaltid.
+  # Maxtiden sätts 15 % över den längsta.
   - platform: template
     name: "Spara uppmätta körtider"
     icon: mdi:content-save
@@ -302,12 +306,12 @@ button:
           };
           auto &a = foder::styrning().lucka[0];
           auto &b = foder::styrning().lucka[1];
-          spara(id(normal_oppna_1), a.tid_oppna);
-          spara(id(normal_stang_1), a.tid_stang);
-          spara(id(maxtid_1), max(a.tid_oppna, a.tid_stang));
-          spara(id(normal_oppna_2), b.tid_oppna);
-          spara(id(normal_stang_2), b.tid_stang);
-          spara(id(maxtid_2), max(b.tid_oppna, b.tid_stang));
+          spara(id(normal_oppna_1), a.median(0));
+          spara(id(normal_stang_1), a.median(1));
+          spara(id(maxtid_1), max(a.median(0), a.median(1)));
+          spara(id(normal_oppna_2), b.median(0));
+          spara(id(normal_stang_2), b.median(1));
+          spara(id(maxtid_2), max(b.median(0), b.median(1)));
 
 datetime:
   - platform: template
@@ -392,6 +396,18 @@ number:
       - lambda: foder::styrning().reservtemperatur = x;
 
 text_sensor:
+  # Text i stället för tal: ett flyttal kan inte hålla tiden noggrannare än två minuter.
+  - platform: template
+    id: senast_pafylld
+    name: "Senast påfylld"
+    device_class: timestamp
+    update_interval: 2s
+    lambda: |-
+      const uint32_t t = foder::styrning().pafylld;
+      if (t == 0) return {};
+      std::string iso = ESPTime::from_epoch_utc(t).strftime("%Y-%m-%dT%H:%M:%SZ");
+      if (iso == id(senast_pafylld).state) return {};
+      return iso;
   - platform: template
     id: driftlage
     name: "Driftläge"
@@ -508,6 +524,9 @@ interval:
             foder::Sparat gammalt;
             memcpy(&gammalt, id(sparat), sizeof(gammalt));
             s.ladda(gammalt, ms);
+            static foder::Historik gammal_historik;
+            memcpy(&gammal_historik, id(historik), sizeof(gammal_historik));
+            s.ladda_historik(gammal_historik, foder::omstartsorsak());
           }
           s.ha_ansluten = api::global_api_server->is_connected(true);
           s.tick(ms, ep, nu.is_valid() ? nu.hour * 60 + nu.minute : -1);
@@ -523,6 +542,11 @@ interval:
           foder::Sparat nytt{};
           if (s.spara(nytt, ms) && memcmp(id(sparat), &nytt, sizeof(nytt)) != 0) {
             memcpy(id(sparat), &nytt, sizeof(nytt));
+            skriv = true;
+            andrad = ms;
+          }
+          if (memcmp(id(historik), &s.h, sizeof(s.h)) != 0) {
+            memcpy(id(historik), &s.h, sizeof(s.h));
             skriv = true;
             andrad = ms;
           }

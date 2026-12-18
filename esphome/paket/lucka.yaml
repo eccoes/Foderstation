@@ -159,6 +159,44 @@ sensor:
     lambda: return foder::styrning().lucka[${index}].tid_stang;
     filters: [filter_out: nan, delta: 0.05]
 
+  # Median av de senaste tio hela körningarna. Långtidsstatistiken visar skillnaden mellan sommar och vinter.
+  - platform: template
+    name: "Lucka ${nr} öppningstid, median"
+    icon: mdi:timer-sand
+    unit_of_measurement: s
+    accuracy_decimals: 1
+    state_class: measurement
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      auto &l = foder::styrning().lucka[${index}];
+      if (l.kor[0].antal == 0) return {};
+      return l.median(0);
+    filters: [delta: 0.05]
+  - platform: template
+    name: "Lucka ${nr} stängningstid, median"
+    icon: mdi:timer-sand
+    unit_of_measurement: s
+    accuracy_decimals: 1
+    state_class: measurement
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      auto &l = foder::styrning().lucka[${index}];
+      if (l.kor[1].antal == 0) return {};
+      return l.median(1);
+    filters: [delta: 0.05]
+  - platform: template
+    name: "Lucka ${nr} klämningar"
+    icon: mdi:hand-back-left-off
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().lucka[${index}].klamda;
+    filters: [delta: 0.5]
   - platform: template
     name: "Lucka ${nr} antal öppningar"
     icon: mdi:counter
@@ -201,4 +239,19 @@ text_sensor:
     lambda: |-
       std::string t = foder::styrning().status(${index});
       if (t == id(status_${nr}).state) return {};
+      return t;
+  # Vad körtiderna säger: OK, gradvis långsammare eller en enstaka lång körning.
+  - platform: template
+    id: korning_${nr}
+    name: "Lucka ${nr} körtider"
+    icon: mdi:chart-timeline-variant
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      auto &s = foder::styrning();
+      auto &l = s.lucka[${index}];
+      if (!s.startad) return {};
+      std::string t = l.trog_text(s.c);
+      if (t.empty()) t = l.normal(0) > 0 || l.normal(1) > 0 ? "OK" : "Samlar in, " + std::to_string(std::min(l.kor[0].antal, l.kor[1].antal)) + " av 10";
+      if (t == id(korning_${nr}).state) return {};
       return t;

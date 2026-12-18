@@ -1,0 +1,86 @@
+# Körs på varje pull request och när main ändras.
+# Jobbet "Godkänt" är rött om något av de andra är det. Kräv det i en regel för main så kan inget trasigt slås ihop.
+name: Kontroll
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kontroll-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  logik:
+    name: Styrlogik, simuleringar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bygg utan varningar
+        run: g++ -O2 -std=c++17 -Wall -Wextra -Werror -o /tmp/test esphome/test/test_foderlogik.cpp
+      - name: Kör alla simuleringar
+        run: /tmp/test
+      - name: Kör igen med minneskontroll
+        run: |
+          g++ -O1 -g -std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all -o /tmp/test_san esphome/test/test_foderlogik.cpp
+          /tmp/test_san
+
+  filer:
+    name: YAML och kort
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --user --break-system-packages pyyaml
+      - run: python3 .github/kontrollera_yaml.py
+      - run: node --check homeassistant/foderschema-card.js
+
+  homeassistant:
+    name: Larm och notiser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest-homeassistant-custom-component==0.13.316
+      - run: pytest -q -o asyncio_mode=auto homeassistant/test
+
+  esphome:
+    name: ESPHome, ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [2026.11.0, 2026.12.1]  # äldsta som stöds och den som används
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install esphome==${{ matrix.version }}
+      - name: Skapa påhittade lösenord
+        run: |
+          printf 'foder_api_nyckel: "%s"\nfoder_wifi_namn: test\nfoder_wifi_losenord: testtesttest\n' "$(openssl rand -base64 32)" > esphome/secrets.yaml
+      - name: Kontrollera konfigurationen
+        run: esphome config esphome/foderautomat.yaml > /dev/null
+      - name: Bygg för styrkortet
+        run: esphome compile esphome/foderautomat.yaml
+
+  godkant:
+    name: Godkänt
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [logik, filer, homeassistant, esphome]
+    steps:
+      - name: Alla delar måste vara gröna
+        run: |
+          echo '${{ join(needs.*.result, ' ') }}'
+          [ '${{ join(needs.*.result, ' ') }}' = 'success success success success' ]

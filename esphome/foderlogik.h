@@ -6,13 +6,14 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <map>
 #include <string>
 #include <vector>
 
 namespace foder {
 
-enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL, SITTER_FAST, AVBRUTEN, GIVARE_TAPPAD, FEL_ORDNING };
+enum Larm : uint8_t { INGET = 0, NODSTOPP, KLAMNING, MAXTID_OPPNA, MAXTID_STANG, GIVARFEL, SITTER_FAST, AVBRUTEN, GIVARE_TAPPAD, FEL_ORDNING, UTGANGSFEL };
 enum Fas : uint8_t { VILANDE = 0, SKA_OPPNA, OPPEN, SKA_STANGA };  // var i en utfodring luckan är
 enum Rorelse : uint8_t { STILLA = 0, FORVARNAR, KOR };
 
@@ -35,6 +36,52 @@ struct Sparat {
 };
 static_assert(sizeof(Sparat) == 14 * sizeof(uint32_t), "ändra storleken på sparat i foderautomat.yaml");
 
+// Händelseloggen. Lägg bara till nya koder sist, de sparas i styrkortet.
+enum Kod : uint8_t {
+  L_TOM = 0, L_OMSTART, L_UTFODRING, L_UTEBLEV, L_FOR_NARA, L_OPPNAD, L_STANGD, L_KLAMD, L_LARM, L_KVITTERAD, L_STOPPAD,
+  L_HAND_OPPNA, L_HAND_STANG, L_PAFYLLNING, L_PAFYLLNING_AV, L_PAFYLLT, L_FRI, L_FRI_SLUT, L_KLOCKA_STALLD, L_KLOCKA_FRAM,
+  L_KLOCKA_BAK, L_SOMMARTID, L_VINTERTID, L_RTC_SKILLNAD, L_RTC_TAPPAT, L_HA_BORTA, L_HA_TILLBAKA, L_TEMP_BORTA,
+  L_TEMP_TILLBAKA, L_TROG
+};
+enum Orsak : uint8_t { O_OKAND = 0, O_STROM, O_PROGRAM, O_WATCHDOG, O_KRASCH, O_UNDERSPANNING, O_USB };
+struct Logg {
+  uint32_t tid;   // epoch, eller sekunder sedan start om klockan inte var ställd
+  uint8_t kod;
+  uint8_t lucka;  // 0 = gäller inte en viss lucka
+  uint16_t v;
+};
+struct Korhist {
+  static constexpr int N = 10;
+  uint16_t tid[N];  // tiondels sekunder
+  uint16_t antal, plats;
+  uint16_t normal;  // median av de tio första, används om ingen normaltid är sparad
+  uint16_t plotslig;
+};
+// Statistik och händelselogg. Sparas i styrkortet men påverkar aldrig luckorna.
+struct Historik {
+  static constexpr int N = 50;
+  Korhist kor[2][2];  // [lucka][öppning, stängning]
+  uint32_t klamningar[2];
+  uint32_t uteblivna, omstarter, ovantade;
+  uint32_t utfodring, dag, idag;  // senaste utfodringen (epoch), dagnummer och antal den dagen
+  uint32_t plats;
+  Logg logg[N];
+};
+static_assert(sizeof(Historik) == 137 * 4, "Ändra även storleken på historik i foderautomat.yaml");
+
+// Läser klockkretsens sju register (BCD, UTC). Returnerar epoch, eller 0 om klockan har stannat eller är ogiltig.
+inline uint32_t rtc_tid(const uint8_t *r) {
+  auto bcd = [](uint8_t x) { return (x >> 4) * 10 + (x & 15); };
+  if (r[0] & 0x80)
+    return 0;
+  int s = bcd(r[0] & 0x7F), m = bcd(r[1] & 0x7F), h = bcd(r[2] & 0x3F), d = bcd(r[3] & 0x3F), man = bcd(r[5] & 0x1F), ar = 2000 + bcd(r[6]);
+  if (s > 59 || m > 59 || h > 23 || d < 1 || d > 31 || man < 1 || man > 12 || ar < 2024)
+    return 0;
+  int y = ar - (man <= 2), era = y / 400, yoe = y - era * 400, doy = (153 * (man + (man > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+  int dagar = era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468;
+  return static_cast<uint32_t>(dagar) * 86400 + h * 3600 + m * 60 + s;
+}
+
 // Tider som är gemensamma för båda luckorna.
 struct Installning {
   uint32_t vila_s = 20 * 60;
@@ -53,6 +100,7 @@ struct Installning {
   uint32_t orimlig_ms = 1000;      // så länge ska en orimlig kombination bestå
   float kortast_s = 20;            // snabbare från ändläge till ändläge är orimligt när normaltiden inte är känd
   float trog_procent = 10;         // körtid över normalt som ger varning
+  uint32_t klockhopp_s = 30;       // större ändring än så räknas som att klockan har hoppat
   uint32_t mellanrum_min = 120;    // minsta tid mellan två utfodringar
 };
 
@@ -71,7 +119,8 @@ class Lucka {
   uint32_t larm_ms = 0;
   std::string meddelande;
   float normal_oppna = 0, normal_stang = 0;  // 0 = ingen körtidsvarning
-  uint32_t oppningar = 0, stangningar = 0;
+  uint32_t oppningar = 0, stangningar = 0, klamda = 0;
+  Korhist kor[2] = {};  // öppning, stängning
   float tid_oppna = NAN, tid_stang = NAN;  // senaste uppmätta körtid i sekunder
 
   bool ut_oppna() const { return rorelse_ == KOR && riktning_ > 0; }
@@ -85,7 +134,7 @@ class Lucka {
     fri_paus_ = s.fas & FRI_PAUS;
     klam_antal_ = fas == SKA_STANGA ? (s.fas >> 4) & 7 : 0;
     bool paborjad = s.fas & PABORJAD;
-    larm = s.larm <= FEL_ORDNING ? static_cast<Larm>(s.larm) : INGET;
+    larm = s.larm <= UTGANGSFEL ? static_cast<Larm>(s.larm) : INGET;
     stang_vid_ = s.stang_vid;
     vila_till_ = s.vila_till;
     attid_s_ = s.attid_s;
@@ -178,8 +227,33 @@ class Lucka {
   void fri_aterstall() { fri_paus_ = false; }
 
   bool trog(const Installning &c) const {
-    float f = 1 + c.trog_procent / 100;
-    return (normal_oppna > 0 && tid_oppna > normal_oppna * f) || (normal_stang > 0 && tid_stang > normal_stang * f);
+    return !trog_text(c).empty();
+  }
+  // Median av de senaste tio hela körningarna, i sekunder. 0 = öppning, 1 = stängning.
+  float median(int r) const { return median_(kor[r], kor[r].antal) / 10.0f; }
+  // Sparad normaltid, annars medianen av de tio första körningarna.
+  float normal(int r) const {
+    float n = r ? normal_stang : normal_oppna;
+    return n > 0 ? n : kor[r].normal / 10.0f;
+  }
+  // Tom text = inget att anmärka på.
+  std::string trog_text(const Installning &c) const {
+    std::string t;
+    for (int r = 0; r < 2; r++) {
+      const char *vad = r ? "stängningen" : "öppningen";
+      float n = normal(r), m = median(r);
+      if (n > 0 && m > n * (1 + c.trog_procent / 100))
+        t += (t.empty() ? "" : ", ") + std::string(vad) + " går " + std::to_string(static_cast<int>(std::lround((m / n - 1) * 100))) + " % långsammare än normalt";
+      else if (kor[r].plotslig)
+        t += (t.empty() ? "" : ", ") + std::string("senaste ") + vad + " tog ovanligt lång tid, " + std::to_string((kor[r].plotslig + 5) / 10) + " s";
+    }
+    return t;
+  }
+  void klockan_flyttad(int32_t s) {
+    if (stang_vid_)
+      stang_vid_ += s;
+    if (vila_till_)
+      vila_till_ += s;
   }
 
   void manuell_oppna(uint32_t ms, uint32_t epoch, const Installning &c, bool nodstopp_ok) {
@@ -309,6 +383,29 @@ class Lucka {
   int tappad_givare() const { return tappad_; }
 
  protected:
+  static float median_(const Korhist &k, int n) {
+    n = std::min<int>(n, Korhist::N);
+    if (n <= 0)
+      return 0;
+    uint16_t x[Korhist::N];
+    for (int i = 0; i < n; i++) {
+      int j = i;
+      for (; j > 0 && x[j - 1] > k.tid[i]; j--)
+        x[j] = x[j - 1];
+      x[j] = k.tid[i];
+    }
+    return n % 2 ? x[n / 2] : (x[n / 2 - 1] + x[n / 2]) / 2.0f;
+  }
+  void ny_tid_(float tid, const Installning &c) {
+    (riktning_ > 0 ? tid_oppna : tid_stang) = tid;
+    Korhist &k = kor[riktning_ > 0 ? 0 : 1];
+    uint16_t t = static_cast<uint16_t>(std::lround(tid * 10));
+    k.plotslig = k.antal >= 5 && t > median_(k, k.antal) * (1 + 2 * c.trog_procent / 100) ? t : 0;
+    k.tid[k.plats] = t;
+    k.plats = (k.plats + 1) % Korhist::N;
+    if (k.antal < Korhist::N && ++k.antal == Korhist::N && k.normal == 0)
+      k.normal = static_cast<uint16_t>(median_(k, k.antal));
+  }
   static constexpr uint8_t PABORJAD = 0x80, FRI = 0x08, FRI_PAUS = 0x04;
   bool fri_ = false, fri_paus_ = false, missad_ = false;
   int vantat_ = 0, tappad_ = 0;      // ändläge luckan senast stod i, och givare som har tappats
@@ -401,6 +498,7 @@ class Lucka {
   void klamd_(uint32_t ms, uint32_t epoch, const Installning &c) {
     avsluta_(ms, epoch, c, true);
     efter_klamning_ = true;
+    klamda++;
     if (klam_antal_ + 1 >= c.klam_max) {
       satt_larm(KLAMNING, ms, epoch, c);
       backa_(ms);
@@ -455,7 +553,7 @@ class Lucka {
         return;
       }
       if (fran_andlage_ && !backar_)
-        (riktning_ > 0 ? tid_oppna : tid_stang) = tid;
+        ny_tid_(tid, c);
       if (!backar_)
         (riktning_ > 0 ? oppningar : stangningar)++;
       fast_antal_ = 0;
@@ -575,7 +673,9 @@ class Styrning {
   bool schema_pa = false;
   bool fri_alla = false;  // fri tillgång oavsett temperatur och schema
   bool nodstopp_ok = false;
+  bool utgangar_ok = true;  // utgångskretsen svarar och har det läge som är begärt
   bool startad = false;
+  Historik h = {};
   float reservtemperatur = 0;
   std::map<int, Schema> scheman;
 
@@ -595,6 +695,10 @@ class Styrning {
   void satt_temperatur(float t, uint32_t ms) {
     if (std::isnan(t) || t < -55 || t > 60 || t == 85.0f)
       return;
+    // Ett enstaka värde som hoppar mer än 15 grader räknas inte. Kommer det tre gånger i rad är det sant.
+    if (!std::isnan(temp_) && ms - temp_ms_ < 15 * 60 * 1000UL && std::fabs(t - temp_) > 15 && ++temp_hopp_ < 3)
+      return;
+    temp_hopp_ = 0;
     if (std::isnan(temp_) || ms - temp_ms_ > 6 * 3600 * 1000UL)
       temp_antal_ = temp_plats_ = 0;  // för gammalt för att räknas in i medelvärdet
     if (temp_antal_ == 0 || ms - prov_ms_ >= 55000) {
@@ -661,6 +765,38 @@ class Styrning {
     start_ms_ = ha_ms_ = ms_ = service_start_ms_ = ms;
     startad = true;
   }
+  // Anropas direkt efter ladda.
+  void ladda_historik(const Historik &s, Orsak orsak) {
+    h = s;
+    if (h.plats >= Historik::N)
+      h = Historik{};
+    for (int i = 0; i < 2; i++) {
+      lucka[i].klamda = h.klamningar[i];
+      for (int r = 0; r < 2; r++) {
+        if (h.kor[i][r].antal > Korhist::N || h.kor[i][r].plats >= Korhist::N)
+          h.kor[i][r] = Korhist{};
+        lucka[i].kor[r] = h.kor[i][r];
+      }
+    }
+    omstartsorsak = orsak;
+    h.omstarter++;
+    if (ovantad_omstart())
+      h.ovantade++;
+    for (auto &x : h.logg)  // från en tidigare start utan klocka, går inte att räkna om
+      if (x.tid < TID_OKAND)
+        x.tid = 0;
+    logga(L_OMSTART, 0, orsak);
+    visa_omstart_ = ovantad_omstart();
+    if (rtc_tappat)  // Home Assistant hann före
+      logga(L_RTC_TAPPAT);
+    fore_fran_nu_();
+  }
+  bool ovantad_omstart() const { return omstartsorsak == O_WATCHDOG || omstartsorsak == O_KRASCH || omstartsorsak == O_UNDERSPANNING; }
+  static const char *orsakstext(int o) {
+    static const char *const T[] = {"Okänd", "Strömmen slogs på eller RESET-knappen", "Uppdatering eller omstart från programmet", "Watchdog, styrkortet hade hängt sig",
+                                    "Programfel", "För låg spänning", "Omstart via USB"};
+    return T[o <= O_USB ? o : 0];
+  }
   // Vid strömavbrott försvinner nödstoppsslingans 12 V innan styrkortet slocknar. Därför sparas
   // inget förrän nödstoppet varat i fem sekunder, annars skulle varje strömavbrott bli ett larm.
   bool spara(Sparat &s, uint32_t ms) const {
@@ -686,9 +822,10 @@ class Styrning {
   void tick(uint32_t ms, uint32_t epoch, int minut) {
     if (!startad)
       return;
-    if (!nodstopp_ok) {
+    skot_klockan_(ms, epoch, minut);
+    if (!nodstopp_ok || !utgangar_ok) {
       for (auto &l : lucka)
-        l.satt_larm(NODSTOPP, ms, epoch, c);
+        l.satt_larm(!nodstopp_ok ? NODSTOPP : UTGANGSFEL, ms, epoch, c);
     }
     if (service && !service_forra_)
       service_start_ms_ = ms;
@@ -706,6 +843,8 @@ class Styrning {
     if (ha_ansluten)
       ha_ms_ = ms;
     minut_ = minut;
+    observera_(ms, epoch);
+    livstecken = (ms - start_ms_) / 60000;
     rakna_oppet_(std::min<uint32_t>(ms - ms_, 1000), epoch);
     ms_ = ms;
 
@@ -715,12 +854,24 @@ class Styrning {
     if (minut < 0 || minut == senaste_minut_)
       return;
     bool forsta = senaste_minut_ < 0;
+    // Minuter som klockan hoppar över tas igen, till exempel 02-03 när sommartiden börjar.
+    int steg = forsta ? 1 : (minut - senaste_minut_ + 1440) % 1440;
+    if (steg > 65)
+      steg = 1;
     senaste_minut_ = minut;
-    if (forsta || !schema_pa || fri_alla || !s || s->fri || !std::binary_search(s->tider.begin(), s->tider.end(), minut))
+    if (forsta || !schema_pa || fri_alla || !s || s->fri)
       return;
-    // Skyddar mot dubbel utfodring när temperaturen byter schema mitt på dagen.
-    if (senaste_start && epoch >= senaste_start && epoch - senaste_start < c.mellanrum_min * 60 - 60) {
-      handelse = "Utfodring hoppades över, för nära den förra";
+    int tid = -1;
+    for (int i = steg - 1; i >= 0 && tid < 0; i--)
+      if (std::binary_search(s->tider.begin(), s->tider.end(), (minut - i + 1440) % 1440))
+        tid = (minut - i + 1440) % 1440;
+    if (tid < 0)
+      return;
+    // Skyddar mot dubbel utfodring när temperaturen byter schema mitt på dagen, när klockan går bakåt
+    // och när timmen 02-03 kommer två gånger.
+    uint32_t sedan = epoch >= senaste_start ? epoch - senaste_start : senaste_start - epoch;
+    if (senaste_start && sedan < c.mellanrum_min * 60 - 60) {
+      logga(L_FOR_NARA, 0, tid);
       return;
     }
     if (lucka[0].fri() || lucka[1].fri())  // står redan öppna och väntar på att stänga
@@ -728,7 +879,7 @@ class Styrning {
     mata(ms, epoch, s->attid_min);
     for (int i = 0; i < 2; i++)  // larm eller en lucka som inte är klar: den får ingen utfodring nu
       if (deltar[i] && lucka[i].fas != SKA_OPPNA && !lucka[i].in.oppen)
-        uteblev_[i] = minut;
+        uteblir_(i, tid);
   }
   // Utfodringar som inte blev av, per lucka. Försvinner när luckan öppnas eller någon kvitterar.
   std::string uteblivna() const {
@@ -746,7 +897,7 @@ class Styrning {
   void fylld(uint32_t epoch) {
     oppet_ms_ = 0;
     pafylld = epoch;
-    handelse = "Höet är påfyllt";
+    logga(L_PAFYLLT);
   }
 
   void mata(uint32_t ms, uint32_t epoch, uint32_t attid_min) {
@@ -758,17 +909,30 @@ class Styrning {
       senaste_start = epoch;
       senaste_start_minut_ = minut_;
     }
-    handelse = nagon ? "Utfodring startad" : "Utfodring kunde inte starta";
+    if (nagon) {
+      raknad_ = false;
+      logga(L_UTFODRING);
+    } else {
+      handelse = "Utfodring kunde inte starta";
+    }
   }
   // Påfyllningsläget, och en stund efter det så att man hinner undan.
   bool paus() const { return service || service_nyss_; }
   void oppna(int i, uint32_t ms, uint32_t epoch) {
-    if (startad && !hindrad_(i))
+    if (startad && !hindrad_(i)) {
+      bool gick = lucka[i].i_rorelse();
       lucka[i].manuell_oppna(ms, epoch, c, nodstopp_ok);
+      if (!gick && lucka[i].i_rorelse())
+        logga(L_HAND_OPPNA, i + 1);
+    }
   }
   void stang(int i, uint32_t ms, uint32_t epoch) {
-    if (startad && !hindrad_(i))
+    if (startad && !hindrad_(i)) {
+      bool gick = lucka[i].i_rorelse();
       lucka[i].manuell_stang(ms, epoch, c, nodstopp_ok);
+      if (!gick && lucka[i].i_rorelse())
+        logga(L_HAND_STANG, i + 1);
+    }
   }
   void mata_nu(uint32_t ms, uint32_t epoch) {
     if (!startad || paus()) {
@@ -790,14 +954,18 @@ class Styrning {
   }
 
   bool kvittera() {
-    if (!nodstopp_ok)
+    if (!nodstopp_ok || !utgangar_ok)
       return false;
+    if (larm() || !uteblivna().empty() || visa_omstart_ || visa_rtc_)
+      logga(L_KVITTERAD);
+    visa_omstart_ = visa_rtc_ = false;
     for (auto &l : lucka)
       l.kvittera();
     uteblev_[0] = uteblev_[1] = -1;
     return true;
   }
   void stoppa_allt(uint32_t ms, uint32_t epoch) {
+    logga(L_STOPPAD);
     for (auto &l : lucka)
       l.stopp(ms, epoch, c);
   }
@@ -820,6 +988,12 @@ class Styrning {
     if (temp_fel(ms_)) lagg_till("temperaturgivaren svarar inte");
     if (ms_ - ha_ms_ > 5 * 60000) lagg_till("Home Assistant är borta");
     if (minut_ < 0) lagg_till("klockan är inte ställd");
+    if (visa_omstart_) {
+      std::string t = orsakstext(omstartsorsak);
+      t[0] += 'a' - 'A';
+      lagg_till(("styrkortet startade om oväntat (" + t + ")").c_str());
+    }
+    if (visa_rtc_) lagg_till("klockkretsen hade tappat tiden, kontrollera batteriet på kortet");
     if (schema_pa && !fri_alla && !schema_finns_) lagg_till("inget giltigt schema finns");
     if (!uteblivna().empty()) lagg_till(("utfodringen uteblev " + uteblivna()).c_str());
     for (int i = 0; i < 2; i++)
@@ -906,6 +1080,7 @@ class Styrning {
       case GIVARFEL: return "Larm: " + givare_(i, 1) + " och " + givare_(i, -1) + " är på samtidigt";
       case GIVARE_TAPPAD:
         return l.tappad_givare() ? "Larm: " + givare_(i, l.tappad_givare()) + " har tappat signalen" : "Larm: en givare har tappat signalen";
+      case UTGANGSFEL: return utgangar_ok ? "Utgångarna svarar igen, kvittera" : "Larm: styrkortets utgångar svarar inte, använd nödstoppet";
       case FEL_ORDNING: return "Larm: givarna slog till i fel ordning";
       default: break;
     }
@@ -964,6 +1139,91 @@ class Styrning {
         r += (r.empty() ? "" : "; ") + std::to_string(p.first) + " °C: " + p.second.fel;
     return r.empty() ? "OK" : r;
   }
+  // Händelseloggen -----------------------------------------------------------------------------
+  void logga(Kod kod, int lucka_nr = 0, int v = 0) {
+    uint32_t tid = klock_epoch_ ? klock_epoch_ + static_cast<int32_t>(ms_ - klock_ms_) / 1000 : (ms_ - start_ms_) / 1000 + 1;
+    logga_(kod, lucka_nr, v, tid);
+  }
+  // Nummer 0 är den senaste. Tom kod när loggen är slut.
+  Logg logg(int nr) const { return h.logg[(h.plats + Historik::N * 2 - 1 - nr) % Historik::N]; }
+  // Tid att visa: epoch, eller 0 om den är okänd.
+  static uint32_t loggtid(const Logg &x) { return x.tid >= TID_OKAND ? x.tid : 0; }
+  static std::string loggtext(const Logg &x) {
+    static const char *const LARM[] = {"", "nödstopp", "något är i vägen", "öppnades inte i tid", "stängdes inte i tid", "båda givarna på samtidigt",
+                                       "sitter fast", "rörelsen avbröts", "givare tappade signalen", "givare i fel ordning", "utgångarna svarar inte"};
+    std::string l = x.lucka ? "Lucka " + std::to_string(x.lucka) : "", v = std::to_string(x.v);
+    switch (x.kod) {
+      case L_OMSTART: return std::string("Styrkortet startade: ") + orsakstext(x.v);
+      case L_UTFODRING: return "Utfodring startad";
+      case L_UTEBLEV: return "Utfodringen kl. " + klockslag(x.v) + " uteblev" + (x.lucka ? " för lucka " + std::to_string(x.lucka) : "");
+      case L_FOR_NARA: return "Utfodringen kl. " + klockslag(x.v) + " hoppades över, för nära den förra";
+      case L_OPPNAD: return l + " öppnades" + (x.v ? " på " + v + " s" : "");
+      case L_STANGD: return l + " stängdes" + (x.v ? " på " + v + " s" : "");
+      case L_KLAMD: return l + " klämning " + v;
+      case L_LARM: return (x.lucka ? l + " larm: " : "Larm: ") + LARM[x.v <= UTGANGSFEL ? x.v : 0];
+      case L_KVITTERAD: return "Larm kvitterat";
+      case L_STOPPAD: return "Stoppa allt";
+      case L_HAND_OPPNA: return l + " öppnas för hand";
+      case L_HAND_STANG: return l + " stängs för hand";
+      case L_PAFYLLNING: return "Påfyllningsläge på";
+      case L_PAFYLLNING_AV: return "Påfyllningsläge av";
+      case L_PAFYLLT: return "Höet är påfyllt";
+      case L_FRI: return l + " fri tillgång började";
+      case L_FRI_SLUT: return l + " fri tillgång slutade";
+      case L_KLOCKA_STALLD: return "Klockan ställdes";
+      case L_KLOCKA_FRAM: return "Klockan hoppade fram " + v + " min";
+      case L_KLOCKA_BAK: return "Klockan hoppade bakåt " + v + " min";
+      case L_SOMMARTID: return "Sommartiden började";
+      case L_VINTERTID: return "Vintertiden började";
+      case L_RTC_SKILLNAD: return "Klockkretsen gick " + v + " s fel mot Home Assistant";
+      case L_RTC_TAPPAT: return "Klockkretsen hade tappat tiden";
+      case L_HA_BORTA: return "Home Assistant är borta";
+      case L_HA_TILLBAKA: return "Home Assistant är tillbaka";
+      case L_TEMP_BORTA: return "Temperaturgivaren svarar inte";
+      case L_TEMP_TILLBAKA: return "Temperaturgivaren svarar igen";
+      case L_TROG: return l + " går trögt";
+      default: return "";
+    }
+  }
+
+  // Klockan --------------------------------------------------------------------------------------
+  // rtc = klockkretsens tid (0 = har tappat tiden), jämförs med Home Assistant innan den ställs om.
+  void jamfor_rtc(uint32_t rtc, uint32_t ratt) {
+    int64_t d = static_cast<int64_t>(rtc) - ratt;
+    if (rtc == 0) {
+      if (!rtc_tappat && startad)
+        logga(L_RTC_TAPPAT);
+      visa_rtc_ |= !rtc_tappat;
+      rtc_tappat = true;
+      return;
+    }
+    rtc_skillnad = static_cast<int32_t>(std::max<int64_t>(-99999, std::min<int64_t>(99999, d)));
+    if (std::abs(rtc_skillnad) > std::abs(rtc_varst))
+      rtc_varst = rtc_skillnad;
+    if (std::abs(rtc_skillnad) >= 10 && startad)
+      logga(L_RTC_SKILLNAD, 0, std::min<int32_t>(65535, std::abs(rtc_skillnad)));
+  }
+  std::string klockstatus() const {
+    if (minut_ < 0)
+      return "Inte ställd, schemat står still";
+    if (hopp_s_ && ms_ - hopp_ms_ < 86400000UL)
+      return std::string("Hoppade ") + (hopp_s_ > 0 ? "fram " : "bakåt ") + std::to_string((std::abs(hopp_s_) + 30) / 60) + " min det senaste dygnet";
+    return zon_ == 60 ? "OK, vintertid" : zon_ == 120 ? "OK, sommartid" : "OK";
+  }
+  std::string rtcstatus() const {
+    if (rtc_tappat)
+      return "Hade tappat tiden, kontrollera batteriet";
+    if (rtc_skillnad == INT32_MIN)
+      return "Inte jämförd än";
+    if (std::abs(rtc_varst) >= 10)
+      return "Gick " + std::to_string(std::abs(rtc_varst)) + " s fel, rättad";
+    return "OK";
+  }
+  bool rtc_tappat = false, visa_rtc_ = false, visa_omstart_ = false;
+  int32_t rtc_skillnad = INT32_MIN, rtc_varst = 0;
+  uint32_t livstecken = 0;  // minuter som styrlogiken har gått
+  Orsak omstartsorsak = O_OKAND;
+
   static std::string klockslag(int m) {
     char b[8];
     snprintf(b, sizeof(b), "%02d:%02d", (m / 60) % 24, m % 60);
@@ -1010,7 +1270,7 @@ class Styrning {
     for (int i = 0; i < 2; i++) {
       // Hann aldrig öppnas, till exempel för att påfyllningsläget var på för länge.
       if (lucka[i].ta_missad() && deltar[i] && senaste_start_minut_ >= 0)
-        uteblev_[i] = senaste_start_minut_;
+        uteblir_(i, senaste_start_minut_);
       if (lucka[i].in.oppen || !schema_pa || !deltar[i])
         uteblev_[i] = -1;
     }
@@ -1029,9 +1289,127 @@ class Styrning {
       return;
     for (int i = 0; i < 2; i++)
       if (deltar[i] && lucka[i].in.stangd && lucka[i].fas == VILANDE)
-        uteblev_[i] = (t + 1440) % 1440;
+        uteblir_(i, (t + 1440) % 1440);
   }
   int senaste_start_minut_ = -1;
+
+  // En utfodring som uteblir för båda luckorna räknas och loggas en gång.
+  void uteblir_(int i, int minut) {
+    if (uteblev_[i] == minut)
+      return;
+    uteblev_[i] = minut;
+    if (uteblev_[1 - i] == minut)
+      return;
+    h.uteblivna++;
+    logga(L_UTEBLEV, deltar[1 - i] ? 0 : i + 1, minut);
+  }
+
+  // Klockan ----------------------------------------------------------------------------------
+  static constexpr uint32_t TID_OKAND = 1000000000;
+  uint32_t klock_epoch_ = 0, klock_ms_ = 0, klock_start_ = 0, hopp_ms_ = 0;
+  int32_t hopp_s_ = 0;
+  int zon_ = 9999;
+
+  void skot_klockan_(uint32_t ms, uint32_t epoch, int minut) {
+    if (epoch == 0 || minut < 0)
+      return;
+    if (klock_epoch_ == 0) {
+      klock_start_ = epoch;
+      for (auto &x : h.logg)
+        if (x.kod != L_TOM && x.tid > 0 && x.tid < TID_OKAND)
+          x.tid = epoch - (ms - start_ms_) / 1000 + x.tid;
+      if (ms - start_ms_ > 2000)
+        logga_(L_KLOCKA_STALLD, 0, 0, epoch);
+    } else {
+      int32_t hopp = static_cast<int32_t>(epoch - klock_epoch_) - static_cast<int32_t>((ms - klock_ms_) / 1000);
+      if (std::abs(hopp) >= static_cast<int32_t>(c.klockhopp_s)) {
+        // Flytta med tiderna som sattes med den felaktiga klockan, så att ättid och mellanrum stämmer.
+        for (uint32_t *t : {&senaste_start, &senast_foder, &pafylld, &h.utfodring})
+          if (*t >= klock_start_ && *t <= klock_epoch_)
+            *t += hopp;
+        for (auto &l : lucka)
+          l.klockan_flyttad(hopp);
+        klock_start_ = epoch;
+        hopp_s_ = hopp;
+        hopp_ms_ = ms;
+        logga_(hopp > 0 ? L_KLOCKA_FRAM : L_KLOCKA_BAK, 0, std::min<int32_t>(65535, (std::abs(hopp) + 30) / 60), epoch);
+        if (hopp > 65 * 60)
+          omstart_kollad_ = false;  // kan ha hoppat förbi en utfodring
+      }
+    }
+    klock_epoch_ = epoch;
+    klock_ms_ = ms;
+    // Skillnaden mot UTC, avrundad till kvartar, visar om det är sommar- eller vintertid.
+    int zon = ((minut - static_cast<int>(epoch / 60 % 1440) + 1440 + 720 + 7) % 1440) / 15 * 15 - 720;
+    if (zon_ != 9999 && std::abs(zon - zon_) == 60)
+      logga_(zon > zon_ ? L_SOMMARTID : L_VINTERTID, 0, 0, epoch);
+    zon_ = zon;
+    uint32_t dag = (epoch / 60 + zon) / 1440;
+    if (dag != h.dag) {
+      h.dag = dag;
+      h.idag = 0;
+    }
+  }
+
+  // Händelser ---------------------------------------------------------------------------------
+  bool raknad_ = true, fore_ha_ = true, fore_service_ = false, fore_temp_ = false;
+  Larm fore_larm_[2] = {INGET, INGET};
+  uint32_t fore_oppnad_[2] = {}, fore_stangd_[2] = {}, fore_klamd_[2] = {};
+  bool fore_trog_[2] = {};
+  int temp_hopp_ = 0;
+
+  void fore_fran_nu_() {
+    for (int i = 0; i < 2; i++) {
+      fore_larm_[i] = lucka[i].larm;
+      fore_oppnad_[i] = lucka[i].oppningar;
+      fore_stangd_[i] = lucka[i].stangningar;
+      fore_klamd_[i] = lucka[i].klamda;
+      fore_trog_[i] = lucka[i].trog(c);
+    }
+  }
+  void observera_(uint32_t ms, uint32_t epoch) {
+    for (int i = 0; i < 2; i++) {
+      Lucka &l = lucka[i];
+      if (l.klamda != fore_klamd_[i])
+        logga(L_KLAMD, i + 1, l.klamningar() ? l.klamningar() : c.klam_max);
+      if (l.larm != fore_larm_[i] && l.larm != INGET && !(i == 1 && l.larm == lucka[0].larm && (l.larm == NODSTOPP || l.larm == UTGANGSFEL)))
+        logga(L_LARM, l.larm == NODSTOPP || l.larm == UTGANGSFEL ? 0 : i + 1, l.larm);
+      if (l.oppningar != fore_oppnad_[i])
+        logga(L_OPPNAD, i + 1, l.in.oppen && !std::isnan(l.tid_oppna) ? static_cast<uint16_t>(std::lround(l.tid_oppna)) : 0);
+      if (l.stangningar != fore_stangd_[i])
+        logga(L_STANGD, i + 1, !std::isnan(l.tid_stang) ? static_cast<uint16_t>(std::lround(l.tid_stang)) : 0);
+      bool trog = l.trog(c);
+      if (trog && !fore_trog_[i])
+        logga(L_TROG, i + 1);
+      if (!raknad_ && l.fas == OPPEN && !l.fri()) {
+        raknad_ = true;
+        h.idag++;
+        h.utfodring = epoch;
+      }
+      h.klamningar[i] = l.klamda;
+      h.kor[i][0] = l.kor[0];
+      h.kor[i][1] = l.kor[1];
+    }
+    fore_fran_nu_();
+    if (service != fore_service_)
+      logga(service ? L_PAFYLLNING : L_PAFYLLNING_AV);
+    fore_service_ = service;
+    bool ha_borta = !ha_ansluten && ms - ha_ms_ > 5 * 60000;
+    if (ha_borta == fore_ha_ && (ha_borta || ha_ansluten))
+      logga(ha_borta ? L_HA_BORTA : L_HA_TILLBAKA);
+    if (ha_borta || ha_ansluten)
+      fore_ha_ = !ha_borta;
+    bool tf = ms - start_ms_ > 120000 && temp_fel(ms);
+    if (tf != fore_temp_)
+      logga(tf ? L_TEMP_BORTA : L_TEMP_TILLBAKA);
+    fore_temp_ = tf;
+  }
+  void logga_(Kod kod, int lucka_nr, int v, uint32_t tid) {
+    Logg x = {tid, static_cast<uint8_t>(kod), static_cast<uint8_t>(lucka_nr), static_cast<uint16_t>(v)};
+    h.logg[h.plats] = x;
+    h.plats = (h.plats + 1) % Historik::N;
+    handelse = loggtext(x);
+  }
 
   bool fri_galler_(const Schema *s) const { return fri_alla || (schema_pa && s && s->fri); }
 
@@ -1047,8 +1425,8 @@ class Styrning {
     for (int i = 0; i < 2; i++) {
       Lucka &l = lucka[i];
       if (fri_nu_ && deltar[i]) {
-        if (nodstopp_ok && l.fri_start(ms, c))
-          handelse = "Fri tillgång startad";
+        if (nodstopp_ok && utgangar_ok && l.fri_start(ms, c))
+          logga(L_FRI, i + 1);
         continue;
       }
       if (l.larm == INGET)
@@ -1059,7 +1437,7 @@ class Styrning {
         fri_vantar_ = true;
       } else {
         l.fri_slut(ms);
-        handelse = "Fri tillgång avslutad";
+        logga(L_FRI_SLUT, i + 1);
       }
     }
   }

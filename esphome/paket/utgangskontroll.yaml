@@ -1,0 +1,30 @@
+# Läser tillbaka utgångskretsen två gånger i sekunden och jämför med vad som är begärt.
+# Avviker den skrivs rätt läge dit igen. Hjälper inte det på tre försök blir det larm och allt stoppas.
+# Det visar att kretsen svarar och har rätt läge, inte att reläet eller motorn verkligen följer med.
+interval:
+  - interval: 500ms
+    then:
+      - lambda: |-
+          auto &s = foder::styrning();
+          if (!s.startad) return;
+          static uint8_t fel = 0;
+          switch_::Switch *ut[8] = {id(rela_oppna_1), id(rela_stang_1), id(rela_oppna_2), id(rela_stang_2),
+                                    id(lampa_rod), id(lampa_gul), id(lampa_gron), id(summer)};
+          uint8_t ska = 0;  // aktivt låga: en etta är en släckt utgång
+          for (int i = 0; i < 8; i++)
+            if (!ut[i]->state) ska |= 1 << i;
+          uint8_t har = 0, riktning = 0xFF;
+          const bool ok = id(expander).read_register(1, &har, 1) == i2c::ERROR_OK &&
+                          id(expander).read_register(3, &riktning, 1) == i2c::ERROR_OK && har == ska && riktning == 0;
+          if (ok) {
+            fel = 0;
+            s.utgangar_ok = true;
+            return;
+          }
+          const uint8_t utgang = 0;
+          id(expander).write_register(1, &ska, 1);
+          id(expander).write_register(3, &utgang, 1);
+          if (fel < 3 && ++fel == 3) {
+            ESP_LOGE("foder", "Utgångskretsen svarar inte eller har fel läge");
+            s.utgangar_ok = false;
+          }

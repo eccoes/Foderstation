@@ -36,6 +36,10 @@ Bilderna visar utseendet. **Måtten finns i ritningen:**
 
 [![Styrsidan i Home Assistant](docs/images/ha-styrning.png)](docs/images/ha-styrning.png)
 
+**Diagnostik:** händelselogg, klocka, omstarter, körtider och räknare. Kurvorna i bilden är påhittade.
+
+[![Diagnostiksidan i Home Assistant](docs/images/ha-diagnostik.png)](docs/images/ha-diagnostik.png)
+
 Bilderna visar exempelvärden. Så lägger du in sidorna: [Egna sidor i Home Assistant](esphome/README.md#egna-sidor-i-home-assistant).
 
 ### Innehåll i mapparna
@@ -43,10 +47,12 @@ Bilderna visar exempelvärden. Så lägger du in sidorna: [Egna sidor i Home Ass
 | Mapp | Innehåll |
 | :--- | :--- |
 | [`esphome/`](esphome/README.md) | Programmet och bruksanvisningen: scheman, lampor, knapp, larm |
-| [`homeassistant/`](homeassistant) | Egen sida, larm och notiser till telefonen |
+| [`homeassistant/`](homeassistant) | Egna sidor, larm och notiser till telefonen |
 | [`docs/images/`](docs/images) | Målbild, ritning, kopplingsscheman och bilder från Home Assistant |
 
-Programmet är testat i simulering men ännu inte på riktig hårdvara.
+[![Kontroll](https://github.com/eccoes/Foderstation/actions/workflows/kontroll.yml/badge.svg)](https://github.com/eccoes/Foderstation/actions/workflows/kontroll.yml)
+
+Programmet är testat i simulering och går att bygga för styrkortet, men har ännu inte körts på riktig hårdvara.
 
 > [!WARNING]
 > **Ställdonen trycker med upp till 3000 N.** Nödstoppet bryter motorströmmen med en egen relämodul, även om styrkortet har hängt sig. Modulen är inget certifierat säkerhetsrelä: en kontakt som har bränt fast märks inte av sig själv. Testa därför nödstoppet [varje månad](#testa-nödstoppet-varje-månad).
@@ -55,7 +61,7 @@ Programmet är testat i simulering men ännu inte på riktig hårdvara.
 > 230 V-delen ska kopplas spänningslös. Fast anslutning till elnätet ska göras av ett registrerat elinstallationsföretag.
 
 > [!NOTE]
-> **Klämlisten stoppar luckan via ESPHome.** Hänger sig styrkortet under stängning stoppar den inte luckan.
+> **Klämlisten stoppar luckan via ESPHome.** Hänger sig styrkortet under stängning stoppar den inte luckan, se [Om styrkortet hänger sig](#om-styrkortet-hänger-sig).
 
 ## Innehåll
 
@@ -483,8 +489,30 @@ De här fungerar även om styrkortet har hängt sig.
 | Uppdatering och omstart | Motorerna stängs av innan kortet uppdateras eller startar om |
 | Utan nätverk | Schemat fortsätter. Kortet startar inte om för att nätverket eller Home Assistant saknas |
 | Trasig temperaturgivare | Vid bortfall används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används reservtemperaturen |
-| Dubbel utfodring | Minst 2 timmar mellan två utfodringar |
+| Dubbel utfodring | Minst 2 timmar mellan två utfodringar, även om klockan ställs tillbaka |
+| Klockan hoppar | Ättid och mellanrum räknas om, så att en lucka varken stängs för tidigt eller står öppen för länge |
+| Utgångarna | Styrkortet läser tillbaka utgångskretsen två gånger i sekunden. Har den fel läge skrivs rätt läge dit. Hjälper inte det blir det larm efter ungefär 1,5 sekund |
+| Livstecken | Styrlogiken räknar upp ett värde varje minut. Står det still i 5 minuter larmar telefonen |
 | Fri tillgång | Pausas efter larm, stopp och stängning för hand, så att en kvittering aldrig öppnar en lucka. Stänger aldrig på natten |
+
+### Om styrkortet hänger sig
+
+En watchdog startar om styrkortet när programmet har stått still i 5 sekunder. Utgångarna sitter i en egen krets (`TCA9554`) som **behåller sitt läge tills kortet har startat om**:
+
+| Steg | Utgångar och motor |
+| :--- | :--- |
+| Programmet hänger sig | Utgångarna ligger kvar. En motor som gick fortsätter gå, och klämlist, ändlägesgivare och `DI7` stoppar den inte |
+| Efter 5 sekunder | Watchdogen startar om kortet. Utgångarna ligger fortfarande kvar |
+| Någon sekund in i uppstarten | Kretsen nollställs: alla utgångar släpps, reläerna slår ifrån och motorn stannar |
+| När ingångarna är lästa, ungefär 5 sekunder senare | Stod luckan mellan ändlägena blir det rött larm. Inget rör sig förrän någon kvitterar och kör luckan |
+| Därefter | Varningen **styrkortet startade om oväntat**, en rad i händelseloggen och en notis |
+
+En lucka kan alltså fortsätta i ungefär 6–8 sekunder, vilket är 3–4 cm. Uppstartstiden är uppskattad och behöver mätas på det riktiga kortet. Under den tiden är det bara **nödstoppet** som stannar luckan, eftersom nödstoppsreläet inte går via styrkortet. Ställdonets inbyggda ändlägen stannar det i slutet av slaget.
+
+* Försvinner 12 V till kortet släpper alla utgångar direkt.
+* Vid uppdatering och vanlig omstart stängs motorerna av först.
+* Kraschar programmet tio gånger i rad under uppstarten startar ESPHome i felsäkert läge. Då går bara nätverk och uppdatering, och inget schema körs.
+* Slutar utgångskretsen svara kan kortet varken stänga av reläerna eller använda signaltornet och summern. Telefonen larmar, och det är nödstoppet som gäller.
 
 ### Strömavbrott
 
@@ -513,7 +541,8 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 
 ### Det här skyddar inte säkerhetsfunktionerna mot
 
-* **Klämlisten går via styrkortet.** Har kortet hängt sig stoppar den inte luckan. Då är det nödstoppet som gäller.
+* **Klämlisten går via styrkortet.** Har kortet hängt sig stoppar den inte luckan. Då är det nödstoppet som gäller, se [Om styrkortet hänger sig](#om-styrkortet-hänger-sig).
+* **Kontrollen av utgångarna** ser att kretsen har rätt läge, inte att reläet eller motorn verkligen följer med.
 * **Klämlisten gäller bara vid stängning.** Den känner inte av något som kläms när luckan öppnas eller backar.
 * **Kabelbrott till en M18-givare** märks bara direkt om givaren är på när kabeln går av. Annars märks det när luckan körs och ändläget uteblir.
 * **En kontakt som har bränt fast i nödstoppsreläet** märks bara vid [månadstestet](#testa-nödstoppet-varje-månad).

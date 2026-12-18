@@ -69,22 +69,25 @@ Tiden nollas när påfyllningsläget har varit på i minst två minuter och slå
 
 ### Egna sidor i Home Assistant
 
-[`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller tre sidor:
+[`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller fyra sidor:
 
 * **Översikt:** status för luckor, ställdon, givare, klämlister, nödstopp, temperatur, signaltorn och nätverk. Överst står det om allt fungerar eller vad som behöver ses över. Inget kan startas av misstag härifrån.
 * **Schema:** tider, ättid och fri tillgång.
 * **Styrning:** luckor, **Mata nu**, kvittering, påminnelse om påfyllning, summer och nattdämpning.
+* **Diagnostik:** händelselogg, klocka, omstarter, körtider och räknare.
 
 ![Översikten med testvärden](../docs/images/ha-oversikt.png)
 
 ![Styrsidan med testvärden](../docs/images/ha-styrning.png)
+
+![Diagnostiksidan med testvärden](../docs/images/ha-diagnostik.png)
 
 1. Kopiera [`foderschema-card.js`](../homeassistant/foderschema-card.js) till mappen `www` bredvid `configuration.yaml`, till exempel med tillägget File editor eller Samba. Skapa mappen om den saknas, och starta då om Home Assistant.
 2. Öppna **Inställningar → Instrumentpaneler → ⋮ → Resurser** och lägg till `/local/foderschema-card.js` som **JavaScript-modul**. Syns inte Resurser behöver du slå på avancerat läge i din profil.
 3. Skapa en ny instrumentpanel, öppna YAML-redigeraren för hela panelen och klistra in filen. Ersätt allt innehåll om du redan har en tidigare version.
 4. Ladda om sidan. Står det att kortet inte finns: töm webbläsarens cache.
 
-När `foderschema-card.js` uppdateras byter du adressen till `/local/foderschema-card.js?v=2`, så att den nya filen läses in.
+Filen innehåller både schemakortet och händelseloggen. När den uppdateras höjer du siffran sist i adressen, till exempel `/local/foderschema-card.js?v=3`, så att den nya filen läses in.
 
 | På översikten | Betyder |
 | :--- | :--- |
@@ -135,7 +138,7 @@ Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga ny
 | Fri tillgång, lucka öppen | Fast (släckt på natten) | – | – | – |
 | Lucka i rörelse, eller väntar på nytt försök | – | Blinkar | – | Ett pip före start, tyst på natten |
 | Påfyllningsläge, manuellt läge, schemat avstängt eller halvöppen lucka | – | Fast | – | – |
-| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen, klockan är inte ställd, inget giltigt schema finns, en utfodring uteblev eller fri tillgång är pausad | Fast (blinkar vid utfodring) | Blinkar | – | – |
+| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen, klockan är inte ställd, inget giltigt schema finns, en utfodring uteblev, fri tillgång är pausad, kortet startade om oväntat eller klockkretsen hade tappat tiden | Fast (blinkar vid utfodring) | Blinkar | – | – |
 | Larm: nödstopp, klämning, fastfrusen lucka, för lång körtid | – | – | Fast | Kort pip var 10:e sekund i 2 minuter |
 | Givarfel: båda på samtidigt, tappad signal eller fel ordning | – | – | Blinkar | Som ovan |
 
@@ -147,13 +150,15 @@ Natten är 22–06 och går att ändra. Bara den fasta gröna lampan och förvar
 
 Wi-Fi används i första hand. Nätverkskabel behövs inte, men ansluter du en blir den reserv: kortet byter själv när Wi-Fi tappar kontakten och går tillbaka när det fungerar igen. **Nätverk** i Home Assistant visar vad som används. Går automaten på kabeln i 5 minuter kommer en notis.
 
-* **Wi-Fi-signal** på översikten ska helst vara −70 dBm eller närmare noll. Är den sämre än −80 dBm: flytta antennen eller routern.
+* **Wi-Fi-signal** på sidan Diagnostik ska helst vara −70 dBm eller närmare noll. Är den sämre än −80 dBm: flytta antennen eller routern.
 * Utan kabel finns ingen reserv. Försvinner Wi-Fi får du larm om att automaten saknar kontakt efter 5 minuter.
 * Med kabel: kabel och Wi-Fi får var sin IP-adress. Låt båda ligga i samma nät, och lägg till automaten i Home Assistant som `foderautomat.local` i stället för med IP-adress. Annars hittar Home Assistant den inte efter ett byte.
 * Antennen måste vara ansluten. Skåpet är av plast, men monteringsplåten skymmer signalen. Sätt därför antennen utanpå skåpet.
 * Är allt nätverk borta fortsätter schemat som vanligt. Kortet startar inte om.
 
 ## Lysdioden inne i skåpet
+
+Ljuset pulserar varannan sekund så länge programmet går. Lyser det stilla har kortet hängt sig.
 
 Grön = nätverk och Home Assistant fungerar. Blå = nätverket fungerar men Home Assistant är borta. Röd = larm eller inget nätverk.
 
@@ -168,24 +173,74 @@ Automationen finns i [`homeassistant/foderautomat_larm.yaml`](../homeassistant/f
 5. Ska larmet höras även i **Stör ej**: tillåt det för kanalen `alarm_stream` i telefonens inställningar för appens notiser. Kanalen syns först när ett larm har skickats.
 6. Prova genom att trycka in nödstoppet.
 
-Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar också om kortet har varit borta i 5 minuter. Är Home Assistant eller internet nere kommer inget larm fram.
+Larmet skickas igen var tionde minut tills det är kvitterat. Telefonen larmar också om kortet har varit borta i 5 minuter, eller om livstecknet har stått still lika länge. Är Home Assistant eller internet nere kommer inget larm fram.
 
 ### Vanliga notiser
 
-[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om utebliven utfodring, dags att fylla på, glömt påfyllningsläge, förlorat Wi-Fi när kabel finns, trasig temperaturgivare, trög lucka och halvöppen lucka.
+[`foderautomat_notiser.yaml`](../homeassistant/foderautomat_notiser.yaml) läggs in på samma sätt. Den säger till om utebliven utfodring, dags att fylla på, glömt påfyllningsläge, förlorat Wi-Fi när kabel finns, trasig temperaturgivare, trög lucka, halvöppen lucka, oväntad omstart och klockkrets som har tappat tiden.
 
 ## Körtider
 
-Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**. Då sparas normaltiderna, och **maximal körtid** sätts 15 % över den längsta. Fram till dess gäller 180 s.
+Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**. Då sparas normaltiderna, och **maximal körtid** sätts 15 % över den längsta. Fram till dess gäller 180 s för maximal körtid.
+
+Kortet sparar sedan de tio senaste hela körningarna för varje lucka och riktning, och räknar ut medianen. Sparar du aldrig själv blir medianen av de tio första normaltid för varningen. Tryck på knappen igen efter service, så sparas de nya medianerna.
 
 Innan normaltiderna är sparade räknas en hel körning under 20 s som orimligt snabb. Därefter gäller halva normaltiden.
 
-Tar en körning mer än 10 % längre än normalt slås **går trögt** på. Kyla gör ställdonet långsammare, så justera **Gräns för trög lucka** första vintern om det varnar i onödan.
+**Går trögt** slås på i två fall:
+
+| Det som händer | Varning när |
+| :--- | :--- |
+| Luckan blir långsammare efter hand | Medianen ligger mer än 10 % över normaltiden |
+| En körning tar plötsligt mycket längre tid | Den tar mer än 20 % längre än medianen av de tidigare. Försvinner när nästa körning är normal |
+
+**Lucka 1, körtider** på sidan Diagnostik talar om vilket det är. Båda gränserna följer **Gräns för trög lucka**. Kyla gör ställdonet långsammare, så höj den första vintern om det varnar i onödan.
+
+Diagrammet längst ned visar körtiden vecka för vecka under ett år. Går luckan långsammare på vintern och kommer tillbaka på våren är det kylan. Kommer den inte tillbaka är det slitage eller något som tar emot.
 
 Antal öppningar och stängningar räknas per lucka.
+
+## Diagnostik
+
+### Händelseloggen
+
+Kortet sparar de 50 senaste händelserna, och sidan visar de 20 senaste. De finns kvar efter strömavbrott, och även det som hände utan nätverk kommer med. Den sista sekunden före ett strömavbrott kan saknas. Händelser innan klockan var ställd får rätt tid i efterhand.
+
+### Klockan
+
+| Visas | Betyder |
+| :--- | :--- |
+| **Klocka:** OK, vintertid eller sommartid | Klockan är ställd |
+| Inte ställd, schemat står still | Varken klockkretsen eller Home Assistant har gett någon tid. Gul lampa |
+| Hoppade fram eller bakåt | Klockan ändrades mer än 30 sekunder på en gång. Visas i ett dygn |
+| **Klockkrets:** OK | Klockkretsen på kortet gick högst 9 sekunder fel när Home Assistant ställde den |
+| Gick fel, rättad | Den gick minst 10 sekunder fel. Normalt efter lång tid utan nätverk |
+| Hade tappat tiden | Batteriet på kortet är slut, saknas eller sitter fel. Varning och notis |
+
+* **När sommartiden börjar** hoppar klockan från 02 till 03. En utfodring däremellan körs kl. 03.
+* **När vintertiden börjar** kommer timmen 02–03 två gånger. Utfodringen körs bara den första gången.
+* Hoppar klockan förbi en utfodring med högst en dryg timme körs den direkt. Är hoppet längre får du en notis om att den uteblev.
+
+### Omstarter
+
+| Orsak | Att göra |
+| :--- | :--- |
+| Strömmen slogs på eller RESET-knappen | Normalt efter strömavbrott |
+| Uppdatering eller omstart från programmet | Normalt |
+| Watchdog, styrkortet hade hängt sig | Händer det mer än en gång: läs loggen i ESPHome och sök fel i programmet |
+| Programfel | Läs loggen i ESPHome |
+| För låg spänning | Kontrollera PSU 1, 2 A-säkringen och matningen till kortet |
+
+De tre sista är oväntade. De ger gul lampa och notis tills någon kvitterar. Vad utgångarna gör under tiden står i [Om styrkortet hänger sig](../README.md#om-styrkortet-hänger-sig).
+
+## Automatiska kontroller på GitHub
+
+[`kontroll.yml`](../.github/workflows/kontroll.yml) körs på varje pull request och varje gång `main` ändras. Den bygger testerna med `-Wall -Wextra` där varningar räknas som fel, kör alla simuleringar, kontrollerar alla YAML-filer, provar larm och notiser i Home Assistant och bygger programmet för styrkortet.
+
+Resultatet syns på pull requesten som **Godkänt**. För att GitHub ska vägra slå ihop en pull request som är röd måste det krävas: **Settings → Rules → Rulesets → New branch ruleset**, välj `main`, slå på **Require status checks to pass** och lägg till `Godkänt`. Då går det inte heller att spara direkt till `main` utan pull request, om du inte lägger till dig själv i **Bypass list**.
 
 ## Testa logiken
 
 ```sh
-g++ -std=c++17 -o /tmp/t test/test_foderlogik.cpp && /tmp/t
+g++ -std=c++17 -Wall -Wextra -o /tmp/t test/test_foderlogik.cpp && /tmp/t
 ```

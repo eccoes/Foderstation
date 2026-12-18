@@ -230,3 +230,68 @@ if (!customElements.get('foderschema-card')) {
   window.customCards = window.customCards || [];
   window.customCards.push({ type: 'foderschema-card', name: 'Foderschema', description: 'Scheman och fri tillgång för foderautomaten' });
 }
+
+// Händelseloggen på diagnostiksidan. Hämtas ur styrkortet, så den innehåller även det som hände utan nätverk.
+const LOGGSTIL = `
+:host { display: block; }
+ha-card { padding: 4px 0; color: var(--primary-text-color); }
+ol { list-style: none; margin: 0; padding: 0; }
+li { display: flex; gap: 12px; padding: 8px 16px; font-size: 14px; line-height: 1.4; border-top: 1px solid var(--divider-color); }
+li:first-child { border-top: 0; }
+time { width: 92px; flex: none; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.larm { font-weight: 600; }
+.larm::before { content: "⚠ "; }
+p { margin: 0; padding: 12px 16px; font-size: 14px; color: var(--secondary-text-color); }
+`;
+
+class FoderloggCard extends HTMLElement {
+  setConfig(config) { this._antal = Math.min(50, Math.max(1, Number(config.antal) || 20)); this._prefix = config.prefix || 'foderautomat'; }
+  getCardSize() { return 8; }
+  getGridOptions() { return { columns: 12, min_columns: 6 }; }
+
+  set hass(hass) {
+    this._hass = hass;
+    // Ny hämtning när något har hänt, och varje minut tack vare livstecknet.
+    const nyckel = ['sensor.X_senaste_handelse', 'sensor.X_livstecken', 'sensor.X_driftlage', 'binary_sensor.X_ansluten', 'binary_sensor.X_larm']
+      .map((e) => hass.states[e.replace('X', this._prefix)]).map((s) => `${s?.state}${s?.last_changed}`).join();
+    if (nyckel === this._nyckel) return;
+    this._nyckel = nyckel;
+    clearTimeout(this._vanta);
+    this._vanta = setTimeout(() => this._hamta(), 300);
+  }
+
+  async _hamta() {
+    const nr = this._nr = (this._nr || 0) + 1;
+    try {
+      const svar = await this._hass.callService('esphome', `${this._prefix}_handelselogg`, { antal: this._antal }, undefined, false, true);
+      if (nr === this._nr) this._rita(svar.response.handelser || []);
+    } catch (e) {
+      if (nr === this._nr) this._rita(null);
+    }
+  }
+
+  _rita(handelser) {
+    const rot = this.shadowRoot || this.attachShadow({ mode: 'open' });
+    const kort = document.createElement('ha-card');
+    const zon = this._hass.config.time_zone;
+    const dag = (d) => d.toLocaleDateString('sv-SE', { timeZone: zon });
+    const tid = (t) => {
+      if (!t) return 'Okänd tid';
+      const d = new Date(t * 1000);
+      const kl = d.toLocaleTimeString('sv-SE', { timeZone: zon, hour: '2-digit', minute: '2-digit' });
+      return dag(d) === dag(new Date()) ? kl : `${d.toLocaleDateString('sv-SE', { timeZone: zon, day: 'numeric', month: 'short' })} ${kl}`;
+    };
+    if (handelser?.length) {
+      kort.append(el('ol', {}, ...handelser.map((h) => el('li', {}, el('time', { textContent: tid(h.tid) }), el('span', { klass: h.larm ? 'larm' : '', textContent: h.text })))));
+    } else {
+      kort.append(el('p', { textContent: handelser ? 'Inget har hänt än.' : 'Händelseloggen kan inte hämtas just nu.' }));
+    }
+    rot.replaceChildren(el('style', { textContent: LOGGSTIL }), kort);
+  }
+}
+
+if (!customElements.get('foderlogg-card')) {
+  customElements.define('foderlogg-card', FoderloggCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: 'foderlogg-card', name: 'Foderlogg', description: 'De senaste händelserna i foderautomaten' });
+}

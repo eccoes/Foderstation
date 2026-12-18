@@ -1,5 +1,5 @@
-# Tre sidor i Home Assistant: en översikt där inget kan startas av misstag, scheman och styrning.
-# Schemasidan behöver foderschema-card.js, se esphome/README.md.
+# Fyra sidor i Home Assistant: en översikt där inget kan startas av misstag, scheman, styrning och diagnostik.
+# Schemasidan och händelseloggen behöver foderschema-card.js, se esphome/README.md.
 # Skapa en ny instrumentpanel, välj Redigera i YAML (Raw configuration editor) och klistra in allt.
 title: Foderautomat
 views:
@@ -78,24 +78,6 @@ views:
             name: Stängd (DI2)
             icon: mdi:leak
             grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_1_uppmatt_oppningstid
-            name: Öppningstid
-            icon: mdi:timer-outline
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_1_uppmatt_stangningstid
-            name: Stängningstid
-            icon: mdi:timer-outline
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_1_antal_oppningar
-            name: Antal öppningar
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_1_antal_stangningar
-            name: Antal stängningar
-            grid_options: {columns: 6}
       - type: grid
         cards:
           - type: heading
@@ -124,24 +106,6 @@ views:
             entity: binary_sensor.foderautomat_lucka_2_givare_stangd
             name: Stängd (DI4)
             icon: mdi:leak
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_2_uppmatt_oppningstid
-            name: Öppningstid
-            icon: mdi:timer-outline
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_2_uppmatt_stangningstid
-            name: Stängningstid
-            icon: mdi:timer-outline
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_2_antal_oppningar
-            name: Antal öppningar
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_lucka_2_antal_stangningar
-            name: Antal stängningar
             grid_options: {columns: 6}
       - type: grid
         cards:
@@ -181,6 +145,15 @@ views:
             icon: mdi:barley
             grid_options: {columns: 6}
           - type: tile
+            entity: sensor.foderautomat_senaste_utfodring
+            name: Senaste utfodring
+            icon: mdi:barley
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_utfodringar_idag
+            name: Utfodringar idag
+            grid_options: {columns: 6}
+          - type: tile
             entity: sensor.foderautomat_utebliven_utfodring
             name: Utebliven utfodring
             grid_options: {columns: 12}
@@ -214,23 +187,11 @@ views:
             entity: binary_sensor.foderautomat_ansluten
             name: Styrkort
             icon: mdi:chip
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_startad
-            name: Startade
-            grid_options: {columns: 6}
+            grid_options: {columns: 12}
           - type: tile
             entity: sensor.foderautomat_natverk
             name: Nätverk
             grid_options: {columns: 12}
-          - type: tile
-            entity: sensor.foderautomat_wi_fi_signalstyrka
-            name: Wi-Fi-signal
-            grid_options: {columns: 6}
-          - type: tile
-            entity: sensor.foderautomat_schemakontroll
-            name: Schemakontroll
-            grid_options: {columns: 6}
           - type: tile
             entity: sensor.foderautomat_senaste_handelse
             name: Senaste händelse
@@ -330,3 +291,159 @@ views:
             name: Natt från
           - entity: time.foderautomat_natt_till
             name: Natt till
+  - title: Diagnostik
+    path: diagnostik
+    icon: mdi:stethoscope
+    type: sections
+    max_columns: 4
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Händelser
+            icon: mdi:history
+          - type: custom:foderlogg-card
+            antal: 20
+      - type: grid
+        cards:
+          - type: heading
+            heading: Utfodring
+            icon: mdi:barley
+          - type: tile
+            entity: sensor.foderautomat_senaste_utfodring
+            name: Senaste utfodring
+            icon: mdi:barley
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_utfodringar_idag
+            name: Utfodringar idag
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_utebliven_utfodring
+            name: Utebliven just nu
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_uteblivna_utfodringar_totalt
+            name: Uteblivna totalt
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_schemakontroll
+            name: Schemakontroll
+            grid_options: {columns: 12}
+          - type: heading
+            heading: Styrkortet
+            icon: mdi:chip
+          - type: tile
+            entity: sensor.foderautomat_livstecken
+            name: Livstecken
+            state_content: last_changed
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_startad
+            name: Startade
+            icon: mdi:timer-play-outline
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_orsak_till_senaste_omstart
+            name: Orsak till senaste omstart
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_omstarter
+            name: Omstarter
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_ovantade_omstarter
+            name: Oväntade
+            grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Klocka
+            icon: mdi:clock-outline
+          - type: tile
+            entity: sensor.foderautomat_klocka
+            name: Klocka
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_klockkrets
+            name: Klockkrets
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_klockkretsens_avvikelse
+            name: Avvikelse mot Home Assistant
+            grid_options: {columns: 12}
+          - type: heading
+            heading: Nätverk
+            icon: mdi:wifi
+          - type: tile
+            entity: sensor.foderautomat_natverk
+            name: Nätverk
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_wi_fi_signalstyrka
+            name: Wi-Fi-signal
+            grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Luckor
+            icon: mdi:window-shutter
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_kortider
+            name: Lucka 1, körtider
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_oppningstid_median
+            name: Öppningstid
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_stangningstid_median
+            name: Stängningstid
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_antal_oppningar
+            name: Öppningar
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_klamningar
+            name: Klämningar
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_kortider
+            name: Lucka 2, körtider
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_oppningstid_median
+            name: Öppningstid
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_stangningstid_median
+            name: Stängningstid
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_antal_oppningar
+            name: Öppningar
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_klamningar
+            name: Klämningar
+            grid_options: {columns: 6}
+      - type: grid
+        column_span: 4
+        cards:
+          - type: statistics-graph
+            title: Körtid per vecka det senaste året
+            period: week
+            days_to_show: 365
+            chart_type: line
+            stat_types: [mean]
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.foderautomat_lucka_1_oppningstid_median
+                name: Lucka 1 öppning
+              - entity: sensor.foderautomat_lucka_1_stangningstid_median
+                name: Lucka 1 stängning
+              - entity: sensor.foderautomat_lucka_2_oppningstid_median
+                name: Lucka 2 öppning
+              - entity: sensor.foderautomat_lucka_2_stangningstid_median
+                name: Lucka 2 stängning

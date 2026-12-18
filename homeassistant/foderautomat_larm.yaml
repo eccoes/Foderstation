@@ -13,6 +13,12 @@ triggers:
     to: unavailable
     for: "00:05:00"
     id: kontakt
+  # Livstecknet ökar varje minut. Står det still fast kontakten finns har styrningen hängt sig.
+  - trigger: template
+    value_template: >-
+      {% set s = states.sensor.foderautomat_livstecken %}
+      {{ s is not none and is_state('binary_sensor.foderautomat_ansluten', 'on') and (now() - s.last_changed).total_seconds() > 300 }}
+    id: livstecken
   - trigger: state
     entity_id: binary_sensor.foderautomat_larm
     to: "off"
@@ -47,6 +53,23 @@ actions:
                   data:
                     title: Foderautomat svarar inte
                     message: Ingen kontakt på fem minuter. Kontrollera ström och nätverk.
+                    data:
+                      tag: foderautomat_larm
+                      channel: alarm_stream
+                      ttl: 0
+                      priority: high
+      - conditions:
+          - condition: trigger
+            id: livstecken
+        sequence:
+          - repeat:
+              for_each: "{{ telefoner }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    title: Foderautomatens styrning står still
+                    message: Inget livstecken på fem minuter. Använd nödstoppet om en lucka rör sig och starta om styrkortet.
                     data:
                       tag: foderautomat_larm
                       channel: alarm_stream

@@ -1,0 +1,138 @@
+# Livstecken, händelselogg, klockdiagnostik, omstarter och räknare. Visas på sidan Diagnostik i Home Assistant.
+api:
+  actions:
+    # Svarar med de senaste händelserna, nyast först. tid är epoch, 0 = klockan var inte ställd.
+    - action: handelselogg
+      variables:
+        antal: int
+      then:
+        - api.respond:
+            data: !lambda |-
+              auto &s = foder::styrning();
+              JsonArray lista = root["handelser"].to<JsonArray>();
+              for (int i = 0; i < antal && i < foder::Historik::N; i++) {
+                const auto x = s.logg(i);
+                if (x.kod == foder::L_TOM) break;
+                JsonObject rad = lista.add<JsonObject>();
+                rad["tid"] = foder::Styrning::loggtid(x);
+                rad["text"] = foder::Styrning::loggtext(x);
+                rad["larm"] = x.kod == foder::L_LARM || x.kod == foder::L_KLAMD || x.kod == foder::L_UTEBLEV;
+              }
+
+sensor:
+  # Räknas upp av själva styrslingan. Står det still är det styrningen som hängt sig, inte nätverket.
+  - platform: template
+    id: livstecken
+    name: "Livstecken"
+    icon: mdi:heart-pulse
+    unit_of_measurement: min
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 1s
+    lambda: |-
+      auto &s = foder::styrning();
+      if (!s.startad || (float) s.livstecken == id(livstecken).state) return {};
+      return s.livstecken;
+  - platform: template
+    name: "Utfodringar idag"
+    icon: mdi:counter
+    accuracy_decimals: 0
+    state_class: total_increasing
+    update_interval: 2s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().h.idag;
+    filters: [delta: 0.5]
+  - platform: template
+    name: "Uteblivna utfodringar totalt"
+    icon: mdi:food-off
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().h.uteblivna;
+    filters: [delta: 0.5]
+  - platform: template
+    name: "Omstarter"
+    icon: mdi:restart
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().h.omstarter;
+    filters: [delta: 0.5]
+  - platform: template
+    name: "Oväntade omstarter"
+    icon: mdi:restart-alert
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      return foder::styrning().h.ovantade;
+    filters: [delta: 0.5]
+  # Hur fel klockkretsen gick senast Home Assistant ställde den. Minus = den gick efter.
+  - platform: template
+    id: rtc_avvikelse
+    name: "Klockkretsens avvikelse"
+    icon: mdi:clock-alert-outline
+    unit_of_measurement: s
+    accuracy_decimals: 0
+    state_class: measurement
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      auto v = foder::styrning().rtc_skillnad;
+      if (v == INT32_MIN || (float) v == id(rtc_avvikelse).state) return {};
+      return v;
+
+text_sensor:
+  # Text i stället för tal: ett flyttal kan inte hålla tiden noggrannare än två minuter.
+  - platform: template
+    id: senaste_utfodring
+    name: "Senaste utfodring"
+    device_class: timestamp
+    update_interval: 2s
+    lambda: |-
+      const uint32_t t = foder::styrning().h.utfodring;
+      if (t == 0) return {};
+      std::string iso = ESPTime::from_epoch_utc(t).strftime("%Y-%m-%dT%H:%M:%SZ");
+      if (iso == id(senaste_utfodring).state) return {};
+      return iso;
+  - platform: template
+    id: omstartsorsak
+    name: "Orsak till senaste omstart"
+    icon: mdi:restart
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: |-
+      auto &s = foder::styrning();
+      if (!s.startad || id(omstartsorsak).has_state()) return {};
+      return std::string(foder::Styrning::orsakstext(s.omstartsorsak));
+  - platform: template
+    id: klockstatus
+    name: "Klocka"
+    icon: mdi:clock-check-outline
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      std::string t = foder::styrning().klockstatus();
+      if (t == id(klockstatus).state) return {};
+      return t;
+  - platform: template
+    id: rtcstatus
+    name: "Klockkrets"
+    icon: mdi:clock-digital
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: |-
+      if (!foder::styrning().startad) return {};
+      std::string t = foder::styrning().rtcstatus();
+      if (t == id(rtcstatus).state) return {};
+      return t;

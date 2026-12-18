@@ -1,4 +1,4 @@
-# Vanliga notiser (inte larm) från foderautomaten: utebliven utfodring, dags att fylla på, glömt påfyllningsläge, pausad fri tillgång, givarfel, trög eller halvöppen lucka.
+# Vanliga notiser (inte larm) från foderautomaten: utebliven utfodring, dags att fylla på, glömt påfyllningsläge, pausad fri tillgång, givarfel, trög eller halvöppen lucka, oväntad omstart, klockkrets utan batteri.
 # Byt telefonens namn under variables.
 alias: Foderautomat notiser till telefon
 description: Saker som behöver ses över men inte är akuta
@@ -49,6 +49,12 @@ triggers:
     value_template: "{{ 'inget giltigt schema finns' in states('sensor.foderautomat_varningstext') }}"
     for: "00:10:00"
     id: Inget giltigt schema finns, så hästarna får ingen mat. Kontrollera tiderna på schemasidan.
+  - trigger: template
+    value_template: "{{ 'startade om oväntat' in states('sensor.foderautomat_varningstext') }}"
+    id: Styrkortet startade om oväntat. Se orsaken på sidan Diagnostik.
+  - trigger: template
+    value_template: "{{ 'klockkretsen hade tappat tiden' in states('sensor.foderautomat_varningstext') }}"
+    id: Klockkretsen hade tappat tiden. Kontrollera batteriet på styrkortet.
   - trigger: state
     entity_id: binary_sensor.foderautomat_dags_att_fylla_pa
     from: "off"

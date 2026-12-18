@@ -23,6 +23,8 @@ struct Sim {
   uint32_t senast_ms[2] = {0, 0};
   int tvinga[2][2] = {{-1, -1}, {-1, -1}};  // [lucka][öppen, stängd]: -1 = riktig givare, 0/1 = tvingad
   Sparat flash{};
+  Historik hist{};
+  Orsak orsak = O_STROM;
   Sim() {
     s.schema_pa = s.ha_ansluten = true;
     s.satt_attid(-5, 20);
@@ -30,6 +32,7 @@ struct Sim {
     s.satt_temperatur(-5, ms);
     las();
     s.ladda(flash, ms);
+    s.ladda_historik(hist, orsak);
   }
   void las() {
     s.nodstopp_ok = stopp_ok;
@@ -47,6 +50,7 @@ struct Sim {
     las();
     s.tick(ms, ep(), tid_ok ? (int) (klocka / 60) : -1);
     s.spara(flash, ms);
+    hist = s.h;
     for (int i = 0; i < 2; i++) {
       auto &l = s.lucka[i];
       KOLLA_TYST(!(l.ut_oppna() && l.ut_stang()));
@@ -70,13 +74,17 @@ struct Sim {
   void KOLLA_TYST(bool b) { if (!b) { fel++; printf("  FEL: otillåten utgång\n"); } }
   void kor(double sek) { for (int i = 0; i < sek * 20; i++) { steg(); if (i % 1200 == 0 && !std::isnan(temp)) s.satt_temperatur(temp, ms); } }
   float temp = -5;
+  void fram(int h) { epoch += h * 3600; ms += h * 3600000u; s.satt_temperatur(temp, ms); }  // tiden går utan att något simuleras
   void omstart(double avbrott) {
     for (bool &v : var_pa) v = false;
     senast_hall[0] = senast_hall[1] = 0;  // omstarten tar minst fem sekunder
     epoch += avbrott; klocka = std::fmod(klocka + avbrott, 86400);
-    Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; ny.fri_alla = s.fri_alla; s = ny;
-    ms = 3000; s.satt_temperatur(temp, ms); las(); s.ladda(flash, ms);
+    Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; ny.fri_alla = s.fri_alla; ny.reservtemperatur = s.reservtemperatur; s = ny;
+    ms = 3000; s.satt_temperatur(temp, ms); las(); s.ladda(flash, ms); s.ladda_historik(hist, orsak);
   }
+  // Finns texten i händelseloggen? nr = hur många av de senaste som söks.
+  bool logg(const char *t, int nr = Historik::N) { for (int i = 0; i < nr; i++) if (Styrning::loggtext(s.logg(i)).find(t) != std::string::npos) return true; return false; }
+  int antal_logg(const char *t) { int n = 0; for (int i = 0; i < Historik::N; i++) n += Styrning::loggtext(s.logg(i)).find(t) != std::string::npos; return n; }
 };
 static void test(const char *n, std::function<void()> f) { int a = fel; f(); printf("%s %s\n", a == fel ? "ok " : "FEL", n); }
 
@@ -418,14 +426,14 @@ int main() {
   });
   test("utebliven utfodring: larm, lång påfyllning och strömavbrott", [] {
     Sim m; m.kor(1800); KOLLA(m.s.uteblivna().empty());  // vanlig utfodring
-    m.stopp_ok = false; m.klocka = 12 * 3600 - 20; m.epoch += 4 * 3600; m.kor(30); KOLLA(m.s.uteblivna() == "kl. 12:00" && m.s.varning().find("uteblev kl. 12:00") != std::string::npos);
+    m.stopp_ok = false; m.klocka = 12 * 3600 - 20; m.fram(4); m.kor(30); KOLLA(m.s.uteblivna() == "kl. 12:00" && m.s.varning().find("uteblev kl. 12:00") != std::string::npos);
     m.stopp_ok = true; m.kor(1); m.s.kvittera(); KOLLA(m.s.uteblivna().empty());
-    Sim e; e.fast[0] = true; e.kor(200); KOLLA(e.s.lucka[0].larm == SITTER_FAST); e.kor(1800); e.klocka = 12 * 3600 - 20; e.epoch += 4 * 3600; e.kor(60);
-    KOLLA(e.s.uteblivna() == "kl. 12:00 för lucka 1"); e.kor(1800); e.klocka = 17 * 3600 - 20; e.epoch += 4 * 3600; e.kor(60); KOLLA(e.s.uteblivna() == "kl. 17:00 för lucka 1");
+    Sim e; e.fast[0] = true; e.kor(200); KOLLA(e.s.lucka[0].larm == SITTER_FAST); e.kor(1800); e.klocka = 12 * 3600 - 20; e.fram(4); e.kor(60);
+    KOLLA(e.s.uteblivna() == "kl. 12:00 för lucka 1"); e.kor(1800); e.klocka = 17 * 3600 - 20; e.fram(4); e.kor(60); KOLLA(e.s.uteblivna() == "kl. 17:00 för lucka 1");
     e.fast[0] = false; e.s.kvittera(); e.s.oppna(0, e.ms, e.ep()); e.kor(200); KOLLA(e.s.uteblivna().empty());
     Sim p; p.s.service = true; p.kor(7200); p.s.service = false; p.kor(60); KOLLA(p.s.uteblivna() == "kl. 07:00" && p.starter[0] == 0);
     Sim q; q.s.service = true; q.kor(600); q.s.service = false; q.kor(300); KOLLA(q.s.uteblivna().empty() && q.pos[0] > .999);  // togs igen
-    p.klocka = 12 * 3600 - 20; p.epoch += 3 * 3600; p.kor(200); KOLLA(p.s.uteblivna().empty());  // nästa gick bra
+    p.klocka = 12 * 3600 - 20; p.fram(3); p.kor(200); KOLLA(p.s.uteblivna().empty());  // nästa gick bra
     // Strömavbrott över kl. 12. Efter kl. 12 utan att ha missat något ska inget synas.
     Sim s; s.kor(1800); s.omstart(6 * 3600); KOLLA(s.s.uteblivna().empty()); s.kor(5); KOLLA(s.s.uteblivna() == "kl. 12:00");
     s.s.mata_nu(s.ms, s.ep()); s.kor(200); KOLLA(s.s.uteblivna().empty());
@@ -433,7 +441,7 @@ int main() {
     Sim n; n.klocka = 22 * 3600 - 10; n.kor(1800); n.omstart(9.5 * 3600); n.kor(5); KOLLA(n.s.uteblivna() == "kl. 07:00");  // över midnatt
     Sim f; f.kor(5); f.omstart(5); KOLLA(f.pos[0] < .001); f.kor(60); KOLLA(f.s.uteblivna().empty());  // klockan är 06:59
     Sim g; g.kor(12); g.omstart(3); g.kor(60); KOLLA(g.starter[0] == 0 && g.s.uteblivna().empty());  // aldrig utfodrat, okänt
-    Sim h; h.kor(1800); h.klocka = 12 * 3600 - 10; h.epoch += 4 * 3600; h.kor(12); KOLLA(!h.s.lucka[0].ut_oppna()); h.omstart(3); h.kor(60); KOLLA(h.s.uteblivna() == "kl. 12:00" && !h.s.larm());  // avbrott i förvarningen
+    Sim h; h.kor(1800); h.klocka = 12 * 3600 - 10; h.fram(4); h.kor(12); KOLLA(!h.s.lucka[0].ut_oppna()); h.omstart(3); h.kor(60); KOLLA(h.s.uteblivna() == "kl. 12:00" && !h.s.larm());  // avbrott i förvarningen
     Sim o; o.kor(1300); o.omstart(1800); o.kor(5); KOLLA(o.s.uteblivna().empty());  // strömavbrott med öppen lucka
     Sim u; u.kor(1800); u.temp = NAN; u.omstart(6 * 3600); u.kor(60); KOLLA(u.s.uteblivna().empty()); u.kor(150); KOLLA(u.s.uteblivna() == "kl. 12:00");  // väntar på temperaturen
     Sim v; v.kor(1800); v.s.schema_pa = false; v.omstart(6 * 3600); v.kor(60); KOLLA(v.s.uteblivna().empty());
@@ -449,6 +457,101 @@ int main() {
     Sim e; e.klocka = 10 * 3600; e.s.deltar[1] = false; e.s.fri_alla = true; e.kor(7200 + 136); KOLLA(std::fabs(e.s.oppet_h() - 1) < .01);  // en av två luckor
     e.s.fylld(e.ep()); KOLLA(e.s.oppet_h() == 0);
     int skriv = 0; Sparat a = e.flash; for (int i = 0; i < 24 * 60; i++) { e.kor(60); if (memcmp(&a, &e.flash, sizeof(a))) { skriv++; a = e.flash; } } KOLLA(skriv < 110);  // skona flashminnet
+  });
+  test("händelselogg: ordning, tid, överlever omstart, högst 50", [] {
+    Sim m; m.kor(1800); KOLLA(m.logg("Utfodring startad") && m.logg("Lucka 1 öppnades på 130 s") && m.logg("Lucka 2 stängdes på 130 s") && m.logg("Styrkortet startade: Strömmen slogs på"));
+    for (int i = 0; i < 49; i++) { auto a = m.s.logg(i), b = m.s.logg(i + 1); if (b.kod) KOLLA(a.tid >= b.tid && Styrning::loggtid(a) > 1700000000); }
+    m.orsak = O_WATCHDOG; m.omstart(60); m.kor(2); KOLLA(m.logg("Watchdog", 2) && m.logg("Lucka 1 öppnades på 130 s") && m.s.h.ovantade == 1 && m.s.h.omstarter == 2);
+    for (int i = 0; i < 80; i++) m.s.fylld(m.ep());
+    KOLLA(m.antal_logg("påfyllt") == 50);
+    Sim k; k.kor(1380); k.fri[0] = false; k.kor(1); KOLLA(k.logg("Lucka 1 klämning 1") && k.s.h.klamningar[0] == 1); k.fri[0] = true; k.kor(300);
+    k.stopp_ok = false; k.kor(1); KOLLA(k.logg("Larm: nödstopp", 1) && k.antal_logg("nödstopp") == 1); k.stopp_ok = true; k.kor(1); k.s.kvittera(); KOLLA(k.logg("Larm kvitterat", 1));
+    k.s.oppna(0, k.ms, k.ep()); k.s.service = true; k.kor(1); k.s.service = false; k.kor(1); KOLLA(k.logg("Påfyllningsläge på") && k.logg("Påfyllningsläge av", 1));
+    for (int i = 0; i < 256; i++) for (int l = 0; l < 3; l++) Styrning::loggtext({1, (uint8_t) i, (uint8_t) l, 65535});  // trasigt minne får inte krascha
+    Historik t; memset(&t, 0xff, sizeof(t)); Styrning x; x.ladda(Sparat{}, 0); x.ladda_historik(t, O_OKAND); KOLLA(x.h.omstarter == 1 && x.logg(0).kod == L_OMSTART);
+  });
+  test("klockan ställs sent: händelser från starten får rätt tid", [] {
+    Sim m; m.tid_ok = false; m.kor(600); KOLLA(m.s.klockstatus().find("Inte ställd") == 0 && Styrning::loggtid(m.s.logg(0)) == 0 && m.starter[0] == 0);
+    uint32_t start = m.epoch - 600; m.tid_ok = true; m.kor(1); KOLLA(m.logg("Klockan ställdes", 1)); bool ok = false;
+    for (int i = 0; i < 50; i++) if (m.s.logg(i).kod == L_OMSTART) ok = std::abs((int) (m.s.logg(i).tid - start)) <= 2;
+    KOLLA(ok);
+  });
+  test("klockan hoppar: mellanrum och ättid stämmer, ingen dubbel utfodring", [] {
+    Sim m; m.kor(400); KOLLA(m.s.lucka[0].fas == OPPEN); m.epoch += 3600; m.klocka += 3600; m.kor(600); KOLLA(m.s.lucka[0].fas == OPPEN);  // fram: stänger inte i förtid
+    KOLLA(m.logg("Klockan hoppade fram 60 min") && m.s.klockstatus().find("Hoppade fram 60 min") == 0); m.kor(800); KOLLA(m.pos[0] < .001 && m.starter[0] == 2);
+    Sim b; b.kor(1800); b.epoch -= 1800 + 60; b.klocka -= 1800 + 60; b.kor(1800); KOLLA(b.starter[0] == 2 && b.logg("hoppade bakåt 31 min") && b.logg("för nära den förra"));  // kl. 07 en gång till
+    Sim o; o.kor(400); o.epoch -= 7200; o.klocka -= 7200; o.kor(1100); KOLLA(o.pos[0] < .001);  // bakåt: ättiden blir inte längre
+    Sim f; f.kor(1800); f.fram(2); f.klocka += 7200; f.kor(600); f.epoch += 9000; f.klocka += 9000; f.kor(5); KOLLA(f.s.uteblivna() == "kl. 12:00");  // hoppade förbi kl. 12
+    Sim l; l.klocka = 6 * 3600 + 3540 - 600; l.kor(5); l.epoch += 660; l.klocka += 660; l.kor(10); KOLLA(l.s.lucka[0].ut_oppna());  // litet hopp över kl. 07 tas igen
+    Sim s; s.kor(60); s.epoch += 5; s.klocka += 5; s.kor(5); KOLLA(!s.logg("hoppade") && s.s.klockstatus() == "OK");  // vanlig justering
+    for (int k = -40; k <= 40; k++) { Sim x; x.kor(400); x.epoch += k * 700; x.klocka = std::fmod(x.klocka + k * 700 + 86400, 86400); x.kor(1400); KOLLA(x.pos[0] < .001 && !x.s.larm() && x.starter[0] <= 3); }
+  });
+  test("sommar- och vintertid", [] {
+    // epoch 1806195600 = 2027-03-28 01:00 UTC, då 02:00 blir 03:00
+    Sim m; m.epoch = 1806195600 - 1800; m.klocka = 1.5 * 3600; m.s.satt_tider(-5, "02:30, 12:00"); m.kor(1000); KOLLA(m.s.klockstatus() == "OK, vintertid");
+    m.kor(800); m.klocka += 3600; m.kor(20); KOLLA(m.logg("Sommartiden började") && m.s.klockstatus() == "OK, sommartid" && !m.logg("hoppade") && m.s.lucka[0].ut_oppna());  // 02:30 finns inte den natten, körs kl. 03
+    m.kor(1600); KOLLA(m.pos[0] < .001 && m.starter[0] == 2 && m.s.uteblivna().empty());
+    // epoch 1824944400 = 2027-10-31 01:00 UTC, då 03:00 blir 02:00
+    Sim v; v.epoch = 1824944400 - 3600; v.klocka = 2 * 3600; v.s.satt_tider(-5, "02:30, 12:00"); v.kor(3599); KOLLA(v.starter[0] == 2); v.klocka -= 3600; v.kor(3700);
+    KOLLA(v.logg("Vintertiden började") && v.starter[0] == 2 && v.logg("02:30 hoppades över") && v.s.uteblivna().empty() && v.s.klockstatus() == "OK, vintertid");  // 02:30 kommer två gånger, matar en
+    v.klocka = 12 * 3600 - 10; v.fram(9); v.kor(30); KOLLA(v.s.lucka[0].ut_oppna());
+  });
+  test("RTC: avkodning, tappad tid och skillnad mot Home Assistant", [] {
+    uint8_t r[7] = {0x56, 0x34, 0x12, 0x18, 5, 0x12, 0x26};  // 2026-12-18 12:34:56 UTC
+    KOLLA(rtc_tid(r) == 1797597296); r[0] |= 0x80; KOLLA(rtc_tid(r) == 0); uint8_t n[7] = {}; KOLLA(rtc_tid(n) == 0); uint8_t f[7]; memset(f, 0xff, 7); KOLLA(rtc_tid(f) == 0);
+    uint8_t skott[7] = {0, 0, 0, 0x29, 0, 0x02, 0x28}; KOLLA(rtc_tid(skott) == 1835395200);
+    Sim m; m.kor(5); KOLLA(m.s.rtcstatus() == "Inte jämförd än"); m.s.jamfor_rtc(1797597296, 1797597297); KOLLA(m.s.rtcstatus() == "OK");
+    m.s.jamfor_rtc(1797597296, 1797597376); m.s.jamfor_rtc(1797597296, 1797597296); KOLLA(m.s.rtcstatus() == "Gick 80 s fel, rättad" && m.logg("Klockkretsen gick 80 s fel"));
+    m.s.jamfor_rtc(0, 1797597296); m.s.jamfor_rtc(0, 1797597296); KOLLA(m.s.rtcstatus().find("batteriet") != std::string::npos && m.antal_logg("hade tappat tiden") == 1);
+    m.kor(130); KOLLA(m.s.varning().find("klockkretsen hade tappat tiden") == 0); m.s.kvittera(); KOLLA(m.s.varning().empty() && m.s.rtcstatus().find("batteriet") != std::string::npos);
+    // RTC tappar tiden under strömavbrott: inget händer förrän klockan är ställd, sedan meddelas det som uteblev.
+    Sim t; t.kor(1800); t.omstart(6 * 3600); t.tid_ok = false; t.kor(7200); KOLLA(t.starter[0] == 0 + 2 && t.s.varning().find("klockan är inte ställd") != std::string::npos);
+    t.tid_ok = true; t.kor(5); KOLLA(t.s.uteblivna() == "kl. 12:00"); t.klocka = 17 * 3600 - 5; t.kor(30); KOLLA(t.s.lucka[0].ut_oppna());
+  });
+  test("omstart under förvarning och runt ändlägena, varje halv sekund", [] {
+    for (double t = 10; t < 17; t += .5) { Sim m; m.kor(t); m.omstart(3); m.kor(120); int n = m.starter[0]; bool mitt = m.pos[0] > .001 && m.pos[0] < .999; KOLLA(!mitt || (m.s.lucka[0].larm == AVBRUTEN && !m.s.lucka[0].i_rorelse())); m.s.kvittera(); m.kor(60); KOLLA(m.starter[0] == n); }
+    for (double t = 142; t < 148; t += .5) { Sim m; m.kor(t); bool framme = m.pos[0] >= .999; m.omstart(3); m.kor(60); KOLLA(framme ? m.s.lucka[0].larm == INGET && m.s.lucka[0].fas == OPPEN : m.s.lucka[0].larm == AVBRUTEN); KOLLA(m.starter[0] == 1); m.kor(1500); KOLLA(!framme || m.pos[0] < .001); }
+    for (double t = 1340; t < 1500; t += .5) { Sim m; m.kor(t); double p = m.pos[0]; m.omstart(3); m.kor(60); bool mitt = p > .001 && p < .999; KOLLA(!mitt || (m.s.lucka[0].larm == AVBRUTEN && m.pos[0] == p)); if (p <= .001) KOLLA(!m.s.larm() && m.s.uteblivna().empty()); }
+  });
+  test("temperaturgivare med orimliga värden", [] {
+    Styrning s; uint32_t ms = 1000; for (int i = 0; i < 60; i++, ms += 60000) s.satt_temperatur(-8, ms);
+    for (float x : {-127.0f, 85.0f, 999.0f, -60.0f, 61.0f, NAN, INFINITY, -INFINITY}) s.satt_temperatur(x, ms += 60000);
+    KOLLA(std::fabs(s.medeltemperatur() + 8) < .01);
+    s.satt_temperatur(30, ms += 60000); s.satt_temperatur(-8, ms += 60000); s.satt_temperatur(30, ms += 60000); s.satt_temperatur(-8, ms += 60000); KOLLA(std::fabs(s.medeltemperatur() + 8) < .01);  // enstaka toppar
+    for (int i = 0; i < 3; i++) s.satt_temperatur(12, ms += 60000);
+    KOLLA(s.medeltemperatur() > -8);  // tre i rad är sant
+    Sim m; m.klocka = 8 * 3600; m.kor(600); for (int i = 0; i < 20; i++) { m.temp = NAN; m.s.satt_temperatur(i % 2 ? 85 : -127, m.ms); m.kor(60); } KOLLA(m.s.temp_fel(m.ms) && m.logg("Temperaturgivaren svarar inte") && m.s.vald_niva() == -5);
+    m.temp = -5; m.kor(120); KOLLA(m.logg("Temperaturgivaren svarar igen", 1));
+  });
+  test("två veckor utan nätverk: schemat går som vanligt", [] {
+    Sim m; m.s.ha_ansluten = false; m.kor(14 * 86400 - 3600 * 8); KOLLA(m.starter[0] == 14 * 4 * 2 && m.s.lucka[0].oppningar == 56 && !m.s.larm() && m.s.uteblivna().empty());
+    KOLLA(m.s.varning() == "Home Assistant är borta" && m.s.h.idag == 4 && m.s.h.uteblivna == 0); m.s.ha_ansluten = true; m.kor(5); KOLLA(m.logg("Home Assistant är tillbaka", 1) && m.s.varning().empty());
+  });
+  test("upprepade omstarter: ingen motor, inget tappat larm, räknas", [] {
+    Sim m; m.kor(60); m.orsak = O_WATCHDOG; for (int i = 0; i < 30; i++) { m.omstart(7); m.kor(1 + i % 4); } KOLLA(m.starter[0] == 1 && m.s.lucka[0].larm == AVBRUTEN && m.s.h.ovantade == 30 && m.s.h.omstarter == 31);
+    m.kor(130); KOLLA(m.s.varning() == "styrkortet startade om oväntat (watchdog, styrkortet hade hängt sig)"); m.s.kvittera(); KOLLA(m.s.varning().empty());
+    Sim o; o.kor(400); for (int i = 0; i < 30; i++) { o.omstart(20); o.kor(5); } KOLLA(!o.s.larm() && o.starter[0] <= 2); o.kor(1500); KOLLA(o.pos[0] < .001 && !o.s.larm());  // ättiden räcker över omstarterna
+    Sim s; s.klocka = 10 * 3600; for (int i = 0; i < 40; i++) { s.omstart(5); s.kor(2); } KOLLA(s.starter[0] == 0 && !s.s.larm());
+  });
+  test("körtider: median, gradvis trögare, plötsligt trögare", [] {
+    Installning c; Lucka l; l.in = {false, true, true}; uint32_t ms = 0; uint32_t ep = 1800000000;
+    auto kor = [&](float t) { l.in = {false, true, true}; l.ladda(SparadLucka{}, ms); l.manuell_oppna(ms, ep, c, true); for (int i = 0; i < 200 && !l.ut_oppna(); i++) l.tick(ms += 50, ep, c); l.in.stangd = false;
+      uint32_t s = ms; while (ms - s < t * 1000) l.tick(ms += 50, ep, c); l.in.oppen = true; l.tick(ms += 50, ep, c); ms += 1300000; ep += 1300; };
+    for (int i = 0; i < 10; i++) kor(100 + i % 3);
+    KOLLA(l.kor[0].antal == 10 && std::fabs(l.median(0) - 101) < .3 && l.kor[0].normal > 1000 && !l.trog(c));
+    kor(130); KOLLA(l.trog(c) && l.trog_text(c).find("senaste öppningen tog ovanligt lång tid") == 0 && std::fabs(l.median(0) - 101) < 1.1); kor(101); KOLLA(!l.trog(c));  // plötsligt, sedan bra
+    for (int i = 0; i < 16; i++) kor(102 + i);
+    KOLLA(l.trog(c)); printf("     %s\n", l.trog_text(c).c_str()); KOLLA(l.trog_text(c).find("% långsammare") != std::string::npos);  // gradvis
+    l.normal_oppna = 112; KOLLA(!l.trog(c));  // ny normaltid sparad efter service
+    Sim m; m.kor(1800); m.omstart(60); KOLLA(m.s.lucka[0].kor[0].antal == 1 && std::fabs(m.s.lucka[0].median(0) - 130) < .2);
+  });
+  test("utgångarna svarar inte: allt stoppas, larm, kvittering först när de svarar", [] {
+    Sim m; m.kor(60); m.s.utgangar_ok = false; m.kor(1); KOLLA(m.s.lucka[0].larm == UTGANGSFEL && !m.s.i_rorelse() && !m.s.kvittera() && m.logg("utgångarna svarar inte", 1));
+    m.s.utgangar_ok = true; m.kor(1); KOLLA(m.s.status(0) == "Utgångarna svarar igen, kvittera"); KOLLA(m.s.kvittera()); m.kor(600); KOLLA(m.starter[0] == 1);
+    m.s.utgangar_ok = false; m.stopp_ok = false; m.kor(1); KOLLA(m.s.lucka[0].larm == NODSTOPP);
+  });
+  test("livstecken räknar bara när styrlogiken går", [] {
+    Sim m; m.kor(300); KOLLA(m.s.livstecken == 5 || m.s.livstecken == 4); Styrning s; s.tick(600000, 1, 1); KOLLA(s.livstecken == 0);
   });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;
