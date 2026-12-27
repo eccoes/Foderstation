@@ -85,7 +85,7 @@ Färgerna betyder samma sak i alla bilder: **röd** = +12 V, **orange** = +12V_S
 
 ### Komplett elschema
 
-Hela kopplingen i en bild. Klicka på bilden för att förstora den, eller skriv ut [PDF:en i A3](docs/elschema-komplett.pdf). Märken med samma namn är ihopkopplade: alla `0 V` går till `PTFIX #1` och alla `+12 V` till `PTFIX #2`.
+Hela kopplingen i en bild. Klicka på bilden för att förstora den, eller skriv ut [PDF:en i A3](docs/elschema-komplett.pdf). Märken med samma namn är ihopkopplade: alla `0 V` går till `PTFIX #1` och alla `+12 V` till `PTFIX #2`. Avsnitt D i högerkanten har kabelarea, säkringar, byglar, plintplan och det som aldrig får kopplas, så att schemat räcker för att koppla in allt.
 
 [![Komplett elschema för foderautomaten](docs/images/elschema-komplett.svg)](docs/images/elschema-komplett.svg)
 
