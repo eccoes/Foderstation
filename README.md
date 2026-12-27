@@ -272,6 +272,8 @@ Motorn stannar alltså även om en kontakt i en relämodul har bränt fast.
 
 Nödstoppsreläet är en likadan relämodul som de två som styr ställdonen. Själva nödstoppsknappen bryter bara den lilla styrströmmen till reläerna. Motorströmmen går genom relämodulens kontakter, så knappen slits inte och bränns inte sönder.
 
+Modulen har två sorters plintar. `DC+` och `DC-` matar bara modulen själv och dess spolar, från plint 7. Kontakterna `COM`, `NO` och `NC` är **potentialfria**, alltså strömbrytare utan egen spänning. Motorströmmen kopplas in på `COM` från `F1` och `F2` och går ut på `NO` till relämodulerna. Ställdonens relämoduler får alltså sin motorström genom nödstoppsreläet, och sin egen matning till `DC+` från plint 7 och 8.
+
 | Kontakter | Kanal 1 (ställdon 1) | Kanal 2 (ställdon 2) | Area |
 | :--- | :--- | :--- | :--- |
 | `COM` | `F1` ut | `F2` ut | 2,5 mm² |
