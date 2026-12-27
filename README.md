@@ -151,7 +151,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 4 | Heschen M18 induktiv närhetssensor `LJ18A3-5-Z/BY`, 5 mm, PNP NO, 10–30 V DC | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall | [Länk](https://www.amazon.se/dp/B071JFK2L8) | 128,79 kr | 515,16 kr |
 | 2 | APIELE 2 st `ME-8111` vattentäta ändlägesbrytare, 1NC-1NO | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | [Länk](https://www.amazon.se/dp/B0FL26D46R) | 121,35 kr (förp.) | 121,35 kr |
 | 1 | Signaltorn, industriellt LED-signalljus, 3 nivåer, DC 12 V/24 V, fast och blinkande | Status och förvarning. Ska ha **gemensam plus**, kontrollera vid leverans. Högst 500 mA per lampa. Summern är separat | [Länk](https://www.amazon.se/dp/B0C7PHPVZZ) | 386,22 kr | 386,22 kr |
-| 34 | SQLJYU 60 st plintar `PCT-211` för DIN-skena, 0,08–4 mm² | Plint 1–16 (16 st), `PTFIX #1` = 0 V (10 st) och `PTFIX #2` = +12 V (8 st), se nedan. 26 st i reserv | [Länk](https://www.amazon.se/dp/B0DJ2T3LDX) | 278,19 kr (förp.) | 278,19 kr |
+| 32 | SQLJYU 60 st plintar `PCT-211` för DIN-skena, 0,08–4 mm² | Plint 3–16 (14 st), `PTFIX #1` = 0 V (10 st) och `PTFIX #2` = +12 V (8 st), se nedan. 28 st i reserv. 230 V går inte på plintarna | [Länk](https://www.amazon.se/dp/B0DJ2T3LDX) | 278,19 kr (förp.) | 278,19 kr |
 | 1 | Gebildet 22 mm rostfri momentan tryckknapp, 12–24 V LED, 1NO1NC, svart med grön LED | Påfyllningsläge och kvittering, på skåpets utsida | [Länk](https://www.amazon.se/dp/B0CKS9X3RK) | 109,99 kr | 109,99 kr |
 | 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Wi-Fi, automatens nätverk i första hand | [Länk](https://www.amazon.se/dp/B0H1QZFXJB) | 199,99 kr | 199,99 kr |
 | 1 | BOXEXPERT fördelningsskåp för utomhusbruk, IP65, med regntak, 600 × 400 × 200 mm, grått | Kapsling | [Länk](https://www.amazon.se/dp/B0DN1QXWMR) | 952,95 kr | 952,95 kr |
@@ -182,6 +182,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 1 | Aktiv summer 12 V DC (piezo med egen ton), högst 500 mA | Förvarning och larm, kopplas till `DO8`. Utanpå skåpet krävs IP65, inuti blir ljudet svagare | – | – | – |
 | 2 | Kopplingsdosa IP65 | En vid varje ställdon, för skarven och skyddsdioden | – | – | – |
 | 4 | WAGO-klämma, minst 3 poler, för 2,5 mm² | Två per dosa: kabel från skåpet, ställdonets ledare och dioden | – | – | – |
+| 3 | WAGO 221, 2 st 3-poliga (`L` och `N`) och 1 st 5-polig (`PE`), med DIN-hållare | 230 V i skåpet, se avsnitt 4 | – | – | – |
 | 4 | Flatsäkring (ATO): 1 st 2 A, 1 st 4 A, 2 st 7,5 A | 2 A: Waveshare `DC+`. 4 A: `PTFIX #2`. 7,5 A: `F1` (ställdon 1) och `F2` (ställdon 2) | – | finns hemma | – |
 | 8 | Isolerad kabelsko för flatstift 6,3 mm | Säkringsdosan | – | finns hemma | – |
 | | **Summa övrigt** | | | | **168,00 kr** |
@@ -203,15 +204,15 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 
 | Ledare | Väg |
 | :--- | :--- |
-| `L` (brun/svart) | Plint 1 → `L` på PSU 1 och PSU 2 |
-| `N` (blå) | Plint 2 → `N` på PSU 1 och PSU 2 |
-| `PE` (gul/grön) | Monteringsplåten i skåpet, samt `PE` på PSU 1 och PSU 2 |
+| `L` (brun/svart) | WAGO 3-polig → `L` på PSU 1 och PSU 2 |
+| `N` (blå) | WAGO 3-polig → `N` på PSU 1 och PSU 2 |
+| `PE` (gul/grön) | WAGO 5-polig → monteringsplåten och `PE` på PSU 1 och PSU 2 |
 
 Skåpet är av plast och ska inte jordas, men **monteringsplåten ska ha skyddsjord**. Använd en egen skruv med ringkabelsko och tandbricka, och mät att plåten och DIN-skenorna har kontakt med `PE`.
 
 Jordfelsbrytare och säkring för 230 V sitter utanför skåpet och ingår inte i det här projektet.
 
-Sätt ändplatta och mellanrum mellan 230 V-plintarna (1–2) och 12 V-plintarna (3–16).
+230 V kopplas i WAGO-klämmor (221-serien, 450 V och 32 A) i DIN-hållare, inte på plintarna. Sätt dem i en egen grupp med ett ändstopp och lite mellanrum till 12 V-plintarna, och märk gruppen 230 V. Plintnumreringen börjar därför på 3.
 
 ### 12 V DC
 
@@ -429,8 +430,7 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 
 | Plint | Signal | Anmärkning |
 | :---: | :--- | :--- |
-| **1** | 230 V AC `L` | Avskild med ändplatta |
-| **2** | 230 V AC `N` | Avskild med ändplatta |
+| – | 230 V AC `L`, `N` och `PE` | WAGO-klämmor i DIN-hållare, i egen grupp. Plint 1–2 finns inte |
 | **3** | `M1+` | Ställdon 1 röd (+) |
 | **4** | `M1-` | Ställdon 1 svart (−) |
 | **5** | `M2+` | Ställdon 2 röd (+) |
