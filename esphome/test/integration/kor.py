@@ -267,6 +267,18 @@ async def aterstall_funktion(k):
     return f'startade {t:.1f} s efter trycket'
 
 
+async def testlage(k):
+    k.api.switch_command(k.namn['Testläge'].key, True)
+    await k.vanta(lambda: k.lage.get('Driftläge') == 'Testläge', 3, 'testläget slås på')
+    for namn, bit in (('röd lampa', 4), ('gul lampa', 5), ('grön lampa', 6), ('summer', 7)):
+        k.tryck('Testa ' + namn)
+        await k.vanta(lambda: k.rela(bit), 2, f'{namn} slås på')
+        kolla(sum(k.rela(n) for n in range(8)) == 1, f'bara {namn}')
+        await k.vanta(lambda: not k.rela(bit), 7, f'{namn} slocknar')
+    k.api.switch_command(k.namn['Testläge'].key, False)
+    await k.vanta(lambda: k.lage.get('Driftläge') != 'Testläge', 3, 'testläget slås av')
+
+
 async def utgangskretsen_slutar_svara(k):
     await k.oppna_till(0.3)
     k.svarar = False
@@ -420,7 +432,7 @@ async def klockkretsen_utan_batteri(k):
 
 
 TESTER = {f.__name__: f for f in (
-    normal_utfodring, klamlist_vid_stangning, nodstopp_under_oppning, aterstall_funktion, utgangskretsen_slutar_svara,
+    normal_utfodring, klamlist_vid_stangning, nodstopp_under_oppning, aterstall_funktion, testlage, utgangskretsen_slutar_svara,
     utgangskretsen_borta_en_kort_stund, stoppsignalen_kommer_inte_fram, utgangskretsen_nollstalls,
     utgang_fastnar_i_kretsen, rela_har_brant_fast, startgivaren_fastnar, andra_givaren_fastnar_innan_start,
     slutgivaren_slar_till_for_tidigt, programmet_hanger_sig, klockkretsen_utan_batteri)}

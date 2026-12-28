@@ -1,4 +1,4 @@
-# Fyra sidor i Home Assistant: en översikt där inget kan startas av misstag, scheman, styrning och diagnostik.
+# Fem sidor i Home Assistant: en översikt där inget kan startas av misstag, scheman, styrning, diagnostik och test.
 # Schemasidan och händelseloggen behöver foderschema-card.js, se esphome/README.md.
 # Skapa en ny instrumentpanel, välj Redigera i YAML (Raw configuration editor) och klistra in allt.
 title: Foderautomat
@@ -508,3 +508,203 @@ views:
                 name: Lucka 2 öppning
               - entity: sensor.foderautomat_lucka_2_stangningstid_median
                 name: Lucka 2 stängning
+  - title: Test
+    path: test
+    icon: mdi:test-tube
+    type: sections
+    max_columns: 4
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Testläge
+            icon: mdi:test-tube
+          - type: markdown
+            content: >-
+              Slå på **Testläge** innan du provar. Då står schemat och fri tillgång still, och knappen på skåpet
+              lägger bara en rad i händelseloggen. Luckorna körs med samma skydd som vanligt: förvarning, klämlist,
+              ändlägen och nödstopp. Testläget stängs av sig självt efter två timmar och när kortet startar om.
+          - type: tile
+            entity: switch.foderautomat_testlage
+            name: Testläge
+            features:
+              - type: toggle
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_systemstatus
+            name: Systemstatus
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_driftlage
+            name: Driftläge
+            grid_options: {columns: 6}
+          - type: heading
+            heading: Signaltorn och summer
+            icon: mdi:traffic-light
+          - type: button
+            entity: button.foderautomat_testa_rod_lampa
+            name: Röd
+            icon: mdi:alarm-light
+            show_state: false
+            tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.foderautomat_testa_rod_lampa}}
+            grid_options: {columns: 4, rows: 2}
+          - type: button
+            entity: button.foderautomat_testa_gul_lampa
+            name: Gul
+            icon: mdi:alarm-light
+            show_state: false
+            tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.foderautomat_testa_gul_lampa}}
+            grid_options: {columns: 4, rows: 2}
+          - type: button
+            entity: button.foderautomat_testa_gron_lampa
+            name: Grön
+            icon: mdi:alarm-light
+            show_state: false
+            tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.foderautomat_testa_gron_lampa}}
+            grid_options: {columns: 4, rows: 2}
+          - type: button
+            entity: button.foderautomat_testa_alla_lampor
+            name: Alla
+            icon: mdi:traffic-light
+            show_state: false
+            tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.foderautomat_testa_alla_lampor}}
+            grid_options: {columns: 4, rows: 2}
+          - type: button
+            entity: button.foderautomat_testa_summer
+            name: Summer
+            icon: mdi:volume-high
+            show_state: false
+            tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.foderautomat_testa_summer}}
+            grid_options: {columns: 4, rows: 2}
+          - type: tile
+            entity: sensor.foderautomat_signaltorn
+            name: Programmet styr
+            grid_options: {columns: 12}
+          - type: markdown
+            content: Varje lampa lyser i 5 sekunder, summern piper i 1 sekund. Jämför med det som syns på signaltornet.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Lucka 1
+            icon: mdi:window-shutter
+          - type: tile
+            entity: cover.foderautomat_lucka_1
+            name: Lucka 1
+            features:
+              - type: cover-open-close
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_status
+            name: Status
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_1_motor
+            name: Ställdon
+            grid_options: {columns: 12}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_1_givare_oppen
+            name: Öppen (DI1)
+            grid_options: {columns: 4}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_1_givare_stangd
+            name: Stängd (DI2)
+            grid_options: {columns: 4}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_1_klamlist
+            name: Klämlist (DI5)
+            grid_options: {columns: 4}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Lucka 2
+            icon: mdi:window-shutter
+          - type: tile
+            entity: cover.foderautomat_lucka_2
+            name: Lucka 2
+            features:
+              - type: cover-open-close
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_status
+            name: Status
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_lucka_2_motor
+            name: Ställdon
+            grid_options: {columns: 12}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_2_givare_oppen
+            name: Öppen (DI3)
+            grid_options: {columns: 4}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_2_givare_stangd
+            name: Stängd (DI4)
+            grid_options: {columns: 4}
+          - type: tile
+            entity: binary_sensor.foderautomat_lucka_2_klamlist
+            name: Klämlist (DI6)
+            grid_options: {columns: 4}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Säkerhet och knapp
+            icon: mdi:shield-check
+          - type: tile
+            entity: binary_sensor.foderautomat_nodstopp
+            name: Nödstopp (DI7)
+            grid_options: {columns: 6}
+          - type: tile
+            entity: binary_sensor.foderautomat_knapp_pa_skapet
+            name: Knapp (DI8)
+            grid_options: {columns: 6}
+          - type: button
+            entity: button.foderautomat_stoppa_allt
+            name: Stoppa allt
+            icon: mdi:stop-circle
+            show_state: false
+            tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.foderautomat_stoppa_allt}}
+            grid_options: {columns: 6, rows: 2}
+          - type: button
+            entity: button.foderautomat_kvittera_larm
+            name: Kvittera larm
+            icon: mdi:check-circle
+            show_state: false
+            tap_action: {action: perform-action, perform_action: button.press, target: {entity_id: button.foderautomat_kvittera_larm}}
+            grid_options: {columns: 6, rows: 2}
+          - type: heading
+            heading: Temperatur och klocka
+            icon: mdi:thermometer
+          - type: tile
+            entity: sensor.foderautomat_utetemperatur
+            name: Ute
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_temperatur_i_skapet
+            name: Skåpet
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_klocka
+            name: Klocka
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.foderautomat_klockkrets
+            name: Klockkrets
+            grid_options: {columns: 12}
+          - type: heading
+            heading: Nätverk
+            icon: mdi:wifi
+          - type: tile
+            entity: sensor.foderautomat_natverk
+            name: Nätverk
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_wi_fi_signalstyrka
+            name: Wi-Fi-signal
+            grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Händelser
+            icon: mdi:history
+          - type: custom:foderlogg-card
+            antal: 15

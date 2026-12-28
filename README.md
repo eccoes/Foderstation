@@ -40,6 +40,10 @@ Bilderna visar utseendet. **Måtten finns i ritningen:**
 
 [![Diagnostiksidan i Home Assistant](docs/images/ha-diagnostik.png)](docs/images/ha-diagnostik.png)
 
+**Test:** testläge för byggtiden, med varje lampa, summern, luckorna och alla givare.
+
+[![Testsidan i Home Assistant](docs/images/ha-test.png)](docs/images/ha-test.png)
+
 Bilderna visar exempelvärden. Så lägger du in sidorna: [Egna sidor i Home Assistant](esphome/README.md#egna-sidor-i-home-assistant).
 
 ### Innehåll i mapparna
@@ -582,6 +586,10 @@ Kvittering startar aldrig en rörelse. Nästa rörelse kräver antingen att någ
 8. Kvittera larmet. Öppna lucka 1 från Home Assistant: gult blinkar och efter 5 sekunder ska `R1` på relämodul 1 slå till. Tryck in nödstoppet och kontrollera att både det och nödstoppsreläet släpper direkt. Gör likadant med lucka 2 och relämodul 2. Stängningen (`R2`) testas med motor i steg 13.
 9. Återställ nödstoppet och kvittera. Nödstoppsreläet drar, men inget relä på relämodulerna får slå till.
 10. Starta om styrkortet med luckorna stängda. Inget relä på relämodulerna får slå till. Stäng sedan av Wi-Fi i routern några minuter: schemat ska fortsätta, och automaten ska komma tillbaka i Home Assistant av sig själv när Wi-Fi är på igen. Har du en nätverkskabel som reserv ska den ta över under tiden.
+
+### Testsidan
+
+Sidan **Test** i Home Assistant visar alla givare live och provar varje lampa, summern och luckorna för sig. Använd den under bygget, se [Testläge](esphome/README.md#testläge).
 
 ### Prova fel utan motorström
 

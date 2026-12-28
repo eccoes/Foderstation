@@ -41,7 +41,8 @@ enum Kod : uint8_t {
   L_TOM = 0, L_OMSTART, L_UTFODRING, L_UTEBLEV, L_FOR_NARA, L_OPPNAD, L_STANGD, L_KLAMD, L_LARM, L_KVITTERAD, L_STOPPAD,
   L_HAND_OPPNA, L_HAND_STANG, L_PAFYLLNING, L_PAFYLLNING_AV, L_PAFYLLT, L_FRI, L_FRI_SLUT, L_KLOCKA_STALLD, L_KLOCKA_FRAM,
   L_KLOCKA_BAK, L_SOMMARTID, L_VINTERTID, L_RTC_SKILLNAD, L_RTC_TAPPAT, L_HA_BORTA, L_HA_TILLBAKA, L_TEMP_BORTA,
-  L_TEMP_TILLBAKA, L_TROG, L_ATERSTALL, L_SKAP_VARMT, L_SKAP_KALLT, L_SKAP_OK, L_SKAPGIVARE_BORTA, L_SKAPGIVARE_TILLBAKA
+  L_TEMP_TILLBAKA, L_TROG, L_ATERSTALL, L_SKAP_VARMT, L_SKAP_KALLT, L_SKAP_OK, L_SKAPGIVARE_BORTA, L_SKAPGIVARE_TILLBAKA,
+  L_TESTLAGE, L_TESTLAGE_AV, L_KNAPP_TEST, L_TEST_UTGANG
 };
 enum Orsak : uint8_t { O_OKAND = 0, O_STROM, O_PROGRAM, O_WATCHDOG, O_KRASCH, O_UNDERSPANNING, O_USB };
 struct Logg {
@@ -95,6 +96,7 @@ struct Installning {
   uint32_t fast_s = 12;            // har luckan inte lämnat sitt ändläge efter så lång tid sitter den fast
   uint32_t fastpaus_ms = 60000;    // väntan före det enda nya försöket
   uint32_t pafyllning_ms = 120000;    // så länge ska påfyllningsläget ha varit på för att räknas som påfyllt
+  uint32_t testlage_ms = 2 * 3600 * 1000UL;  // testläget stängs av sig självt efter så lång tid
   uint32_t service_efter_ms = 30000;  // så länge står luckorna still efter påfyllningsläget
   uint32_t tappad_ms = 60000;      // så länge får ett känt ändläge saknas innan givaren räknas som tappad
   uint32_t orimlig_ms = 1000;      // så länge ska en orimlig kombination bestå
@@ -887,6 +889,8 @@ class Styrning {
     if (ha_ansluten)
       ha_ms_ = ms;
     minut_ = minut;
+    if (testlage && ms - testlage_start_ >= c.testlage_ms)
+      satt_testlage(false);
     observera_(ms, epoch);
     livstecken = (ms - start_ms_) / 60000;
     rakna_oppet_(std::min<uint32_t>(ms - ms_, 1000), epoch);
@@ -903,7 +907,7 @@ class Styrning {
     if (steg > 65)
       steg = 1;
     senaste_minut_ = minut;
-    if (forsta || !schema_pa || fri_alla || !s || s->fri)
+    if (forsta || !schema_pa || testlage || fri_alla || !s || s->fri)
       return;
     int tid = -1;
     for (int i = steg - 1; i >= 0 && tid < 0; i--)
@@ -1061,6 +1065,29 @@ class Styrning {
     uteblev_[0] = uteblev_[1] = -1;
     return true;
   }
+  // Testläget: schemat och fri tillgång står still, och varje lampa och summern kan provas för sig.
+  // Luckorna går att köra för hand med samma skydd som vanligt. Stängs av efter två timmar och vid omstart.
+  void satt_testlage(bool pa) {
+    if (pa == testlage)
+      return;
+    testlage = pa;
+    test_utgang_ = -1;
+    testlage_start_ = ms_;
+    logga(pa ? L_TESTLAGE : L_TESTLAGE_AV);
+  }
+  // 0 röd, 1 gul, 2 grön, 3 summer, 4 alla lampor. Lyser i fem sekunder. Gör inget utanför testläget.
+  bool testa_utgang(int u) {
+    if (!testlage || u < 0 || u > 4)
+      return false;
+    test_utgang_ = u;
+    test_start_ = ms_;
+    logga(L_TEST_UTGANG, 0, u);
+    return true;
+  }
+  // Knappen på skåpet i testläget: bara en rad i loggen.
+  void knapp_test() { logga(L_KNAPP_TEST); }
+  bool testlage = false;
+
   void stoppa_allt(uint32_t ms, uint32_t epoch) {
     logga(L_STOPPAD);
     for (auto &l : lucka)
@@ -1097,6 +1124,7 @@ class Styrning {
       lagg_till(("styrkortet startade om oväntat (" + t + ")").c_str());
     }
     if (visa_rtc_) lagg_till("klockkretsen hade tappat tiden, kontrollera batteriet på kortet");
+    if (testlage) lagg_till("testläget är på, schemat står still");
     if (schema_pa && !fri_alla && !schema_finns_) lagg_till("inget giltigt schema finns");
     if (!uteblivna().empty()) lagg_till(("utfodringen uteblev " + uteblivna()).c_str());
     for (int i = 0; i < 2; i++)
@@ -1124,6 +1152,17 @@ class Styrning {
     if (!startad)
       return u;
     bool ror = i_rorelse() || lucka[0].vantar_pa_forsok() || lucka[1].vantar_pa_forsok();
+    if (testlage && !larm()) {
+      // Bara den lampa som provas lyser. Gult blinkar ändå när en lucka rör sig.
+      u.gul = ror ? BLINK : AV;
+      if (test_aktiv_(ms_)) {
+        if (test_utgang_ == 0 || test_utgang_ == 4) u.rod = FAST;
+        if (test_utgang_ == 1 || test_utgang_ == 4) u.gul = FAST;
+        if (test_utgang_ == 2 || test_utgang_ == 4) u.gron = FAST;
+      }
+      u.lage = "Testläge";
+      return u;
+    }
     if (larm()) {
       bool bara_givare = true;
       for (auto &l : lucka)
@@ -1157,7 +1196,7 @@ class Styrning {
       return "Startar";
     if (larm())
       return "Larm";
-    bool v = !varning().empty() || service || (!schema_pa && !fri_alla) || dags_att_fylla() || schemafel() != "OK";
+    bool v = !varning().empty() || service || testlage || (!schema_pa && !fri_alla) || dags_att_fylla() || schemafel() != "OK";
     for (int i = 0; i < 2; i++)
       v |= !lucka[i].in.list_fri || lucka[i].trog(c) || (lucka[i].halvoppen() && ms_ - hel_ms_[i] >= 60000);
     return v ? "Varning" : "OK";
@@ -1166,6 +1205,8 @@ class Styrning {
 
   // Larm: ett kort pip var tionde sekund i två minuter. Förvarning: ett pip, tyst på natten.
   bool summer(uint32_t ms) {
+    if (testlage && test_aktiv_(ms) && test_utgang_ == 3)
+      return ms - test_start_ < 1000;
     for (auto &l : lucka)
       if (l.larm != INGET && ms - l.larm_ms < 120000 && (ms - l.larm_ms) % 10000 < 300)
         return true;
@@ -1231,6 +1272,8 @@ class Styrning {
     return r + " (" + std::to_string(s->attid_min) + " min)";
   }
   std::string nasta(uint32_t ms, int minut) {
+    if (testlage)
+      return "Testläge, schemat står still";
     if (fri_alla)
       return "Fri tillgång";
     if (!schema_pa)
@@ -1302,6 +1345,13 @@ class Styrning {
       case L_SKAP_OK: return "Temperaturen i skåpet är normal igen";
       case L_SKAPGIVARE_BORTA: return "Givaren i skåpet svarar inte";
       case L_SKAPGIVARE_TILLBAKA: return "Givaren i skåpet svarar igen";
+      case L_TESTLAGE: return "Testläge på";
+      case L_TESTLAGE_AV: return "Testläge av";
+      case L_KNAPP_TEST: return "Knappen på skåpet trycktes";
+      case L_TEST_UTGANG: {
+        static const char *const U[] = {"röd lampa", "gul lampa", "grön lampa", "summer", "alla lampor"};
+        return std::string("Test: ") + U[x.v <= 4 ? x.v : 4];
+      }
       case L_ATERSTALL: return l + " återställs, ska vara " + (x.v ? "öppen" : "stängd");
       default: return "";
     }
@@ -1392,7 +1442,7 @@ class Styrning {
       // Hann aldrig öppnas, till exempel för att påfyllningsläget var på för länge.
       if (lucka[i].ta_missad() && deltar[i] && senaste_start_minut_ >= 0)
         uteblir_(i, senaste_start_minut_);
-      if (lucka[i].in.oppen || !schema_pa || !deltar[i])
+      if (lucka[i].in.oppen || !schema_pa || testlage || !deltar[i])
         uteblev_[i] = -1;
     }
     // Var automaten utan ström vid den senaste utfodringstiden? Vänta på klocka och temperatur först.
@@ -1552,6 +1602,9 @@ class Styrning {
     handelse = loggtext(x);
   }
 
+  int test_utgang_ = -1;
+  uint32_t test_start_ = 0, testlage_start_ = 0;
+  bool test_aktiv_(uint32_t ms) const { return test_utgang_ >= 0 && ms - test_start_ < 5000; }
   bool fri_galler_(const Schema *s) const { return fri_alla || (schema_pa && s && s->fri); }
 
   // Öppnar vid fri tillgång och stänger när den är slut, men aldrig under natten eller utan klocka.
@@ -1561,7 +1614,7 @@ class Styrning {
     if (!fri_alla && std::isnan(temp_) && ms - start_ms_ < 180000)
       return;
     fri_nu_ = fri_galler_(s);
-    if (paus())
+    if (paus() || testlage)  // luckorna står kvar som de står
       return;
     for (int i = 0; i < 2; i++) {
       Lucka &l = lucka[i];

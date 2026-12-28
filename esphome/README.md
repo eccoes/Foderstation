@@ -69,12 +69,13 @@ Tiden nollas när påfyllningsläget har varit på i minst två minuter och slå
 
 ### Egna sidor i Home Assistant
 
-[`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller fyra sidor:
+[`foderautomat_dashboard.yaml`](../homeassistant/foderautomat_dashboard.yaml) innehåller fem sidor:
 
 * **Översikt:** status för luckor, ställdon, givare, klämlister, nödstopp, temperatur, signaltorn och nätverk. Överst står det om allt fungerar eller vad som behöver ses över. Inget kan startas av misstag härifrån.
 * **Schema:** tider, ättid och fri tillgång.
 * **Styrning:** luckor, **Mata nu**, kvittering, **Återställ funktion**, påminnelse om påfyllning, summer och nattdämpning.
 * **Diagnostik:** händelselogg, klocka, omstarter, körtider och räknare.
+* **Test:** testläge för byggtiden och felsökning.
 
 ![Översikten med testvärden](../docs/images/ha-oversikt.png)
 
@@ -105,6 +106,18 @@ Filen innehåller både schemakortet och händelseloggen. När den uppdateras h�
 En utfodring som skulle ha startat under påfyllningen börjar efteråt, om det inte har gått för lång tid (ungefär 45 minuter). Är läget på i 30 minuter kommer en notis.
 
 > Påfyllningsläget är bara mjukvara. Tryck in nödstoppet innan du sticker in händer eller armar vid luckan.
+
+## Testläge
+
+Sidan **Test** i Home Assistant är till för byggtiden och felsökning. Slå på **Testläge** först. Då:
+
+* står schemat och fri tillgång still, och luckorna står kvar som de står,
+* kan varje lampa i signaltornet och summern provas för sig. En lampa lyser i 5 sekunder, summern piper i 1 sekund,
+* lägger ett kort tryck på knappen på skåpet bara en rad i händelseloggen, i stället för att slå på påfyllningsläget,
+* visas alla givare, klämlister, nödstoppet och knappen live,
+* körs luckorna för hand med samma skydd som vanligt: förvarning, klämlist, ändlägen, maxtid och nödstopp.
+
+Testläget ger gul lampa och **Varning** i systemstatus, och stängs av sig självt efter två timmar och när kortet startar om. Utan givare och ställdon går det att prova reläerna: luckan stannar efter 12 sekunder, eftersom startlägets givare aldrig släpper, och det blir larm.
 
 ## Återställ efter larm
 

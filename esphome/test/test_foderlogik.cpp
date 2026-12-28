@@ -613,6 +613,22 @@ int main() {
     r.kor(6 * 3600); KOLLA(std::string(r.s.temperaturkalla(r.ms)) == "Givaren i skåpet" && r.s.vald_niva() == 5); r.skap = NAN; r.kor(1000); KOLLA(std::string(r.s.temperaturkalla(r.ms)) == "Reservtemperatur");
     for (float x : {-127.0f, 85.0f, 200.0f, NAN}) { Styrning s; s.satt_skapstemperatur(x, 1000); KOLLA(s.skap_fel(1000)); }
   });
+  test("testläge: schemat står still, lampor och summer provas, luckor körs för hand", [] {
+    Sim m; m.klocka = 6 * 3600 + 3500; m.kor(5); m.s.satt_testlage(true); m.kor(400); KOLLA(m.starter[0] == 0 && m.s.uteblivna().empty() && m.s.nasta(m.ms, 420) == "Testläge, schemat står still");
+    KOLLA(std::string(m.s.systemstatus()) == "Varning" && m.s.varning() == "testläget är på, schemat står still" && std::string(m.s.ljus().lage) == "Testläge");
+    auto l = m.s.ljus(); KOLLA(l.rod == Styrning::AV && l.gul == Styrning::AV && l.gron == Styrning::AV);
+    KOLLA(m.s.testa_utgang(0)); l = m.s.ljus(); KOLLA(l.rod == Styrning::FAST && l.gul == Styrning::AV && l.gron == Styrning::AV && m.logg("Test: röd lampa", 1)); m.kor(6); KOLLA(m.s.ljus().rod == Styrning::AV);
+    m.s.testa_utgang(4); l = m.s.ljus(); KOLLA(l.rod == Styrning::FAST && l.gul == Styrning::FAST && l.gron == Styrning::FAST);
+    m.s.testa_utgang(3); KOLLA(m.s.summer(m.ms)); m.kor(1.5); KOLLA(!m.s.summer(m.ms));
+    m.s.knapp_test(); KOLLA(m.logg("Knappen på skåpet trycktes", 1));
+    m.s.oppna(0, m.ms, m.ep()); m.kor(3); KOLLA(m.s.ljus().gul == Styrning::BLINK); m.kor(150); KOLLA(m.pos[0] > .999 && m.starter[1] == 0);  // för hand, med förvarning
+    m.fri[0] = false; m.s.stang(0, m.ms, m.ep()); m.kor(30); KOLLA(m.pos[0] > .999); m.fri[0] = true;  // klämskyddet gäller
+    m.stopp_ok = false; m.kor(1); KOLLA(m.s.larm() && m.s.ljus().rod == Styrning::FAST); m.stopp_ok = true;  // larm syns även i testläget
+    m.kor(2 * 3600); KOLLA(!m.s.testlage && m.logg("Testläge av"));  // stängs av sig självt
+    Styrning s; KOLLA(!s.testa_utgang(0));  // inget utanför testläget
+    Sim f; f.klocka = 10 * 3600; f.s.fri_alla = true; f.kor(200); KOLLA(f.pos[0] > .999); f.s.satt_testlage(true); f.kor(300); KOLLA(f.pos[0] > .999 && f.starter[0] == 1);  // står kvar
+    Sim o; o.kor(60); o.s.satt_testlage(true); o.omstart(10); KOLLA(!o.s.testlage);
+  });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;
     auto slump = [&](unsigned n) { x = x * 1103515245u + 12345u; return (x >> 16) % n; };

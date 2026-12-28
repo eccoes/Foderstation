@@ -17,6 +17,7 @@ packages:
   natverk: !include paket/natverk.yaml
   rgb: !include paket/rgb.yaml
   diagnostik: !include paket/diagnostik.yaml
+  testlage: !include paket/testlage.yaml
   utgangskontroll: !include paket/utgangskontroll.yaml
   # Ett schema per femte grad. Tiderna här är bara startvärden, de ändras i Home Assistant.
   schema_m25: !include {file: paket/schema.yaml, vars: {id: m25, namn: "minus 25", grader: "-25", tider: ""}}
@@ -169,7 +170,7 @@ binary_sensor:
     name: "Dags att fylla på"
     icon: mdi:barley-off
     lambda: return foder::styrning().dags_att_fylla();
-  # Knapp på skåpet. Kort tryck: påfyllningsläge av/på. Håll in 3 sekunder: kvittera larm.
+  # Knapp på skåpet. Kort tryck: påfyllningsläge av/på, i testläget bara en rad i loggen. Håll in 3 sekunder: kvittera larm.
   - platform: gpio
     id: knapp
     internal: true
@@ -181,7 +182,13 @@ binary_sensor:
           - lambda: foder::styrning().kvittera();
       - timing: [ON for at most 1s, OFF for at least 100ms]
         then:
-          - switch.toggle: service
+          - if:
+              condition:
+                lambda: return foder::styrning().testlage;
+              then:
+                - lambda: foder::styrning().knapp_test();
+              else:
+                - switch.toggle: service
   # ON = drift OK. OFF = nödstopp eller kabelbrott. Utan fördröjning vid OFF.
   - platform: gpio
     id: nodstopp_ok
@@ -605,4 +612,4 @@ interval:
           satt(id(lampa_rod), s.lyser(l.rod, ms));
           satt(id(lampa_gul), s.lyser(l.gul, ms));
           satt(id(lampa_gron), s.lyser(l.gron, ms));
-          satt(id(summer), s.summer(ms) && id(summer_pa).state);
+          satt(id(summer), s.summer(ms) && (id(summer_pa).state || s.testlage));

@@ -1,0 +1,40 @@
+# Testläge för byggtiden och felsökning. Visas på sidan Test i Home Assistant.
+# Schemat och fri tillgång står still. Luckorna körs för hand med samma skydd som vanligt.
+# Stängs av sig självt efter två timmar och när kortet startar om.
+switch:
+  - platform: template
+    id: testlage
+    name: "Testläge"
+    icon: mdi:test-tube
+    lambda: return foder::styrning().testlage;
+    turn_on_action:
+      - lambda: foder::styrning().satt_testlage(true);
+    turn_off_action:
+      - lambda: foder::styrning().satt_testlage(false);
+
+button:
+  - platform: template
+    name: "Testa röd lampa"
+    icon: mdi:alarm-light
+    on_press:
+      - lambda: foder::styrning().testa_utgang(0);
+  - platform: template
+    name: "Testa gul lampa"
+    icon: mdi:alarm-light
+    on_press:
+      - lambda: foder::styrning().testa_utgang(1);
+  - platform: template
+    name: "Testa grön lampa"
+    icon: mdi:alarm-light
+    on_press:
+      - lambda: foder::styrning().testa_utgang(2);
+  - platform: template
+    name: "Testa summer"
+    icon: mdi:volume-high
+    on_press:
+      - lambda: foder::styrning().testa_utgang(3);
+  - platform: template
+    name: "Testa alla lampor"
+    icon: mdi:traffic-light
+    on_press:
+      - lambda: foder::styrning().testa_utgang(4);
