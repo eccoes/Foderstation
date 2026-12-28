@@ -126,3 +126,7 @@ async def test_notiser(hass, freezer):
     await ny('startade om oväntat')
     await r.satt(VARNING, 'klockkretsen hade tappat tiden, kontrollera batteriet på kortet')
     await ny('Kontrollera batteriet')
+    await r.satt(VARNING, 'skåpet är varmt, 31 °C')
+    await ny('varmt i skåpet')
+    await r.satt(VARNING, 'skåpet är kallt, -22 °C')
+    await ny('kallt i skåpet')

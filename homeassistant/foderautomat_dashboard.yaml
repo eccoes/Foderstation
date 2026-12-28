@@ -168,11 +168,17 @@ views:
                 name: Ute
               - entity: sensor.foderautomat_medeltemperatur_3_timmar
                 name: Medel 3 timmar
+              - entity: sensor.foderautomat_temperatur_i_skapet
+                name: Skåpet
       - type: grid
         cards:
           - type: heading
             heading: Skåp och nätverk
             icon: mdi:server-network
+          - type: tile
+            entity: sensor.foderautomat_temperatur_i_skapet
+            name: Temperatur i skåpet
+            grid_options: {columns: 12}
           - type: tile
             entity: sensor.foderautomat_systemstatus
             name: Systemstatus
@@ -226,6 +232,8 @@ views:
                 name: Gäller nu
               - entity: sensor.foderautomat_medeltemperatur_3_timmar
                 name: Medeltemperatur 3 timmar
+              - entity: sensor.foderautomat_temperatur_for_schemat
+                name: Temperatur från
               - entity: number.foderautomat_reservtemperatur
                 name: Reservtemperatur
               - entity: time.foderautomat_natt_fran
@@ -257,6 +265,8 @@ views:
             name: Ute nu
           - entity: sensor.foderautomat_medeltemperatur_3_timmar
             name: Medel 3 timmar
+          - entity: sensor.foderautomat_temperatur_i_skapet
+            name: Skåpet
           - entity: sensor.foderautomat_varningstext
             name: Varning
           - entity: sensor.foderautomat_natverk
@@ -381,6 +391,31 @@ views:
             entity: sensor.foderautomat_ovantade_omstarter
             name: Oväntade
             grid_options: {columns: 6}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperatur
+            icon: mdi:thermometer
+          - type: tile
+            entity: sensor.foderautomat_temperatur_i_skapet
+            name: Skåpet
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_utetemperatur
+            name: Ute
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.foderautomat_temperatur_for_schemat
+            name: Schemat använder
+            grid_options: {columns: 12}
+          - type: history-graph
+            hours_to_show: 48
+            grid_options: {columns: 12}
+            entities:
+              - entity: sensor.foderautomat_temperatur_i_skapet
+                name: Skåpet
+              - entity: sensor.foderautomat_utetemperatur
+                name: Ute
       - type: grid
         cards:
           - type: heading

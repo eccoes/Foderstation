@@ -50,6 +50,11 @@ sensor:
   - id: !extend utetemperatur
     platform: template
     lambda: return -5.0f;
+    index: !remove
+  - id: !extend skapstemperatur
+    platform: template
+    lambda: return 8.0f;
+    index: !remove
 
 binary_sensor:
   - {id: !extend oppen_1, pin: {pca9554: ingangar, number: 0, mode: {pullup: !remove }}}

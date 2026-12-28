@@ -176,7 +176,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | Behov | Produkt | Roll | Länk | Pris | Summa |
 | :---: | :--- | :--- | :--- | ---: | ---: |
 | 3 | TVS-diod `1.5KE18CA` (DO-201, 18 V, 1,5 kW, dubbelriktad) | Skyddsdioder: en per ställdon och en för nödstoppet | [Länk](https://www.electrokit.com/en/1.5ke18ca-do-201-18v-1500w-spanningsskydd) | 6,00 kr | 18,00 kr |
-| 1 | `DS18B20` i vattentätt hölje, 3-trådig | Utetemperatur, styr vilket schema som används | [Länk](https://www.amazon.se/temperatursensorer-vattent%C3%A4t-kompatibel-Raspberry-mikrokontroller/dp/B0GCK17F5T) | 100,00 kr | 100,00 kr |
+| 2 | `DS18B20` i vattentätt hölje, 3-trådig, −55 till +125 °C | En ute, styr vilket schema som används. En i skåpet, övervakar skåpet och är reserv för den ute | [Länk](https://www.amazon.se/temperatursensorer-vattent%C3%A4t-kompatibel-Raspberry-mikrokontroller/dp/B0GCK17F5T) | 100,00 kr | 100,00 kr |
 | 1 | Batteri `ML1220` (3 V, laddningsbart) | Håller styrkortets klocka igång vid strömavbrott. Inte `CR1220` | [Länk](https://www.electrokit.com/en/battery-ml1220-3v-17mah-rechargeable) | 49,00 kr | 49,00 kr |
 | 1 | Motstånd 4,7 kΩ | Mellan data och 3V3 på `DS18B20` | [Länk](https://www.electrokit.com/motstand-metallfilm-0.6w-14.7kohm-4k7) | 1,00 kr | 1,00 kr |
 | 1 | Aktiv summer 12 V DC (piezo med egen ton), högst 500 mA | Förvarning och larm, kopplas till `DO8`. Utanpå skåpet krävs IP65, inuti blir ljudet svagare | – | – | – |
@@ -405,7 +405,7 @@ Knappen: ena polen → `PTFIX #2`, den andra → plint 16.
 | I2C | `SCL` 41, `SDA` 42 | `TCA9554` på `0x20`, RTC `PCF85063` på `0x51` |
 | CAN | `TX` 2, `RX` 3 | Reserv |
 | RS485 | `TX` 17, `RX` 18, `RTS` 21 | Reserv |
-| Temperaturgivare `DS18B20` | 1 (`IO1`) | 1-Wire |
+| Temperaturgivare, 2 st `DS18B20` | 1 (`IO1`) | 1-Wire, båda på samma ledning |
 | RGB-lysdiod | 38 | WS2812, visar nätverk och larm inne i skåpet |
 | Kortets egen summer | 46 | Används inte, den separata summern på `DO8` används |
 | BOOT-knapp | 0 | – |
@@ -413,7 +413,14 @@ Knappen: ena polen → `PTFIX #2`, den andra → plint 16.
 
 ### Temperaturgivare
 
-`DS18B20` klarar lång kabel och passar därför utomhus.
+`DS18B20` klarar lång kabel och passar därför utomhus. Det sitter två givare, kopplade parallellt på samma tre ledare och samma 4,7 kΩ-motstånd:
+
+| Givare | Placering | Används till |
+| :--- | :--- | :--- |
+| Ute | I skugga och skyddad från regn, en bit från skåpet, gärna under bordets kant på norrsidan | Väljer schema efter temperaturen |
+| I skåpet | Mitt i skåpet, inte direkt på ett nätaggregat | Varning över 30 °C och under −20 °C. Reserv när givaren ute är borta |
+
+**Vilken är vilken?** ESPHome ordnar givarna efter deras unika nummer. Håll givaren som ska sitta ute i handen en minut efter första starten. Stiger **Temperatur i skåpet** i stället för **Utetemperatur**: byt `givare_ute` och `givare_skap` överst i `foderautomat.yaml`, så att den ena blir `"0"` och den andra `"1"`.
 
 | Givare | Kortet |
 | :--- | :--- |
@@ -491,7 +498,8 @@ De här fungerar även om styrkortet har hängt sig.
 | Påfyllningsläge | Alla rörelser stoppas. Luckorna väntar 30 sekunder efter att läget har slagits av |
 | Uppdatering och omstart | Motorerna stängs av innan kortet uppdateras eller startar om |
 | Utan nätverk | Schemat fortsätter. Kortet startar inte om för att nätverket eller Home Assistant saknas |
-| Trasig temperaturgivare | Vid bortfall används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används reservtemperaturen |
+| Trasig temperaturgivare | Vid bortfall används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används temperaturen i skåpet, och saknas även den reservtemperaturen |
+| Skåpets temperatur | Varning över 30 °C och under −20 °C. Automaten ska stå avstängd på sommaren |
 | Dubbel utfodring | Minst 2 timmar mellan två utfodringar, även om klockan ställs tillbaka |
 | Klockan hoppar | Ättid och mellanrum räknas om, så att en lucka varken stängs för tidigt eller står öppen för länge |
 | Utgångarna | Styrkortet läser tillbaka utgångskretsen två gånger i sekunden. Har den fel läge skrivs rätt läge dit. Hjälper inte det blir det larm efter ungefär 2 sekunder |

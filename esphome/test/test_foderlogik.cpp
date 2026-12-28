@@ -72,15 +72,16 @@ struct Sim {
     }
   }
   void KOLLA_TYST(bool b) { if (!b) { fel++; printf("  FEL: otillåten utgång\n"); } }
-  void kor(double sek) { for (int i = 0; i < sek * 20; i++) { steg(); if (i % 1200 == 0 && !std::isnan(temp)) s.satt_temperatur(temp, ms); } }
+  void kor(double sek) { for (int i = 0; i < sek * 20; i++) { steg(); if (i % 1200 == 0) { if (!std::isnan(temp)) s.satt_temperatur(temp, ms); s.satt_skapstemperatur(skap, ms); } } }
   float temp = -5;
-  void fram(int h) { epoch += h * 3600; ms += h * 3600000u; s.satt_temperatur(temp, ms); }  // tiden går utan att något simuleras
+  float skap = 5;
+  void fram(int h) { epoch += h * 3600; ms += h * 3600000u; s.satt_temperatur(temp, ms); s.satt_skapstemperatur(skap, ms); }  // tiden går utan att något simuleras
   void omstart(double avbrott) {
     for (bool &v : var_pa) v = false;
     senast_hall[0] = senast_hall[1] = 0;  // omstarten tar minst fem sekunder
     epoch += avbrott; klocka = std::fmod(klocka + avbrott, 86400);
-    Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; ny.fri_alla = s.fri_alla; ny.reservtemperatur = s.reservtemperatur; s = ny;
-    ms = 3000; s.satt_temperatur(temp, ms); las(); s.ladda(flash, ms); s.ladda_historik(hist, orsak);
+    Styrning ny; ny.schema_pa = s.schema_pa; ny.ha_ansluten = s.ha_ansluten; ny.scheman = s.scheman; ny.fri_alla = s.fri_alla; ny.reservtemperatur = s.reservtemperatur; ny.skap_max = s.skap_max; s = ny;
+    ms = 3000; s.satt_temperatur(temp, ms); s.satt_skapstemperatur(skap, ms); las(); s.ladda(flash, ms); s.ladda_historik(hist, orsak);
   }
   // Finns texten i händelseloggen? nr = hur många av de senaste som söks.
   bool logg(const char *t, int nr = Historik::N) { for (int i = 0; i < nr; i++) if (Styrning::loggtext(s.logg(i)).find(t) != std::string::npos) return true; return false; }
@@ -600,6 +601,17 @@ int main() {
     // Klämskyddet gäller, och ett strömavbrott direkt efter trycket startar inget av sig självt.
     Sim k; k.kor(60); k.s.stoppa_allt(k.ms, k.ep()); k.kor(1800); k.fri[0] = false; tryck(k); k.kor(30); KOLLA(!k.s.lucka[0].ut_stang()); k.fri[0] = true; k.kor(120); KOLLA(k.pos[0] < .001);
     Sim e; e.kor(60); e.s.stoppa_allt(e.ms, e.ep()); e.kor(5); tryck(e); e.kor(2); e.omstart(10); e.kor(60); KOLLA(!e.s.i_rorelse() && e.s.lucka[0].larm == AVBRUTEN);
+  });
+  test("givaren i skåpet: varning, logg och reserv för utetemperaturen", [] {
+    Sim m; m.kor(200); KOLLA(m.s.varning().empty() && std::string(m.s.systemstatus()) == "OK" && std::string(m.s.temperaturkalla(m.ms)) == "Givaren ute");
+    m.skap = 31; m.kor(5); KOLLA(m.s.varning() == "skåpet är varmt, 31 °C" && std::string(m.s.systemstatus()) == "Varning" && m.logg("Skåpet är varmt, 31 °C", 1));
+    m.skap = 29.5; m.kor(5); KOLLA(!m.s.varning().empty()); m.skap = 27.5; m.kor(5); KOLLA(m.s.varning().empty() && m.logg("normal igen", 1));  // två graders marginal
+    m.skap = -21; m.kor(5); KOLLA(m.s.varning() == "skåpet är kallt, -21 °C" && m.logg("Skåpet är kallt, −21 °C", 1)); m.skap = 5; m.kor(5);
+    m.skap = NAN; m.kor(16 * 60); KOLLA(m.s.varning() == "givaren i skåpet svarar inte" && m.logg("Givaren i skåpet svarar inte")); m.skap = 4; m.kor(70); KOLLA(m.s.varning().empty());
+    // Givaren ute borta: först medeltemperaturen, efter sex timmar skåpet, och utan skåp reservtemperaturen.
+    Sim r; r.s.reservtemperatur = 10; r.s.satt_tider(5, "10:00"); r.kor(60); r.temp = NAN; r.skap = 3; r.kor(3600); KOLLA(std::string(r.s.temperaturkalla(r.ms)) == "Senaste medeltemperatur ute" && r.s.vald_niva() == -5);
+    r.kor(6 * 3600); KOLLA(std::string(r.s.temperaturkalla(r.ms)) == "Givaren i skåpet" && r.s.vald_niva() == 5); r.skap = NAN; r.kor(1000); KOLLA(std::string(r.s.temperaturkalla(r.ms)) == "Reservtemperatur");
+    for (float x : {-127.0f, 85.0f, 200.0f, NAN}) { Styrning s; s.satt_skapstemperatur(x, 1000); KOLLA(s.skap_fel(1000)); }
   });
   test("120 000 slumpade händelser: aldrig båda reläna, alltid vändpaus", [] {
     unsigned x = 12345;

@@ -36,7 +36,7 @@ Det ifyllda schema som ligger närmast medeltemperaturen de senaste 3 timmarna a
 * Klockslaget är när luckan **börjar** öppnas.
 * Det krävs minst 2 timmar mellan två utfodringar, även när temperaturen byter schema mitt på dagen. Kortare avstånd i ett schema visas som fel i **Schemakontroll**, och schemat används inte.
 * Schemana sparas i kortet och fungerar utan Home Assistant, så länge klockan är ställd.
-* Vid bortfall av temperaturgivaren används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används **Reservtemperatur**. Startar kortet om medan givaren är borta används reservtemperaturen direkt.
+* Vid bortfall av temperaturgivaren används senast beräknade tre timmars medeltemperatur i upp till sex timmar. Därefter används temperaturen i skåpet, och saknas även den **Reservtemperatur**. Skåpet är oftast några grader varmare än ute. Startar kortet om medan givaren ute är borta används skåpet eller reservtemperaturen direkt. **Temperatur för schemat** på sidan Schema visar vilken som gäller.
 
 ### Fri tillgång
 
@@ -155,7 +155,7 @@ Ett larm avbryter utfodringen på den lucka det gäller, och luckan får inga ny
 | Fri tillgång, lucka öppen | Fast (släckt på natten) | – | – | – |
 | Lucka i rörelse, eller väntar på nytt försök | – | Blinkar | – | Ett pip före start, tyst på natten |
 | Påfyllningsläge, manuellt läge, schemat avstängt eller halvöppen lucka | – | Fast | – | – |
-| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur svarar inte, en luckgivare har tappat signalen, klockan är inte ställd, inget giltigt schema finns, en utfodring uteblev, fri tillgång är pausad, kortet startade om oväntat eller klockkretsen hade tappat tiden | Fast (blinkar vid utfodring) | Blinkar | – | – |
+| Varning: Home Assistant borta i 5 minuter, givaren för utetemperatur eller givaren i skåpet svarar inte, skåpet är varmare än 30 °C eller kallare än −20 °C, en luckgivare har tappat signalen, klockan är inte ställd, inget giltigt schema finns, en utfodring uteblev, fri tillgång är pausad, kortet startade om oväntat eller klockkretsen hade tappat tiden | Fast (blinkar vid utfodring) | Blinkar | – | – |
 | Larm: nödstopp, klämning, fastfrusen lucka, för lång körtid | – | – | Fast | Kort pip var 10:e sekund i 2 minuter |
 | Givarfel: båda på samtidigt, tappad signal eller fel ordning | – | – | Blinkar | Som ovan |
 

@@ -41,7 +41,7 @@ enum Kod : uint8_t {
   L_TOM = 0, L_OMSTART, L_UTFODRING, L_UTEBLEV, L_FOR_NARA, L_OPPNAD, L_STANGD, L_KLAMD, L_LARM, L_KVITTERAD, L_STOPPAD,
   L_HAND_OPPNA, L_HAND_STANG, L_PAFYLLNING, L_PAFYLLNING_AV, L_PAFYLLT, L_FRI, L_FRI_SLUT, L_KLOCKA_STALLD, L_KLOCKA_FRAM,
   L_KLOCKA_BAK, L_SOMMARTID, L_VINTERTID, L_RTC_SKILLNAD, L_RTC_TAPPAT, L_HA_BORTA, L_HA_TILLBAKA, L_TEMP_BORTA,
-  L_TEMP_TILLBAKA, L_TROG, L_ATERSTALL
+  L_TEMP_TILLBAKA, L_TROG, L_ATERSTALL, L_SKAP_VARMT, L_SKAP_KALLT, L_SKAP_OK, L_SKAPGIVARE_BORTA, L_SKAPGIVARE_TILLBAKA
 };
 enum Orsak : uint8_t { O_OKAND = 0, O_STROM, O_PROGRAM, O_WATCHDOG, O_KRASCH, O_UNDERSPANNING, O_USB };
 struct Logg {
@@ -702,6 +702,7 @@ class Styrning {
   bool startad = false;
   Historik h = {};
   float reservtemperatur = 0;
+  float skap_max = 30, skap_min = -20;  // varning utanför detta, med två graders marginal innan den försvinner
   std::map<int, Schema> scheman;
 
   void satt_tider(int niva, const std::string &text) {
@@ -744,10 +745,28 @@ class Styrning {
       summa += prov_[i];
     return summa / temp_antal_;
   }
+  // Givaren inne i skåpet. Övervakar skåpet och är reserv när givaren ute är borta.
+  void satt_skapstemperatur(float t, uint32_t ms) {
+    if (std::isnan(t) || t < -55 || t > 125 || t == 85.0f)
+      return;
+    skap_ = t;
+    skap_ms_ = ms;
+  }
+  bool skap_fel(uint32_t ms) const { return std::isnan(skap_) || ms - skap_ms_ > 15 * 60 * 1000UL; }
+  float skapstemperatur(uint32_t ms) const { return skap_fel(ms) ? NAN : skap_; }
   bool temp_fel(uint32_t ms) const { return std::isnan(temp_) || ms - temp_ms_ > 15 * 60 * 1000UL; }
-  // Vid bortfall gäller senast beräknade tretimmarsmedel i sex timmar, därefter reservtemperaturen.
+  // Vid bortfall gäller senast beräknade tretimmarsmedel i sex timmar, därefter skåpets temperatur
+  // och sist reservtemperaturen.
   float styrtemperatur(uint32_t ms) const {
-    return std::isnan(temp_) || ms - temp_ms_ > 6 * 3600 * 1000UL ? reservtemperatur : medeltemperatur();
+    if (!std::isnan(temp_) && ms - temp_ms_ <= 6 * 3600 * 1000UL)
+      return medeltemperatur();
+    return skap_fel(ms) ? reservtemperatur : skap_;
+  }
+  // Varifrån temperaturen för schemat kommer just nu.
+  const char *temperaturkalla(uint32_t ms) const {
+    if (!std::isnan(temp_) && ms - temp_ms_ <= 6 * 3600 * 1000UL)
+      return temp_fel(ms) ? "Senaste medeltemperatur ute" : "Givaren ute";
+    return skap_fel(ms) ? "Reservtemperatur" : "Givaren i skåpet";
   }
 
   // Det ifyllda schema som ligger närmast temperaturen. Mitt emellan vinner det kallare.
@@ -1064,6 +1083,12 @@ class Styrning {
     std::string r;
     auto lagg_till = [&](const char *t) { r += (r.empty() ? "" : ", ") + std::string(t); };
     if (temp_fel(ms_)) lagg_till("temperaturgivaren svarar inte");
+    if (skap_fel(ms_)) lagg_till("givaren i skåpet svarar inte");
+    if (skap_varm_ || skap_kall_) {
+      char t[48];
+      snprintf(t, sizeof(t), "skåpet är %s, %.0f °C", skap_varm_ ? "varmt" : "kallt", skap_);
+      lagg_till(t);
+    }
     if (ms_ - ha_ms_ > 5 * 60000) lagg_till("Home Assistant är borta");
     if (minut_ < 0) lagg_till("klockan är inte ställd");
     if (visa_omstart_) {
@@ -1272,6 +1297,11 @@ class Styrning {
       case L_TEMP_BORTA: return "Temperaturgivaren svarar inte";
       case L_TEMP_TILLBAKA: return "Temperaturgivaren svarar igen";
       case L_TROG: return l + " går trögt";
+      case L_SKAP_VARMT: return "Skåpet är varmt, " + v + " °C";
+      case L_SKAP_KALLT: return "Skåpet är kallt, −" + v + " °C";
+      case L_SKAP_OK: return "Temperaturen i skåpet är normal igen";
+      case L_SKAPGIVARE_BORTA: return "Givaren i skåpet svarar inte";
+      case L_SKAPGIVARE_TILLBAKA: return "Givaren i skåpet svarar igen";
       case L_ATERSTALL: return l + " återställs, ska vara " + (x.v ? "öppen" : "stängd");
       default: return "";
     }
@@ -1443,7 +1473,9 @@ class Styrning {
   }
 
   // Händelser ---------------------------------------------------------------------------------
-  bool raknad_ = true, fore_ha_ = true, fore_service_ = false, fore_temp_ = false;
+  bool raknad_ = true, fore_ha_ = true, fore_service_ = false, fore_temp_ = false, fore_skap_ = false, skap_varm_ = false, skap_kall_ = false;
+  float skap_ = NAN;
+  uint32_t skap_ms_ = 0;
   Larm fore_larm_[2] = {INGET, INGET};
   uint32_t fore_oppnad_[2] = {}, fore_stangd_[2] = {}, fore_klamd_[2] = {};
   bool fore_trog_[2] = {};
@@ -1493,6 +1525,21 @@ class Styrning {
       logga(ha_borta ? L_HA_BORTA : L_HA_TILLBAKA);
     if (ha_borta || ha_ansluten)
       fore_ha_ = !ha_borta;
+    if (!skap_fel(ms)) {
+      bool varm = skap_ > skap_max || (skap_varm_ && skap_ > skap_max - 2), kall = skap_ < skap_min || (skap_kall_ && skap_ < skap_min + 2);
+      if (varm && !skap_varm_)
+        logga(L_SKAP_VARMT, 0, static_cast<int>(std::lround(skap_)));
+      if (kall && !skap_kall_)
+        logga(L_SKAP_KALLT, 0, static_cast<int>(std::lround(-skap_)));
+      if ((skap_varm_ && !varm) || (skap_kall_ && !kall))
+        logga(L_SKAP_OK, 0, static_cast<int>(std::lround(std::fabs(skap_))));
+      skap_varm_ = varm;
+      skap_kall_ = kall;
+    }
+    bool sf = ms - start_ms_ > 120000 && skap_fel(ms);
+    if (sf != fore_skap_)
+      logga(sf ? L_SKAPGIVARE_BORTA : L_SKAPGIVARE_TILLBAKA);
+    fore_skap_ = sf;
     bool tf = ms - start_ms_ > 120000 && temp_fel(ms);
     if (tf != fore_temp_)
       logga(tf ? L_TEMP_BORTA : L_TEMP_TILLBAKA);

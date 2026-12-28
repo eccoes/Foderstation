@@ -3,6 +3,9 @@
 substitutions:
   namn: foderautomat
   temp_gpio: GPIO1  # IO1 på kortet
+  # Två DS18B20 på samma ledning. Byt plats på 0 och 1 om givarna visar varandras temperatur, se README.md.
+  givare_ute: "0"
+  givare_skap: "1"
 
 packages:
   lucka_1: !include
@@ -122,9 +125,17 @@ sensor:
   - platform: dallas_temp
     id: utetemperatur
     name: "Utetemperatur"
+    index: ${givare_ute}
     update_interval: 60s
     on_raw_value:
       - lambda: foder::styrning().satt_temperatur(x, millis());
+  - platform: dallas_temp
+    id: skapstemperatur
+    name: "Temperatur i skåpet"
+    index: ${givare_skap}
+    update_interval: 60s
+    on_raw_value:
+      - lambda: foder::styrning().satt_skapstemperatur(x, millis());
 
   - platform: uptime
     type: timestamp
@@ -202,6 +213,11 @@ binary_sensor:
     device_class: problem
     entity_category: diagnostic
     lambda: return foder::styrning().temp_fel(millis());
+  - platform: template
+    name: "Fel på givaren i skåpet"
+    device_class: problem
+    entity_category: diagnostic
+    lambda: return foder::styrning().skap_fel(millis());
 
   # Rörelser som går trögt och liknande syns per lucka. Det här är fel som ger degraderad drift.
   - platform: template
@@ -402,6 +418,17 @@ number:
       - lambda: foder::styrning().reservtemperatur = x;
 
 text_sensor:
+  # Givaren ute, senaste medeltemperatur ute, givaren i skåpet eller reservtemperatur.
+  - platform: template
+    id: temperaturkalla
+    name: "Temperatur för schemat"
+    icon: mdi:thermometer-check
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      std::string t = foder::styrning().temperaturkalla(millis());
+      if (t == id(temperaturkalla).state) return {};
+      return t;
   # Startar, OK, Varning eller Larm. Är kortet borta visar Home Assistant att sensorn är otillgänglig.
   - platform: template
     id: systemstatus

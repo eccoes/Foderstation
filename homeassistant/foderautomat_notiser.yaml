@@ -1,4 +1,4 @@
-# Vanliga notiser (inte larm) från foderautomaten: utebliven utfodring, dags att fylla på, glömt påfyllningsläge, pausad fri tillgång, givarfel, trög eller halvöppen lucka, oväntad omstart, klockkrets utan batteri.
+# Vanliga notiser (inte larm) från foderautomaten: utebliven utfodring, dags att fylla på, glömt påfyllningsläge, pausad fri tillgång, givarfel, trög eller halvöppen lucka, oväntad omstart, klockkrets utan batteri, varmt eller kallt skåp.
 # Byt telefonens namn under variables.
 alias: Foderautomat notiser till telefon
 description: Saker som behöver ses över men inte är akuta
@@ -14,7 +14,18 @@ triggers:
     entity_id: binary_sensor.foderautomat_fel_pa_temperaturgivare
     to: "on"
     for: "00:05:00"
-    id: Temperaturgivaren svarar inte. Schemat väljs efter senaste medeltemperaturen i upp till sex timmar, därefter reservtemperaturen.
+    id: Temperaturgivaren ute svarar inte. Schemat väljs efter senaste medeltemperaturen i upp till sex timmar, därefter efter temperaturen i skåpet.
+  - trigger: template
+    value_template: "{{ 'skåpet är varmt' in states('sensor.foderautomat_varningstext') }}"
+    id: Det är varmt i skåpet. Kontrollera att det inte står i solen och att nätaggregaten inte blir för varma.
+  - trigger: template
+    value_template: "{{ 'skåpet är kallt' in states('sensor.foderautomat_varningstext') }}"
+    id: Det är mycket kallt i skåpet. Styrkort och reläer klarar normalt ned till −20 °C.
+  - trigger: state
+    entity_id: binary_sensor.foderautomat_fel_pa_givaren_i_skapet
+    to: "on"
+    for: "00:05:00"
+    id: Givaren i skåpet svarar inte.
   - trigger: state
     entity_id: binary_sensor.foderautomat_lucka_1_gar_trogt
     to: "on"
