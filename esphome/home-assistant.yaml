@@ -1,0 +1,14 @@
+# Klistra in hela den här filen i ESPHome Builder i Home Assistant, i stället för det som står där.
+# Resten av programmet hämtas från GitHub när du bygger, så inga andra filer behöver kopieras.
+# Lägg till de tre hemligheterna under Secrets uppe till höger i ESPHome Builder, se README.md.
+substitutions:
+  # Byt plats på 0 och 1 om givarna visar varandras temperatur.
+  givare_ute: "0"
+  givare_skap: "1"
+
+packages:
+  foder:
+    url: https://github.com/eccoes/Foderstation
+    ref: main
+    files: [esphome/foderautomat.yaml]
+    refresh: 1d  # hämtar senaste versionen från GitHub högst en gång per dygn

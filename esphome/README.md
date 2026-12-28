@@ -2,6 +2,7 @@
 
 | Fil | Innehåll |
 | :--- | :--- |
+| `home-assistant.yaml` | Det enda som behövs i ESPHome Builder. Hämtar resten från GitHub |
 | `foderautomat.yaml` | Huvudfil: kortet, givare, knappar och signaltorn |
 | `paket/lucka.yaml` | En lucka, används två gånger |
 | `paket/schema.yaml` | Ett temperaturschema, används tio gånger (−25 till 20 °C) |
@@ -12,12 +13,38 @@
 
 ## Kom igång
 
-Kräver ESPHome 2026.11 eller senare.
+Kräver ESPHome 2026.11 eller senare. Se versionen i ESPHome Builder och uppdatera tillägget om den är äldre.
+
+### Med ESPHome Builder i Home Assistant
+
+Programmet består av flera filer. Du behöver inte kopiera dem: en kort fil hämtar resten från GitHub när du bygger.
+
+1. Öppna **ESPHome Builder** och tryck **Secrets** uppe till höger. Lägg till tre rader sist och spara:
+   ```yaml
+   foder_api_nyckel: "en egen nyckel"
+   foder_wifi_namn: "namnet på ditt Wi-Fi"
+   foder_wifi_losenord: "lösenordet till ditt Wi-Fi"
+   ```
+   Nyckeln ska vara 32 slumpade byte i base64, alltså 44 tecken som slutar med `=`. Den finns att hämta på [ESPHomes sida om API-nyckeln](https://esphome.io/components/api/#configuration-variables), eller med `openssl rand -base64 32`.
+2. Tryck **+ New device**, välj **Continue** och skriv namnet `foderautomat`. Välj **ESP32-S3** och **Skip** när den frågar om installation.
+3. Tryck **Edit** på den nya enheten. Ta bort allt som står där, klistra in hela [`home-assistant.yaml`](home-assistant.yaml) och tryck **Save**.
+4. Anslut kortet med USB-C till datorn som har Home Assistant öppet i Chrome eller Edge. Tryck **Install** och välj **Plug into this computer**. Första bygget tar 5–15 minuter.
+
+   Det valet kräver att Home Assistant öppnas via `https`. Saknas det, eller går det inte att välja: välj **Manual download** och **Factory format**. Öppna sedan [web.esphome.io](https://web.esphome.io) i Chrome eller Edge på datorn med kortet, tryck **Connect** och **Install**, och välj filen.
+5. Därefter går uppdateringar via Wi-Fi: **Install** och **Wirelessly**.
+6. Lägg till enheten i Home Assistant när den dyker upp under **Inställningar → Enheter och tjänster**.
+
+Varje gång du bygger hämtas den senaste versionen från GitHub, högst en gång per dygn. Bygg om när något har ändrats i programmet.
+
+### Från en dator
 
 1. Kopiera `secrets.yaml.exempel` till `secrets.yaml`. Lägg in en egen nyckel (`openssl rand -base64 32`) samt namn och lösenord till ditt Wi-Fi.
 2. Kör `esphome run foderautomat.yaml` med USB-C första gången. Därefter går det via nätverket.
 3. Lägg till enheten i Home Assistant.
-4. Följ **Driftsättning** i [huvuddokumentet](../README.md#10-driftsättning). **Schema aktivt** är avstängt tills du slår på det.
+
+### Därefter
+
+Följ **Driftsättning** i [huvuddokumentet](../README.md#10-driftsättning). **Schema aktivt** är avstängt tills du slår på det.
 
 ## Scheman
 

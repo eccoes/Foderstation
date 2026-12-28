@@ -71,6 +71,11 @@ jobs:
           printf 'foder_api_nyckel: "%s"\nfoder_wifi_namn: test\nfoder_wifi_losenord: testtesttest\n' "$(openssl rand -base64 32)" > esphome/secrets.yaml
       - name: Kontrollera konfigurationen
         run: esphome config esphome/foderautomat.yaml > /tmp/ut || { head -40 /tmp/ut; exit 1; }
+      - name: Kontrollera filen för ESPHome Builder
+        if: github.event_name == 'push'  # hämtar main från GitHub
+        run: |
+          mkdir /tmp/builder && cp esphome/secrets.yaml esphome/home-assistant.yaml /tmp/builder/
+          esphome config /tmp/builder/home-assistant.yaml > /tmp/ut || { head -40 /tmp/ut; exit 1; }
       - name: Bygg för styrkortet
         run: esphome compile esphome/foderautomat.yaml
 

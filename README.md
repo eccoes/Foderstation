@@ -424,7 +424,7 @@ Knappen: ena polen → `PTFIX #2`, den andra → plint 16.
 | Ute | I skugga och skyddad från regn, en bit från skåpet, gärna under bordets kant på norrsidan | Väljer schema efter temperaturen |
 | I skåpet | Mitt i skåpet, inte direkt på ett nätaggregat | Varning över 30 °C och under −20 °C. Reserv när givaren ute är borta |
 
-**Vilken är vilken?** ESPHome ordnar givarna efter deras unika nummer. Håll givaren som ska sitta ute i handen en minut efter första starten. Stiger **Temperatur i skåpet** i stället för **Utetemperatur**: byt `givare_ute` och `givare_skap` överst i `foderautomat.yaml`, så att den ena blir `"0"` och den andra `"1"`.
+**Vilken är vilken?** ESPHome ordnar givarna efter deras unika nummer. Håll givaren som ska sitta ute i handen en minut efter första starten. Stiger **Temperatur i skåpet** i stället för **Utetemperatur**: byt `givare_ute` och `givare_skap` överst i `home-assistant.yaml` i ESPHome Builder, eller i `foderautomat.yaml`, så att den ena blir `"0"` och den andra `"1"`.
 
 | Givare | Kortet |
 | :--- | :--- |
