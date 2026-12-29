@@ -32,7 +32,7 @@
 <text x="870.0" y="139.5" font-size="12" fill="#222" text-anchor="middle" font-weight="400">vänder polariteten</text>
 <rect x="960" y="100" width="70" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="995.0" y="120.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint</text>
-<text x="995.0" y="139.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">3 och 4</text>
+<text x="995.0" y="139.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">1 och 2</text>
 <rect x="1055" y="87" width="125" height="76" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
 <text x="1117.5" y="111.0" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Ställdon 1</text>
 <text x="1117.5" y="130.0" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 1</text>
@@ -49,7 +49,7 @@
 <text x="870.0" y="409.5" font-size="12" fill="#222" text-anchor="middle" font-weight="400">vänder polariteten</text>
 <rect x="960" y="370" width="70" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
 <text x="995.0" y="390.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint</text>
-<text x="995.0" y="409.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">5 och 6</text>
+<text x="995.0" y="409.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">3 och 4</text>
 <rect x="1055" y="357" width="125" height="76" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
 <text x="1117.5" y="381.0" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Ställdon 2</text>
 <text x="1117.5" y="400.0" font-size="13" fill="#222" text-anchor="middle" font-weight="400">Lucka 2</text>

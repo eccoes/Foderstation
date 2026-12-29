@@ -68,10 +68,10 @@
 <polyline points="846,200 1135,200 1135,262" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="846,400 1135,400 1135,338" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="875" y="175" width="75" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="912.5" y="195.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint 3</text>
+<text x="912.5" y="195.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint 1</text>
 <text x="912.5" y="214.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">M1+</text>
 <rect x="875" y="375" width="75" height="50" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="912.5" y="395.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint 4</text>
+<text x="912.5" y="395.5" font-size="15" fill="#222" text-anchor="middle" font-weight="700">Plint 2</text>
 <text x="912.5" y="414.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">M1−</text>
 <rect x="968" y="130" width="112" height="340" rx="6" fill="none" stroke="#455a64" stroke-width="2" stroke-dasharray="7 5"/>
 <text x="1024" y="150" font-size="13" fill="#222" text-anchor="middle" font-weight="700">IP65-dosa vid</text>
@@ -164,12 +164,12 @@
 <text x="930" y="657" font-size="14" fill="#222" text-anchor="start" font-weight="400">Relämodul 1</text>
 <text x="1072" y="657" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
 <text x="1086" y="657" font-size="14" fill="#222" text-anchor="start" font-weight="700">Relämodul 2</text>
-<text x="930" y="684" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 3 (M1+)</text>
+<text x="930" y="684" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 1 (M1+)</text>
 <text x="1072" y="684" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1086" y="684" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 5</text>
-<text x="930" y="711" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 4 (M1−)</text>
+<text x="1086" y="684" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 3</text>
+<text x="930" y="711" font-size="14" fill="#222" text-anchor="start" font-weight="400">Plint 2 (M1−)</text>
 <text x="1072" y="711" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
-<text x="1086" y="711" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 6</text>
+<text x="1086" y="711" font-size="14" fill="#222" text-anchor="start" font-weight="700">Plint 4</text>
 <text x="930" y="738" font-size="14" fill="#222" text-anchor="start" font-weight="400">DO1 (öppna)</text>
 <text x="1072" y="738" font-size="15" fill="#222" text-anchor="middle" font-weight="400">→</text>
 <text x="1086" y="738" font-size="14" fill="#222" text-anchor="start" font-weight="700">DO3</text>

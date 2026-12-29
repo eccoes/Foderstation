@@ -155,7 +155,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 | 4 | Heschen M18 induktiv närhetssensor `LJ18A3-5-Z/BY`, 5 mm, PNP NO, 10–30 V DC | Känner av helt öppen och helt stängd lucka, två per lucka. Reagerar bara på metall | [Länk](https://www.amazon.se/dp/B071JFK2L8) | 128,79 kr | 515,16 kr |
 | 2 | APIELE 2 st `ME-8111` vattentäta ändlägesbrytare, 1NC-1NO | Egenbyggd klämlist: #1 på lucka 1, #2 på lucka 2. Stoppar luckan om något kläms. NC-kontakten används | [Länk](https://www.amazon.se/dp/B0FL26D46R) | 121,35 kr (förp.) | 121,35 kr |
 | 1 | Signaltorn, industriellt LED-signalljus, 3 nivåer, DC 12 V/24 V, fast och blinkande | Status och förvarning. Ska ha **gemensam plus**, kontrollera vid leverans. Högst 500 mA per lampa. Summern är separat | [Länk](https://www.amazon.se/dp/B0C7PHPVZZ) | 386,22 kr | 386,22 kr |
-| 32 | SQLJYU 60 st plintar `PCT-211` för DIN-skena, 0,08–4 mm² | Plint 3–16 (14 st), `PTFIX #1` = 0 V (10 st) och `PTFIX #2` = +12 V (8 st), se nedan. 28 st i reserv. 230 V går inte på plintarna | [Länk](https://www.amazon.se/dp/B0DJ2T3LDX) | 278,19 kr (förp.) | 278,19 kr |
+| 35 | SQLJYU 60 st plintar `PCT-211` för DIN-skena, 0,08–4 mm² | Plint 1–9 och `G1`–`G6` (15 st), `PTFIX #1` = 0 V (10 st) och `PTFIX #2` = +12 V (10 st), se nedan. 25 st i reserv. 230 V går inte på plintarna | [Länk](https://www.amazon.se/dp/B0DJ2T3LDX) | 278,19 kr (förp.) | 278,19 kr |
 | 1 | Gebildet 22 mm rostfri momentan tryckknapp, 12–24 V LED, 1NO1NC, svart med grön LED | Påfyllningsläge och kvittering, på skåpets utsida | [Länk](https://www.amazon.se/dp/B0CKS9X3RK) | 109,99 kr | 109,99 kr |
 | 1 | Eightwood utomhusantenn 6 dBi Dual Band, RP-SMA/SMA, 300 cm RG174-kabel | Wi-Fi, automatens nätverk i första hand | [Länk](https://www.amazon.se/dp/B0H1QZFXJB) | 199,99 kr | 199,99 kr |
 | 1 | BOXEXPERT fördelningsskåp för utomhusbruk, IP65, med regntak, 600 × 400 × 200 mm, grått | Kapsling | [Länk](https://www.amazon.se/dp/B0DN1QXWMR) | 952,95 kr | 952,95 kr |
@@ -170,7 +170,7 @@ Utgångarna är transistorer med öppen kollektor. De lämnar **inte** ut 12 V, 
 > **`PTFIX #1` och `PTFIX #2` är numera två grupper av plintar**, inte egna block. Namnen finns kvar i scheman och tabeller:
 >
 > * **`PTFIX #1` (0 V):** 10 plintar med en hel kopplingsskena. Ger 20 anslutningar, 15 behövs.
-> * **`PTFIX #2` (+12 V):** 8 plintar med en kopplingsskena kapad till 8 hål. Ger 16 anslutningar, 12 behövs.
+> * **`PTFIX #2` (+12 V):** 10 plintar med en hel kopplingsskena. Ger 20 anslutningar, 12 behövs.
 > * **Plint 7–9 (`+12V_SAFE`):** en bit kopplingsskena med 3 hål.
 >
 > Sätt ett ändstöd mellan grupperna och fila av kapade skenor, så att de inte kan nudda varandra. Placera nätaggregatens `-V` i mitten av 0 V-gruppen med relämodulernas 2,5 mm²-kablar intill.
@@ -326,8 +326,8 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | Relämodul `IN2` (stäng) | `DO2` | `DO4` | 0,75 mm² |
 | `R1 NO` + `R2 NO` (byglade) | Nödstoppsrelä kanal 1 `NO` | Nödstoppsrelä kanal 2 `NO` | 2,5 mm² |
 | `R1 NC` + `R2 NC` (byglade) | `PTFIX #1` | `PTFIX #1` | 2,5 mm² |
-| `R1 COM` → ställdon röd (+) | Plint 3 (`M1+`) | Plint 5 (`M2+`) | 2,5 mm² |
-| `R2 COM` → ställdon svart (−) | Plint 4 (`M1-`) | Plint 6 (`M2-`) | 2,5 mm² |
+| `R1 COM` → ställdon röd (+) | Plint 1 (`M1+`) | Plint 3 (`M2+`) | 2,5 mm² |
+| `R2 COM` → ställdon svart (−) | Plint 2 (`M1-`) | Plint 4 (`M2-`) | 2,5 mm² |
 | `1.5KE18CA` i dosan vid ställdonet | Mellan `M1+` och `M1-` | Mellan `M2+` och `M2-` | – |
 
 ### Kopplingsdosa och skyddsdiod vid ställdonet
@@ -336,8 +336,8 @@ Kabeln från skåpet skarvas med ställdonets kabel i en IP65-dosa vid varje st�
 
 | WAGO-klämma | Ställdon 1 | Ställdon 2 |
 | :--- | :--- | :--- |
-| Plus | Plint 3 + röd ledare + diodens ena ben | Plint 5 + röd ledare + diodens ena ben |
-| Minus | Plint 4 + svart ledare + diodens andra ben | Plint 6 + svart ledare + diodens andra ben |
+| Plus | Plint 1 + röd ledare + diodens ena ben | Plint 3 + röd ledare + diodens ena ben |
+| Minus | Plint 2 + svart ledare + diodens andra ben | Plint 4 + svart ledare + diodens andra ben |
 
 När motorströmmen bryts under gång uppstår en spänningsspik som sliter på reläkontakterna. Dioden dämpar den nära motorn, där den uppstår.
 
@@ -388,18 +388,18 @@ Kortets `DICOM` ska till `PTFIX #1` (0 V), eftersom givarna är PNP. Använd `in
 
 | Ingång | GPIO | Komponent | Plint | `ON` betyder |
 | :--- | :--- | :--- | :---: | :--- |
-| `DI1` | `GPIO4` | M18 #1 | 10 | Lucka 1 öppen |
-| `DI2` | `GPIO5` | M18 #2 | 11 | Lucka 1 stängd |
-| `DI3` | `GPIO6` | M18 #3 | 12 | Lucka 2 öppen |
-| `DI4` | `GPIO7` | M18 #4 | 13 | Lucka 2 stängd |
-| `DI5` | `GPIO8` | Klämlist lucka 1, ME-8111 #1 (NC) | 14 | Fri (`OFF` = något kläms eller kabelbrott) |
-| `DI6` | `GPIO9` | Klämlist lucka 2, ME-8111 #2 (NC) | 15 | Fri (`OFF` = något kläms eller kabelbrott) |
+| `DI1` | `GPIO4` | M18 #1 | G1 | Lucka 1 öppen |
+| `DI2` | `GPIO5` | M18 #2 | G2 | Lucka 1 stängd |
+| `DI3` | `GPIO6` | M18 #3 | G3 | Lucka 2 öppen |
+| `DI4` | `GPIO7` | M18 #4 | G4 | Lucka 2 stängd |
+| `DI5` | `GPIO8` | Klämlist lucka 1, ME-8111 #1 (NC) | 5 | Fri (`OFF` = något kläms eller kabelbrott) |
+| `DI6` | `GPIO9` | Klämlist lucka 2, ME-8111 #2 (NC) | 6 | Fri (`OFF` = något kläms eller kabelbrott) |
 | `DI7` | `GPIO10` | Nödstopp (NC) | 9 | Drift OK (`OFF` = nödstopp eller kabelbrott) |
-| `DI8` | `GPIO11` | Knapp på skåpet (NO) | 16 | Intryckt |
+| `DI8` | `GPIO11` | Knapp på skåpet (NO) | G5 | Intryckt |
 
-M18-givarna: **brun** → `PTFIX #2`, **blå** → `PTFIX #1`, **svart** → plint 10–13.
-Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 14 eller 15.
-Knappen: ena polen → `PTFIX #2`, den andra → plint 16.
+M18-givarna: **brun** → `PTFIX #2`, **blå** → `PTFIX #1`, **svart** → plint `G1`–`G4`.
+Klämlisterna (ME-8111): ena NC-polen → `PTFIX #2`, den andra → plint 5 eller 6.
+Knappen: ena polen → `PTFIX #2`, den andra → plint `G5`.
 
 ### Bussar och inbyggda funktioner
 
@@ -441,23 +441,28 @@ Sätt 4,7 kΩ mellan data och 3V3. Placera givaren i skugga, inte mot en varm v�
 
 ## 8. Plintplan
 
+Plintarna sitter i fyra grupper med ändstöd emellan. Grupp 1 har plint 1–9 och givargruppen har `G1`–`G6`, så att det inte blir två plintar med samma nummer.
+
 | Plint | Signal | Anmärkning |
 | :---: | :--- | :--- |
-| – | 230 V AC `L`, `N` och `PE` | WAGO-klämmor i DIN-hållare, i egen grupp. Plint 1–2 finns inte |
-| **3** | `M1+` | Ställdon 1 röd (+) |
-| **4** | `M1-` | Ställdon 1 svart (−) |
-| **5** | `M2+` | Ställdon 2 röd (+) |
-| **6** | `M2-` | Ställdon 2 svart (−) |
+| – | 230 V AC `L`, `N` och `PE` | WAGO-klämmor i DIN-hållare, i egen grupp |
+| **1** | `M1+` | Ställdon 1 röd (+) |
+| **2** | `M1-` | Ställdon 1 svart (−) |
+| **3** | `M2+` | Ställdon 2 röd (+) |
+| **4** | `M2-` | Ställdon 2 svart (−) |
+| **5** | Klämlist lucka 1 (ME-8111 #1) | `DI5` |
+| **6** | Klämlist lucka 2 (ME-8111 #2) | `DI6` |
 | **7** | `+12V_SAFE` (byglad 7–9) | Nödstoppsreläets `DC+`, `IN1` och `IN2`, skyddsdiod till 0 V och relämodul 1 `DC+` |
 | **8** | `+12V_SAFE` (byglad 7–9) | Relämodul 2 `DC+` |
 | **9** | `+12V_SAFE` (byglad 7–9) | `DI7` |
-| **10** | M18 #1 | `DI1` |
-| **11** | M18 #2 | `DI2` |
-| **12** | M18 #3 | `DI3` |
-| **13** | M18 #4 | `DI4` |
-| **14** | Klämlist lucka 1 (ME-8111 #1) | `DI5` |
-| **15** | Klämlist lucka 2 (ME-8111 #2) | `DI6` |
-| **16** | Knapp på skåpet | `DI8` |
+| **G1** | M18 #1, lucka 1 öppen | `DI1` |
+| **G2** | M18 #2, lucka 1 stängd | `DI2` |
+| **G3** | M18 #3, lucka 2 öppen | `DI3` |
+| **G4** | M18 #4, lucka 2 stängd | `DI4` |
+| **G5** | Knapp på skåpet | `DI8` |
+| **G6** | Reserv | |
+| `PTFIX #1` | 0 V | 10 plintar, byglade |
+| `PTFIX #2` | +12 V | 10 plintar, byglade |
 
 ---
 
@@ -612,7 +617,7 @@ Tar det mer än 10 sekunder innan `R1` släpper ska orsaken hittas innan motorer
 Räkna med 20 minuters vila mellan körningarna på samma ställdon, även efter steg 8.
 
 11. Sätt i `F1` och `F2` med nödstoppet intryckt. Återställ nödstoppet men kör inget. Mät mot `PTFIX #1` på `R1 NO` på båda relämodulerna: cirka 12 V i drift och 0 V med intryckt nödstopp. Dra sedan ur båda med nödstoppet intryckt, återställ det och kvittera.
-12. Sätt i `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, dra ur `F1` och byt plats på ställdonets två ledare på plint 3–4 (plint 5–6 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
+12. Sätt i `F1` och öppna lucka 1. Går ställdonet åt fel håll: tryck på nödstoppet, dra ur `F1` och byt plats på ställdonets två ledare på plint 1–2 (plint 3–4 för lucka 2). Gör sedan samma sak med `F2` och lucka 2.
 13. Kör varje lucka en hel öppning och en hel stängning. Tryck sedan på **Spara uppmätta körtider**.
 14. Tryck på nödstoppet under gång, åt båda hållen. Bryt också 230 V under gång och slå på igen: luckan ska stå still med rött larm, även efter kvittering.
 15. Testa klämlisten under stängning med ett mjukt föremål, aldrig med handen. Luckan ska stanna direkt, backa i 10 sekunder och sedan stängas själv när listen är fri. Testa också tre klämningar i rad: då ska rött tändas.

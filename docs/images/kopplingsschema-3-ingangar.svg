@@ -20,7 +20,7 @@
 <text x="570" y="153" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
 <polyline points="560,160 960,160" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="142" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="795.0" y="165.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 10</text>
+<text x="795.0" y="165.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint G1</text>
 <circle cx="960" cy="160" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="976" y="165" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI1</text>
 <text x="1158" y="165" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO4</text>
@@ -36,7 +36,7 @@
 <text x="570" y="243" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
 <polyline points="560,250 960,250" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="232" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="795.0" y="255.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 11</text>
+<text x="795.0" y="255.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint G2</text>
 <circle cx="960" cy="250" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="976" y="255" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI2</text>
 <text x="1158" y="255" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO5</text>
@@ -52,7 +52,7 @@
 <text x="570" y="333" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
 <polyline points="560,340 960,340" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="322" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="795.0" y="345.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 12</text>
+<text x="795.0" y="345.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint G3</text>
 <circle cx="960" cy="340" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="976" y="345" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI3</text>
 <text x="1158" y="345" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO6</text>
@@ -68,7 +68,7 @@
 <text x="570" y="423" font-size="13" fill="#222" text-anchor="start" font-weight="400">Svart (signal)</text>
 <polyline points="560,430 960,430" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="412" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="795.0" y="435.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 13</text>
+<text x="795.0" y="435.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint G4</text>
 <circle cx="960" cy="430" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="976" y="435" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI4</text>
 <text x="1158" y="435" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO7</text>
@@ -80,7 +80,7 @@
 <text x="410.0" y="534.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">ME-8111 #1, NC-kontakten</text>
 <polyline points="560,520 960,520" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="502" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="795.0" y="525.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 14</text>
+<text x="795.0" y="525.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 5</text>
 <circle cx="960" cy="520" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="976" y="525" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI5</text>
 <text x="1158" y="525" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO8</text>
@@ -91,7 +91,7 @@
 <text x="410.0" y="609.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">ME-8111 #2, NC-kontakten</text>
 <polyline points="560,595 960,595" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="577" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="795.0" y="600.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 15</text>
+<text x="795.0" y="600.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 6</text>
 <circle cx="960" cy="595" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="976" y="600" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI6</text>
 <text x="1158" y="600" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO9</text>
@@ -115,7 +115,7 @@
 <text x="410.0" y="742.5" font-size="13" fill="#222" text-anchor="middle" font-weight="400">NO-kontakt, återfjädrande</text>
 <polyline points="560,728 960,728" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linejoin="round"/>
 <rect x="740" y="710" width="110" height="36" rx="6" fill="#f4f6f8" stroke="#455a64" stroke-width="2"/>
-<text x="795.0" y="733.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint 16</text>
+<text x="795.0" y="733.0" font-size="14" fill="#222" text-anchor="middle" font-weight="700">Plint G5</text>
 <circle cx="960" cy="728" r="6" fill="#fff" stroke="#222" stroke-width="2"/>
 <text x="976" y="733" font-size="16" fill="#222" text-anchor="start" font-weight="700">DI8</text>
 <text x="1158" y="733" font-size="13" fill="#222" text-anchor="end" font-weight="400">GPIO11</text>
