@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2420 1690" width="2420" height="1690" role="img" aria-label="Komplett elschema – automatisk foderautomat" font-family="Arial,Helvetica,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2420 1760" width="2420" height="1760" role="img" aria-label="Komplett elschema – automatisk foderautomat" font-family="Arial,Helvetica,sans-serif">
 <title>Komplett elschema – automatisk foderautomat</title><desc>Hela kopplingen: nätaggregat, nödstopp, ställdon, styrkort, givare och signaltorn.</desc>
-<rect width="2420" height="1690" fill="#fff"/>
+<rect width="2420" height="1760" fill="#fff"/>
 <text x="30" y="40" font-size="24" fill="#222" text-anchor="start" font-weight="700">Komplett elschema – automatisk foderautomat</text>
 <rect x="15" y="60" width="1870" height="640" rx="10" fill="#fcfcfd" stroke="#cfd8dc" stroke-width="2"/>
 <text x="32" y="87" font-size="19" fill="#222" text-anchor="start" font-weight="700">A. Motorström</text>
@@ -584,7 +584,7 @@
 <text x="670.1999999999999" y="1660" font-size="14" fill="#222" text-anchor="start" font-weight="400">Signal och motorledare</text>
 <polyline points="861.8,1655 895.8,1655" fill="none" stroke="#ad1457" stroke-width="5" stroke-linejoin="round"/>
 <text x="903.8" y="1660" font-size="14" fill="#222" text-anchor="start" font-weight="400">3,3 V</text>
-<rect x="1900" y="60" width="505" height="1555" rx="10" fill="#fcfcfd" stroke="#cfd8dc" stroke-width="2"/>
+<rect x="1900" y="60" width="505" height="1675" rx="10" fill="#fcfcfd" stroke="#cfd8dc" stroke-width="2"/>
 <text x="1917" y="87" font-size="19" fill="#222" text-anchor="start" font-weight="700">D. Kabelarea, inställningar och regler</text>
 <text x="1917" y="125" font-size="16" fill="#222" text-anchor="start" font-weight="700">Kabelarea</text>
 <line x1="1917" y1="132" x2="2388" y2="132" stroke="#cfd8dc" stroke-width="1.5"/>
@@ -604,80 +604,94 @@
 <text x="2388" y="293" font-size="13" fill="#222" text-anchor="end" font-weight="400">0,75 mm²</text>
 <text x="1922" y="317" font-size="13" fill="#222" text-anchor="start" font-weight="700">Styrsida, signaler, givare, torn</text>
 <text x="2388" y="317" font-size="13" fill="#222" text-anchor="end" font-weight="400">0,75 mm²</text>
-<text x="1922" y="341" font-size="13" fill="#222" text-anchor="start" font-weight="700">Kabel till ställdon, 3 m</text>
-<text x="2388" y="341" font-size="13" fill="#222" text-anchor="end" font-weight="400">2 × 1,5 mm²</text>
-<text x="1922" y="365" font-size="13" fill="#222" text-anchor="start" font-weight="700">Kabel till givare och klämlist</text>
-<text x="2388" y="365" font-size="13" fill="#222" text-anchor="end" font-weight="400">7 × 0,75 mm²</text>
-<text x="1917" y="407" font-size="16" fill="#222" text-anchor="start" font-weight="700">Säkringar</text>
-<line x1="1917" y1="414" x2="2388" y2="414" stroke="#cfd8dc" stroke-width="1.5"/>
-<text x="1922" y="431" font-size="13" fill="#222" text-anchor="start" font-weight="700">F1, ställdon 1, från PSU 1</text>
+<text x="1922" y="341" font-size="13" fill="#222" text-anchor="start" font-weight="700">Kabel till varje lucka</text>
+<text x="2388" y="341" font-size="13" fill="#222" text-anchor="end" font-weight="400">7 × 1,5 mm²</text>
+<text x="1917" y="383" font-size="16" fill="#222" text-anchor="start" font-weight="700">Säkringar</text>
+<line x1="1917" y1="390" x2="2388" y2="390" stroke="#cfd8dc" stroke-width="1.5"/>
+<text x="1922" y="407" font-size="13" fill="#222" text-anchor="start" font-weight="700">F1, ställdon 1, från PSU 1</text>
+<text x="2388" y="407" font-size="13" fill="#222" text-anchor="end" font-weight="400">7,5 A</text>
+<text x="1922" y="431" font-size="13" fill="#222" text-anchor="start" font-weight="700">F2, ställdon 2, från PSU 2</text>
 <text x="2388" y="431" font-size="13" fill="#222" text-anchor="end" font-weight="400">7,5 A</text>
-<text x="1922" y="455" font-size="13" fill="#222" text-anchor="start" font-weight="700">F2, ställdon 2, från PSU 2</text>
-<text x="2388" y="455" font-size="13" fill="#222" text-anchor="end" font-weight="400">7,5 A</text>
-<text x="1922" y="479" font-size="13" fill="#222" text-anchor="start" font-weight="700">Styrkort DC+, från PSU 1</text>
-<text x="2388" y="479" font-size="13" fill="#222" text-anchor="end" font-weight="400">2 A</text>
-<text x="1922" y="503" font-size="13" fill="#222" text-anchor="start" font-weight="700">PTFIX #2, från PSU 2</text>
-<text x="2388" y="503" font-size="13" fill="#222" text-anchor="end" font-weight="400">4 A</text>
-<text x="1917" y="545" font-size="16" fill="#222" text-anchor="start" font-weight="700">Inställningar</text>
-<line x1="1917" y1="552" x2="2388" y2="552" stroke="#cfd8dc" stroke-width="1.5"/>
-<text x="1922" y="569" font-size="13" fill="#222" text-anchor="start" font-weight="700">PSU 1 och PSU 2</text>
-<text x="2388" y="569" font-size="13" fill="#222" text-anchor="end" font-weight="400">12,0 V</text>
-<text x="1922" y="593" font-size="13" fill="#222" text-anchor="start" font-weight="700">Relämodul 1 och 2, bygel</text>
-<text x="2388" y="593" font-size="13" fill="#222" text-anchor="end" font-weight="400">L</text>
-<text x="1922" y="617" font-size="13" fill="#222" text-anchor="start" font-weight="700">Nödstoppsrelä, bygel</text>
-<text x="2388" y="617" font-size="13" fill="#222" text-anchor="end" font-weight="400">H</text>
-<text x="1922" y="641" font-size="13" fill="#222" text-anchor="start" font-weight="700">Styrkortets bygel för IO1</text>
-<text x="2388" y="641" font-size="13" fill="#222" text-anchor="end" font-weight="400">3,3 V</text>
-<text x="1922" y="665" font-size="13" fill="#222" text-anchor="start" font-weight="700">Ingångar i ESPHome</text>
-<text x="2388" y="665" font-size="13" fill="#222" text-anchor="end" font-weight="400">inverted, pullup</text>
-<text x="1917" y="707" font-size="16" fill="#222" text-anchor="start" font-weight="700">Nödstoppsreläet: en modul, två kanaler</text>
-<line x1="1917" y1="714" x2="2388" y2="714" stroke="#cfd8dc" stroke-width="1.5"/>
-<text x="1922" y="729" font-size="13" fill="#222" text-anchor="start" font-weight="700">Styrsida, gemensam för båda kanalerna:</text>
-<text x="1922" y="751" font-size="13" fill="#222" text-anchor="start" font-weight="400">  DC+, IN1 och IN2 → plint 7 (+12V_SAFE)</text>
-<text x="1922" y="773" font-size="13" fill="#222" text-anchor="start" font-weight="400">  DC− → PTFIX #1 (0 V)</text>
-<text x="1922" y="795" font-size="13" fill="#222" text-anchor="start" font-weight="400">Kanal 1: COM ← F1 (PSU 1), NO → relämodul 1</text>
-<text x="1922" y="817" font-size="13" fill="#222" text-anchor="start" font-weight="400">Kanal 2: COM ← F2 (PSU 2), NO → relämodul 2</text>
-<text x="1922" y="839" font-size="13" fill="#222" text-anchor="start" font-weight="400">NC används inte på någon kanal.</text>
-<text x="1922" y="861" font-size="13" fill="#222" text-anchor="start" font-weight="400">Kontakterna är skilda från varandra och från</text>
-<text x="1922" y="883" font-size="13" fill="#222" text-anchor="start" font-weight="400">styrsidan, så PSU 1 och PSU 2 möts aldrig.</text>
-<text x="1917" y="925" font-size="16" fill="#222" text-anchor="start" font-weight="700">Får aldrig kopplas</text>
-<line x1="1917" y1="932" x2="2388" y2="932" stroke="#cfd8dc" stroke-width="1.5"/>
-<text x="1922" y="947" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  +V från PSU 1 ihop med +V från PSU 2</text>
-<text x="1922" y="969" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  Kanal 1 och kanal 2 ihop på kontaktsidan</text>
-<text x="1922" y="991" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  DOCOM till +12V_SAFE, den ska till PTFIX #2</text>
-<text x="1922" y="1013" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  NC på nödstoppsreläet i stället för NO</text>
-<text x="1922" y="1035" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  TVS-dioden över nödstoppets kontakt</text>
-<text x="1922" y="1057" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  12 V till IO1, den tål högst 3,3 V</text>
-<text x="1922" y="1079" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  PoE i nätverksporten, kortet matas via DC+</text>
-<text x="1917" y="1121" font-size="16" fill="#222" text-anchor="start" font-weight="700">Måste kopplas</text>
-<line x1="1917" y1="1128" x2="2388" y2="1128" stroke="#cfd8dc" stroke-width="1.5"/>
-<text x="1922" y="1143" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  −V från PSU 1 och 2 ihop på PTFIX #1</text>
-<text x="1922" y="1165" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  DICOM och DGND till PTFIX #1</text>
-<text x="1922" y="1187" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  Monteringsplåten till PE, med tandbricka</text>
-<text x="1922" y="1209" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  230 V i WAGO, egen grupp, ej på plint</text>
-<text x="1922" y="1231" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  TVS 1.5KE18CA i varje ställdonsdosa</text>
-<text x="1922" y="1253" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  och mellan plint 7 och PTFIX #1</text>
-<text x="1922" y="1275" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  Kabelförskruvningar nedåt</text>
-<text x="1917" y="1317" font-size="16" fill="#222" text-anchor="start" font-weight="700">Plintplan</text>
-<line x1="1917" y1="1324" x2="2388" y2="1324" stroke="#cfd8dc" stroke-width="1.5"/>
-<text x="1922" y="1339" font-size="13" fill="#222" text-anchor="start" font-weight="700">WAGO</text>
-<text x="2388" y="1339" font-size="13" fill="#222" text-anchor="end" font-weight="400">230 V L, N och PE</text>
-<text x="1922" y="1361" font-size="13" fill="#222" text-anchor="start" font-weight="700">1–2</text>
-<text x="2388" y="1361" font-size="13" fill="#222" text-anchor="end" font-weight="400">Ställdon 1 röd (+) och svart (−)</text>
-<text x="1922" y="1383" font-size="13" fill="#222" text-anchor="start" font-weight="700">3–4</text>
-<text x="2388" y="1383" font-size="13" fill="#222" text-anchor="end" font-weight="400">Ställdon 2 röd (+) och svart (−)</text>
-<text x="1922" y="1405" font-size="13" fill="#222" text-anchor="start" font-weight="700">5–6</text>
-<text x="2388" y="1405" font-size="13" fill="#222" text-anchor="end" font-weight="400">Klämlist lucka 1 och 2, DI5–DI6</text>
-<text x="1922" y="1427" font-size="13" fill="#222" text-anchor="start" font-weight="700">7–9</text>
-<text x="2388" y="1427" font-size="13" fill="#222" text-anchor="end" font-weight="400">+12V_SAFE, byglade</text>
-<text x="1922" y="1449" font-size="13" fill="#222" text-anchor="start" font-weight="700">G1–G4</text>
-<text x="2388" y="1449" font-size="13" fill="#222" text-anchor="end" font-weight="400">M18 #1–#4 svart, till DI1–DI4</text>
-<text x="1922" y="1471" font-size="13" fill="#222" text-anchor="start" font-weight="700">G5</text>
-<text x="2388" y="1471" font-size="13" fill="#222" text-anchor="end" font-weight="400">Knapp på skåpet, till DI8</text>
-<text x="1922" y="1493" font-size="13" fill="#222" text-anchor="start" font-weight="700">G6</text>
-<text x="2388" y="1493" font-size="13" fill="#222" text-anchor="end" font-weight="400">Reserv</text>
-<text x="1922" y="1515" font-size="13" fill="#222" text-anchor="start" font-weight="700">PTFIX #1</text>
-<text x="2388" y="1515" font-size="13" fill="#222" text-anchor="end" font-weight="400">0 V, 10 plintar byglade</text>
-<text x="1922" y="1537" font-size="13" fill="#222" text-anchor="start" font-weight="700">PTFIX #2</text>
-<text x="2388" y="1537" font-size="13" fill="#222" text-anchor="end" font-weight="400">+12 V, 10 plintar byglade</text>
+<text x="1922" y="455" font-size="13" fill="#222" text-anchor="start" font-weight="700">Styrkort DC+, från PSU 1</text>
+<text x="2388" y="455" font-size="13" fill="#222" text-anchor="end" font-weight="400">2 A</text>
+<text x="1922" y="479" font-size="13" fill="#222" text-anchor="start" font-weight="700">PTFIX #2, från PSU 2</text>
+<text x="2388" y="479" font-size="13" fill="#222" text-anchor="end" font-weight="400">4 A</text>
+<text x="1917" y="521" font-size="16" fill="#222" text-anchor="start" font-weight="700">Inställningar</text>
+<line x1="1917" y1="528" x2="2388" y2="528" stroke="#cfd8dc" stroke-width="1.5"/>
+<text x="1922" y="545" font-size="13" fill="#222" text-anchor="start" font-weight="700">PSU 1 och PSU 2</text>
+<text x="2388" y="545" font-size="13" fill="#222" text-anchor="end" font-weight="400">12,0 V</text>
+<text x="1922" y="569" font-size="13" fill="#222" text-anchor="start" font-weight="700">Relämodul 1 och 2, bygel</text>
+<text x="2388" y="569" font-size="13" fill="#222" text-anchor="end" font-weight="400">L</text>
+<text x="1922" y="593" font-size="13" fill="#222" text-anchor="start" font-weight="700">Nödstoppsrelä, bygel</text>
+<text x="2388" y="593" font-size="13" fill="#222" text-anchor="end" font-weight="400">H</text>
+<text x="1922" y="617" font-size="13" fill="#222" text-anchor="start" font-weight="700">Styrkortets bygel för IO1</text>
+<text x="2388" y="617" font-size="13" fill="#222" text-anchor="end" font-weight="400">3,3 V</text>
+<text x="1922" y="641" font-size="13" fill="#222" text-anchor="start" font-weight="700">Ingångar i ESPHome</text>
+<text x="2388" y="641" font-size="13" fill="#222" text-anchor="end" font-weight="400">inverted, pullup</text>
+<text x="1917" y="683" font-size="16" fill="#222" text-anchor="start" font-weight="700">Nödstoppsreläet: en modul, två kanaler</text>
+<line x1="1917" y1="690" x2="2388" y2="690" stroke="#cfd8dc" stroke-width="1.5"/>
+<text x="1922" y="705" font-size="13" fill="#222" text-anchor="start" font-weight="700">Styrsida, gemensam för båda kanalerna:</text>
+<text x="1922" y="727" font-size="13" fill="#222" text-anchor="start" font-weight="400">  DC+, IN1 och IN2 → plint 7 (+12V_SAFE)</text>
+<text x="1922" y="749" font-size="13" fill="#222" text-anchor="start" font-weight="400">  DC− → PTFIX #1 (0 V)</text>
+<text x="1922" y="771" font-size="13" fill="#222" text-anchor="start" font-weight="400">Kanal 1: COM ← F1 (PSU 1), NO → relämodul 1</text>
+<text x="1922" y="793" font-size="13" fill="#222" text-anchor="start" font-weight="400">Kanal 2: COM ← F2 (PSU 2), NO → relämodul 2</text>
+<text x="1922" y="815" font-size="13" fill="#222" text-anchor="start" font-weight="400">NC används inte på någon kanal.</text>
+<text x="1922" y="837" font-size="13" fill="#222" text-anchor="start" font-weight="400">Kontakterna är skilda från varandra och från</text>
+<text x="1922" y="859" font-size="13" fill="#222" text-anchor="start" font-weight="400">styrsidan, så PSU 1 och PSU 2 möts aldrig.</text>
+<text x="1917" y="901" font-size="16" fill="#222" text-anchor="start" font-weight="700">Får aldrig kopplas</text>
+<line x1="1917" y1="908" x2="2388" y2="908" stroke="#cfd8dc" stroke-width="1.5"/>
+<text x="1922" y="923" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  +V från PSU 1 ihop med +V från PSU 2</text>
+<text x="1922" y="945" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  Kanal 1 och kanal 2 ihop på kontaktsidan</text>
+<text x="1922" y="967" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  DOCOM till +12V_SAFE, den ska till PTFIX #2</text>
+<text x="1922" y="989" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  NC på nödstoppsreläet i stället för NO</text>
+<text x="1922" y="1011" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  TVS-dioden över nödstoppets kontakt</text>
+<text x="1922" y="1033" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  12 V till IO1, den tål högst 3,3 V</text>
+<text x="1922" y="1055" font-size="13" fill="#d32f2f" text-anchor="start" font-weight="400">✕  PoE i nätverksporten, kortet matas via DC+</text>
+<text x="1917" y="1097" font-size="16" fill="#222" text-anchor="start" font-weight="700">Måste kopplas</text>
+<line x1="1917" y1="1104" x2="2388" y2="1104" stroke="#cfd8dc" stroke-width="1.5"/>
+<text x="1922" y="1119" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  −V från PSU 1 och 2 ihop på PTFIX #1</text>
+<text x="1922" y="1141" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  DICOM och DGND till PTFIX #1</text>
+<text x="1922" y="1163" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  Monteringsplåten till PE, med tandbricka</text>
+<text x="1922" y="1185" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  230 V i WAGO, egen grupp, ej på plint</text>
+<text x="1922" y="1207" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  TVS 1.5KE18CA i varje ställdonsdosa</text>
+<text x="1922" y="1229" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  och mellan plint 7 och PTFIX #1</text>
+<text x="1922" y="1251" font-size="13" fill="#2e7d32" text-anchor="start" font-weight="400">✓  Kabelförskruvningar nedåt</text>
+<text x="1917" y="1293" font-size="16" fill="#222" text-anchor="start" font-weight="700">Plintplan</text>
+<line x1="1917" y1="1300" x2="2388" y2="1300" stroke="#cfd8dc" stroke-width="1.5"/>
+<text x="1922" y="1315" font-size="13" fill="#222" text-anchor="start" font-weight="700">WAGO</text>
+<text x="2388" y="1315" font-size="13" fill="#222" text-anchor="end" font-weight="400">230 V L, N och PE</text>
+<text x="1922" y="1337" font-size="13" fill="#222" text-anchor="start" font-weight="700">1–2</text>
+<text x="2388" y="1337" font-size="13" fill="#222" text-anchor="end" font-weight="400">Ställdon 1 röd (+) och svart (−)</text>
+<text x="1922" y="1359" font-size="13" fill="#222" text-anchor="start" font-weight="700">3–4</text>
+<text x="2388" y="1359" font-size="13" fill="#222" text-anchor="end" font-weight="400">Ställdon 2 röd (+) och svart (−)</text>
+<text x="1922" y="1381" font-size="13" fill="#222" text-anchor="start" font-weight="700">5–6</text>
+<text x="2388" y="1381" font-size="13" fill="#222" text-anchor="end" font-weight="400">Klämlist lucka 1 och 2, DI5–DI6</text>
+<text x="1922" y="1403" font-size="13" fill="#222" text-anchor="start" font-weight="700">7–9</text>
+<text x="2388" y="1403" font-size="13" fill="#222" text-anchor="end" font-weight="400">+12V_SAFE, byglade</text>
+<text x="1922" y="1425" font-size="13" fill="#222" text-anchor="start" font-weight="700">G1–G4</text>
+<text x="2388" y="1425" font-size="13" fill="#222" text-anchor="end" font-weight="400">M18 #1–#4 svart, till DI1–DI4</text>
+<text x="1922" y="1447" font-size="13" fill="#222" text-anchor="start" font-weight="700">G5</text>
+<text x="2388" y="1447" font-size="13" fill="#222" text-anchor="end" font-weight="400">Knapp på skåpet, till DI8</text>
+<text x="1922" y="1469" font-size="13" fill="#222" text-anchor="start" font-weight="700">G6</text>
+<text x="2388" y="1469" font-size="13" fill="#222" text-anchor="end" font-weight="400">Reserv</text>
+<text x="1922" y="1491" font-size="13" fill="#222" text-anchor="start" font-weight="700">PTFIX #1</text>
+<text x="2388" y="1491" font-size="13" fill="#222" text-anchor="end" font-weight="400">0 V, 10 plintar byglade</text>
+<text x="1922" y="1513" font-size="13" fill="#222" text-anchor="start" font-weight="700">PTFIX #2</text>
+<text x="2388" y="1513" font-size="13" fill="#222" text-anchor="end" font-weight="400">+12 V, 10 plintar byglade</text>
+<text x="1917" y="1555" font-size="16" fill="#222" text-anchor="start" font-weight="700">Kabel till lucka 1 och 2, 7 × 1,5 mm²</text>
+<line x1="1917" y1="1562" x2="2388" y2="1562" stroke="#cfd8dc" stroke-width="1.5"/>
+<text x="1922" y="1577" font-size="13" fill="#222" text-anchor="start" font-weight="700">Röd</text>
+<text x="2388" y="1577" font-size="13" fill="#222" text-anchor="end" font-weight="400">Ställdon +, plint 1 / 3</text>
+<text x="1922" y="1599" font-size="13" fill="#222" text-anchor="start" font-weight="700">Svart</text>
+<text x="2388" y="1599" font-size="13" fill="#222" text-anchor="end" font-weight="400">Ställdon −, plint 2 / 4</text>
+<text x="1922" y="1621" font-size="13" fill="#222" text-anchor="start" font-weight="700">Brun</text>
+<text x="2388" y="1621" font-size="13" fill="#222" text-anchor="end" font-weight="400">+12 V, PTFIX #2</text>
+<text x="1922" y="1643" font-size="13" fill="#222" text-anchor="start" font-weight="700">Grön</text>
+<text x="2388" y="1643" font-size="13" fill="#222" text-anchor="end" font-weight="400">0 V, PTFIX #1</text>
+<text x="1922" y="1665" font-size="13" fill="#222" text-anchor="start" font-weight="700">Gul</text>
+<text x="2388" y="1665" font-size="13" fill="#222" text-anchor="end" font-weight="400">Givare öppen, G1 / G3</text>
+<text x="1922" y="1687" font-size="13" fill="#222" text-anchor="start" font-weight="700">Blå</text>
+<text x="2388" y="1687" font-size="13" fill="#222" text-anchor="end" font-weight="400">Givare stängd, G2 / G4</text>
+<text x="1922" y="1709" font-size="13" fill="#222" text-anchor="start" font-weight="700">Grå</text>
+<text x="2388" y="1709" font-size="13" fill="#222" text-anchor="end" font-weight="400">Klämlist, plint 5 / 6</text>
 </svg>

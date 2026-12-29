@@ -330,14 +330,32 @@ När reläerna släpper hamnar båda motorledarna på 0 V. Motorn blir strömlö
 | `R2 COM` → ställdon svart (−) | Plint 2 (`M1-`) | Plint 4 (`M2-`) | 2,5 mm² |
 | `1.5KE18CA` i dosan vid ställdonet | Mellan `M1+` och `M1-` | Mellan `M2+` och `M2-` | – |
 
+### Kabel till luckorna
+
+En 7-ledad kabel, 7 × 1,5 mm², går från skåpet till varje lucka. Den bär både motorströmmen och givarna. Färgerna är samma för båda luckorna:
+
+| Färg | Signal | Lucka 1, plint | Lucka 2, plint |
+| :--- | :--- | :---: | :---: |
+| Röd | Ställdon + | 1 | 3 |
+| Svart | Ställdon − | 2 | 4 |
+| Brun | +12 V till givarna och klämlisten | `PTFIX #2` | `PTFIX #2` |
+| Grön | 0 V till givarna | `PTFIX #1` | `PTFIX #1` |
+| Gul | Givare öppen | `G1` | `G3` |
+| Blå | Givare stängd | `G2` | `G4` |
+| Grå | Klämlist, retur | 5 | 6 |
+
+Grön är här 0 V i en 12 V-kabel, inte skyddsjord. Skyddsjord är alltid gulgrön och finns bara på 230 V-sidan.
+
+Vid luckan skarvas kabeln i en IP65-dosa: röd och svart till ställdonet, brun, grön, gul och blå till givarnas brun, blå och svart, och brun och grå till klämlistens två poler. Märk ledarna i båda ändar.
+
 ### Kopplingsdosa och skyddsdiod vid ställdonet
 
-Kabeln från skåpet skarvas med ställdonets kabel i en IP65-dosa vid varje ställdon. Dioden sitter i samma dosa, mellan de två WAGO-klämmorna.
+Ställdonets kabel skarvas med röd och svart i samma IP65-dosa. Dioden sitter mellan de två WAGO-klämmorna.
 
 | WAGO-klämma | Ställdon 1 | Ställdon 2 |
 | :--- | :--- | :--- |
-| Plus | Plint 1 + röd ledare + diodens ena ben | Plint 3 + röd ledare + diodens ena ben |
-| Minus | Plint 2 + svart ledare + diodens andra ben | Plint 4 + svart ledare + diodens andra ben |
+| Plus | Röd från plint 1 + ställdonets röda + diodens ena ben | Röd från plint 3 + ställdonets röda + diodens ena ben |
+| Minus | Svart från plint 2 + ställdonets svarta + diodens andra ben | Svart från plint 4 + ställdonets svarta + diodens andra ben |
 
 När motorströmmen bryts under gång uppstår en spänningsspik som sliter på reläkontakterna. Dioden dämpar den nära motorn, där den uppstår.
 
