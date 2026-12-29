@@ -54,6 +54,12 @@ async def test_larm_upprepas_och_forsvinner(hass, freezer):
     assert len(n) == 1 and n[0].data['data']['channel'] == 'alarm_stream' and 'något är i vägen' in n[0].data['message']
     await r.fram(601)
     assert len(n) == 2
+    await r.satt('sensor.foderautomat_lucka_1_status', 'Öppnar')  # inget nytt larm, inget avbrott
+    assert len(n) == 2
+    await r.satt('sensor.foderautomat_lucka_2_status', 'Nödstopp intryckt')
+    assert len(n) == 3 and 'Nödstopp intryckt' in n[-1].data['message']
+    await r.fram(601)
+    assert len(n) == 4
     await r.satt(LARM, 'off')
     assert n[-1].data['message'] == 'clear_notification'
     antal = len(n)

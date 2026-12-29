@@ -19,10 +19,22 @@ triggers:
       {% set s = states.sensor.foderautomat_livstecken %}
       {{ s is not none and is_state('binary_sensor.foderautomat_ansluten', 'on') and (now() - s.last_changed).total_seconds() > 300 }}
     id: livstecken
+  # Ett nytt larm medan ett annat redan ligger, till exempel nödstopp när en lucka redan har larm.
+  - trigger: state
+    entity_id:
+      - sensor.foderautomat_lucka_1_status
+      - sensor.foderautomat_lucka_2_status
+    id: ny_orsak
   - trigger: state
     entity_id: binary_sensor.foderautomat_larm
     to: "off"
     id: klart
+# Statusändringar som inte är ett nytt larm ignoreras, så att ett pågående larm inte avbryts.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'ny_orsak' or (is_state('binary_sensor.foderautomat_larm', 'on')
+         and (trigger.to_state.state.startswith('Larm') or trigger.to_state.state == 'Nödstopp intryckt') and trigger.from_state.state != trigger.to_state.state) }}
 actions:
   - variables:
       telefoner:
