@@ -75,6 +75,8 @@ actions:
   - variables:
       telefoner:
         - notify.mobile_app_min_telefon
+      # Sidan som öppnas när man trycker på notisen. Byt till adressen till din egen sida.
+      sida: /dashboard-foderstation/oversikt
   - repeat:
       for_each: "{{ telefoner }}"
       sequence:
@@ -83,5 +85,7 @@ actions:
           data:
             title: Foderautomat
             message: >-
-              {{ 'Utfodringen uteblev ' ~ trigger.to_state.state ~ '. Tryck Mata nu om hästarna ska få mat ändå.'
+              {{ 'Provnotis från foderautomaten. Riktiga notiser har text här.' if not trigger.id else 'Utfodringen uteblev ' ~ trigger.to_state.state ~ '. Tryck Mata nu om hästarna ska få mat ändå.'
                  if trigger.id == 'uteblev' else trigger.id }}
+            data:
+              clickAction: "{{ sida }}"

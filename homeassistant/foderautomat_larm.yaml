@@ -27,6 +27,8 @@ actions:
   - variables:
       telefoner:
         - notify.mobile_app_min_telefon
+      # Sidan som öppnas när man trycker på notisen. Byt till adressen till din egen sida.
+      sida: /dashboard-foderstation/oversikt
   - choose:
       - conditions:
           - condition: trigger
@@ -55,6 +57,7 @@ actions:
                     message: Ingen kontakt på fem minuter. Kontrollera ström och nätverk.
                     data:
                       tag: foderautomat_larm
+                      clickAction: "{{ sida }}"
                       channel: alarm_stream
                       ttl: 0
                       priority: high
@@ -72,6 +75,7 @@ actions:
                     message: Inget livstecken på fem minuter. Använd nödstoppet om en lucka rör sig och starta om styrkortet.
                     data:
                       tag: foderautomat_larm
+                      clickAction: "{{ sida }}"
                       channel: alarm_stream
                       ttl: 0
                       priority: high
@@ -95,6 +99,7 @@ actions:
                         Lucka 2: {{ states('sensor.foderautomat_lucka_2_status') }}.
                       data:
                         tag: foderautomat_larm
+                        clickAction: "{{ sida }}"
                         channel: alarm_stream
                         ttl: 0
                         priority: high

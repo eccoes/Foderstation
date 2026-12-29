@@ -225,7 +225,7 @@ Automationen finns i [`homeassistant/foderautomat_larm.yaml`](../homeassistant/f
 
 1. Installera Home Assistant-appen på Android-telefonen och logga in.
 2. Skapa en ny automation i Home Assistant, välj **Redigera i YAML** och klistra in filen.
-3. Byt `notify.mobile_app_min_telefon` till din telefon. Lägg till en rad per telefon.
+3. Byt `notify.mobile_app_min_telefon` till din telefon, till exempel `notify.mobile_app_pixel_10_pro_xl`. Lägg till en rad per telefon. Byt `sida` till adressen till foderautomatens sida, så öppnas den när du trycker på en notis.
 4. Stäng av eventuell batterioptimering för appen i telefonen.
 5. Ska larmet höras även i **Stör ej**: tillåt det för kanalen `alarm_stream` i telefonens inställningar för appens notiser. Kanalen syns först när ett larm har skickats.
 6. Prova genom att trycka in nödstoppet.

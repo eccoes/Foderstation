@@ -104,8 +104,12 @@ async def test_notiser(hass, freezer):
         ny.antal += 1
         assert len(n) == ny.antal and text in n[-1].data['message']
     ny.antal = 0
+    await hass.services.async_call('automation', 'trigger', {'entity_id': 'automation.foderautomat_notiser_till_telefon', 'skip_condition': True}, blocking=True)
+    await r.snurra()
+    await ny('Provnotis')
+    assert n[-1].data['data']['clickAction'] == '/dashboard-foderstation/oversikt'
     await r.satt(pafyllning, 'on')
-    assert not n
+    assert len(n) == ny.antal
     await r.fram(1801)
     await ny('Påfyllningsläget är fortfarande på')
     await r.satt(trog, 'on')
